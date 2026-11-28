@@ -117,3 +117,8 @@ venv/
 !.env.example
 *.pem
 *.key
+
+/build/
+/vcpkg_installed/
+/CMakeUserPresets.json
+/compile_commands.json
