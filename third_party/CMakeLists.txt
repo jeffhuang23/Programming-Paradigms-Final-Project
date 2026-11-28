@@ -1,0 +1,16 @@
+set(COCOS2DX_ROOT_PATH
+    "${CMAKE_CURRENT_SOURCE_DIR}/cocos2d-x"
+)
+list(APPEND CMAKE_MODULE_PATH
+    "${COCOS2DX_ROOT_PATH}/cmake/Modules"
+)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.0")
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+endif()
+include(CocosBuildSet)
+set(BUILD_LUA_LIBS OFF)
+add_subdirectory(
+    "${COCOS2DX_ROOT_PATH}/cocos"
+    "${CMAKE_CURRENT_BINARY_DIR}/cocos"
+    EXCLUDE_FROM_ALL
+)
