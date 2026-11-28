@@ -1,0 +1,119 @@
+# ====================
+# 编译目录及构建产物
+# ====================
+build/
+build-*/
+cmake-build-*/
+out/
+bin/
+obj/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+
+# ====================
+# C / C++ 编译产物
+# ====================
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.dylib
+*.exe
+*.out
+*.pdb
+*.ilk
+*.exp
+*.dSYM/
+
+# ====================
+# CMake 生成文件
+# ====================
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+CMakeUserPresets.json
+install_manifest.txt
+Testing/
+_deps/
+build.ninja
+.ninja_deps
+.ninja_log
+
+# ====================
+# Visual Studio
+# ====================
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.vcxproj.user
+
+# ====================
+# Visual Studio Code
+# ====================
+.vscode/
+
+# ====================
+# JetBrains / CLion
+# ====================
+.idea/
+
+# ====================
+# Xcode
+# ====================
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# ====================
+# 操作系统生成文件
+# ====================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ====================
+# 临时文件及日志
+# ====================
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.cache/
+
+# ====================
+# Python 辅助脚本缓存
+# ====================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ====================
+# 本地环境及敏感信息
+# ====================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
