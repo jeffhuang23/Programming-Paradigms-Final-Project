@@ -298,7 +298,7 @@
             "cost": 1,
             "cost_type": "fixed",
             "type": "skill",
-            "character": "defect",
+            "character": "mage",
             "description": "生成 1 个闪电充能球",
             "effects": [
                 {
@@ -315,7 +315,7 @@
             "cost": 1,
             "cost_type": "fixed",
             "type": "skill",
-            "character": "defect",
+            "character": "mage",
             "description": "激发最右侧充能球 2 次",
             "effects": [
                 {
@@ -332,7 +332,7 @@
             "cost": 1,
             "cost_type": "fixed",
             "type": "skill",
-            "character": "defect",
+            "character": "mage",
             "description": "生成 1 个冰霜充能球",
             "effects": [
                 {
@@ -349,7 +349,7 @@
             "cost": 2,
             "cost_type": "fixed",
             "type": "attack",
-            "character": "defect",
+            "character": "mage",
             "description": "对敌人造成 7 点伤害，生成 1 个闪电充能球",
             "effects": [
                 {
@@ -372,7 +372,7 @@
             "cost": 1,
             "cost_type": "fixed",
             "type": "skill",
-            "character": "defect",
+            "character": "mage",
             "description": "本回合每受到 1 次攻击，生成 1 个闪电充能球",
             "effects": [
                 {
@@ -389,11 +389,11 @@
             "cost": 1,
             "cost_type": "fixed",
             "type": "skill",
-            "character": "defect",
+            "character": "mage",
             "description": "触发所有充能球的回合结束效果 1 次",
             "effects": [
                 {
-                    "type": "trigger_all_orbs",
+                    "type": "trigger_all_marks",
                     "target": "self",
                     "value": 1,
                     "repeat": "single_time"
@@ -406,7 +406,7 @@
             "cost": 3,
             "cost_type": "fixed",
             "type": "attack",
-            "character": "defect",
+            "character": "mage",
             "description": "对敌人造成 7 点伤害，每有 1 个充能球额外造成 7 点",
             "effects": [
                 {
@@ -419,7 +419,7 @@
                     "type": "damage",
                     "target": "single_enemy",
                     "value": 7,
-                    "repeat": "orb_count"
+                    "repeat": "mark_count"
                 }
             ]
         },
