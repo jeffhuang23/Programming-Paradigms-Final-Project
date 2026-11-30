@@ -1,0 +1,489 @@
+{
+    "version": 1,
+    "enemies": [
+        {
+            "id": 1,
+            "name": "slime",
+            "chinese_name": "腐叶史莱姆",
+            "hp": 28,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 6
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 6
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 4
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "name": "rat",
+            "chinese_name": "巨鼠",
+            "hp": 16,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 4
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 4
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 6
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "name": "spider",
+            "chinese_name": "毒蛛",
+            "hp": 24,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 5
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "poison",
+                                "value": 2
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "name": "spore",
+            "chinese_name": "毒雾孢子",
+            "hp": 22,
+            "type": "basic",
+            "actions_mode": {
+                "type": "enrage",
+                "threshold": 0.5,
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 4
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "poison",
+                                "value": 2
+                            }
+                        ]
+                    }
+                ],
+                "enraged_action": [
+                    {
+                        "warning": true,
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 9
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 5,
+            "name": "goblin",
+            "chinese_name": "哥布林掠夺者",
+            "hp": 32,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 7
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 7
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "reduce_energy",
+                                "value": 1
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 6,
+            "name": "skel_archer",
+            "chinese_name": "骸骨弓手",
+            "hp": 26,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 9
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 4
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 12
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 7,
+            "name": "skeleton_warrior",
+            "chinese_name": "骸骨战士",
+            "hp": 36,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 8
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 6
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 8,
+            "name": "ghoul",
+            "chinese_name": "食尸鬼",
+            "hp": 34,
+            "type": "basic",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 8
+                            },
+                            {
+                                "type": "weak",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 6
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 9,
+            "name": "hellhound",
+            "chinese_name": "地狱猎犬",
+            "hp": 40,
+            "type": "superior",
+            "actions_mode": {
+                "type": "enrage",
+                "threshold": 0.5,
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 9
+                            }
+                        ]
+                    }
+                ],
+                "enraged_action": [
+                    {
+                        "warning": true,
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 13
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 10,
+            "name": "lizardman",
+            "chinese_name": "蜥蜴人战士",
+            "hp": 46,
+            "type": "superior",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 10
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 10
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 8
+                            },
+                            {
+                                "type": "heal",
+                                "value": 6
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 11,
+            "name": "wraith",
+            "chinese_name": "怨灵",
+            "hp": 38,
+            "type": "superior",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "weak",
+                                "value": 2
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 12
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 12,
+            "name": "gargoyle",
+            "chinese_name": "石像鬼",
+            "hp": 60,
+            "type": "superior",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 6
+                            },
+                            {
+                                "type": "damage",
+                                "value": 6
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 12
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 14
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 13,
+            "name": "ogre",
+            "chinese_name": "巨魔",
+            "hp": 72,
+            "type": "superior",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 16
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "vulnerable",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "heal",
+                                "value": 8
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 14,
+            "name": "treant",
+            "chinese_name": "古树精",
+            "hp": 56,
+            "type": "superior",
+            "actions_mode": {
+                "type": "loop",
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 10
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "reduce_energy",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 8
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}
