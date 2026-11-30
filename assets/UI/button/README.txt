@@ -1,0 +1,1 @@
+72 PNG files, 128x32, RGBA. Exact magenta (#FF00FF) removed. Numbering: left to right, then next pair of rows. Normal/pressed labels assume top/bottom of each pair; verify visually in game. Original assets: Screaming Brain Studios, CC0.
