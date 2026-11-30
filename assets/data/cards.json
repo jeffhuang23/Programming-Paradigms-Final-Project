@@ -1,0 +1,610 @@
+{
+    "version": 1,
+    "cards": [
+        {
+            "id": 1,
+            "name": "打击",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "all",
+            "description": "对敌人造成 6 点伤害",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 6,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "防御",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "all",
+            "description": "自身获得 5 点护盾",
+            "effects": [
+                {
+                    "type": "block",
+                    "target": "self",
+                    "value": 5,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "痛击",
+            "cost": 2,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "ironclad",
+            "description": "对敌人造成 8 点伤害，并施加 2 层易伤",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 8,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "vulnerable",
+                    "target": "single_enemy",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "旋风斩",
+            "cost": 0,
+            "cost_type": "all_energy",
+            "type": "attack",
+            "character": "ironclad",
+            "description": "对所有敌人造成 5 点伤害，每点能量重复 1 次",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "all_enemies",
+                    "value": 5,
+                    "repeat": "energy_cost"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "重锤",
+            "cost": 3,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "ironclad",
+            "description": "对敌人造成 32 点伤害",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 32,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "战斗专注",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "ironclad",
+            "description": "获得 2 点力量",
+            "effects": [
+                {
+                    "type": "strength",
+                    "target": "self",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "剑柄打击",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "ironclad",
+            "description": "对敌人造成 9 点伤害，并抽 1 张牌",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 9,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "draw",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "狂怒",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "ironclad",
+            "description": "对敌人造成 6 点伤害，获得 4 点护盾",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 6,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "block",
+                    "target": "self",
+                    "value": 4,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "中和",
+            "cost": 0,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "silent",
+            "description": "对敌人造成 3 点伤害，施加 1 层虚弱",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 3,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "weak",
+                    "target": "single_enemy",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "幸存者",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "silent",
+            "description": "获得 8 点护盾，弃 1 张牌",
+            "effects": [
+                {
+                    "type": "block",
+                    "target": "self",
+                    "value": 8,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "discard",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "毒刃",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "silent",
+            "description": "对敌人造成 3 点伤害，施加 2 层中毒",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 3,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "poison",
+                    "target": "single_enemy",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "催化",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "silent",
+            "description": "使目标的中毒层数翻倍",
+            "effects": [
+                {
+                    "type": "multiply_poison",
+                    "target": "single_enemy",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "弹跳药瓶",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "silent",
+            "description": "随机对敌人施加 2 层中毒，共 3 次",
+            "effects": [
+                {
+                    "type": "poison",
+                    "target": "random_enemy",
+                    "value": 2,
+                    "repeat": "triple"
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "无限刀刃",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "silent",
+            "description": "从本回合每回合开始时获得 1 张小刀",
+            "effects": [
+                {
+                    "type": "infinite_blades",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "引爆",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "silent",
+            "description": "消耗目标全部中毒层数，每层造成 3 点伤害",
+            "effects": [
+                {
+                    "type": "consume_poison_damage",
+                    "target": "single_enemy",
+                    "value": 3,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "电击",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "defect",
+            "description": "生成 1 个闪电充能球",
+            "effects": [
+                {
+                    "type": "generate_lightning",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "双重释放",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "defect",
+            "description": "激发最右侧充能球 2 次",
+            "effects": [
+                {
+                    "type": "evoke_orb",
+                    "target": "self",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "冰寒",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "defect",
+            "description": "生成 1 个冰霜充能球",
+            "effects": [
+                {
+                    "type": "generate_frost",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "球状闪电",
+            "cost": 2,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "defect",
+            "description": "对敌人造成 7 点伤害，生成 1 个闪电充能球",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 7,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "generate_lightning",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "静电释放",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "defect",
+            "description": "本回合每受到 1 次攻击，生成 1 个闪电充能球",
+            "effects": [
+                {
+                    "type": "static_discharge",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "循环",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "defect",
+            "description": "触发所有充能球的回合结束效果 1 次",
+            "effects": [
+                {
+                    "type": "trigger_all_orbs",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "name": "雷霆打击",
+            "cost": 3,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "defect",
+            "description": "对敌人造成 7 点伤害，每有 1 个充能球额外造成 7 点",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 7,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 7,
+                    "repeat": "orb_count"
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "name": "暴怒",
+            "cost": 2,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "watcher",
+            "description": "对敌人造成 9 点伤害，进入愤怒姿态",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 9,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "angry_mood",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "警惕",
+            "cost": 2,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "watcher",
+            "description": "获得 8 点护盾，进入平静姿态",
+            "effects": [
+                {
+                    "type": "block",
+                    "target": "self",
+                    "value": 8,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "calm_mood",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 25,
+            "name": "旋转打击",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "watcher",
+            "description": "对敌人造成 6 点伤害，本回合每打出过 1 张攻击牌伤害 +3",
+            "effects": [
+                {
+                    "type": "rotate_damage",
+                    "target": "single_enemy",
+                    "value": 6,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "name": "心灵堡垒",
+            "cost": 1,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "watcher",
+            "description": "获得 4 点护盾；每切换 1 次姿态，本局战斗中该牌护盾 +3",
+            "effects": [
+                {
+                    "type": "mind_castle",
+                    "target": "self",
+                    "value": 4,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 27,
+            "name": "许愿",
+            "cost": 3,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "watcher",
+            "description": "获得 6 点力量，抽 2 张牌",
+            "effects": [
+                {
+                    "type": "strength",
+                    "target": "self",
+                    "value": 6,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "draw",
+                    "target": "self",
+                    "value": 2,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 28,
+            "name": "平静如水",
+            "cost": 0,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "watcher",
+            "description": "退出当前姿态",
+            "effects": [
+                {
+                    "type": "calm_mood",
+                    "target": "self",
+                    "value": 0,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "angry_mood",
+                    "target": "self",
+                    "value": 0,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 29,
+            "name": "审判",
+            "cost": 2,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "watcher",
+            "description": "造成 10 点伤害；若处于愤怒姿态，改为造成 25 点",
+            "effects": [
+                {
+                    "type": "if_angry_mood_damage",
+                    "target": "single_enemy",
+                    "value": 25,
+                    "repeat": "single_time"
+                },
+                {
+                    "type": "other_mood_damage",
+                    "target": "single_enemy",
+                    "value": 10,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 30,
+            "name": "小刀",
+            "cost": 0,
+            "cost_type": "fixed",
+            "type": "attack",
+            "character": "special",
+            "description": "对敌人造成 4 点伤害",
+            "effects": [
+                {
+                    "type": "damage",
+                    "target": "single_enemy",
+                    "value": 4,
+                    "repeat": "single_time"
+                }
+            ]
+        },
+        {
+            "id": 31,
+            "name": "奇迹",
+            "cost": 0,
+            "cost_type": "fixed",
+            "type": "skill",
+            "character": "special",
+            "description": "获得 1 点能量，打出后消耗",
+            "effects": [
+                {
+                    "type": "energy",
+                    "target": "self",
+                    "value": 1,
+                    "repeat": "single_time"
+                }
+            ]
+        }
+    ]
+}
