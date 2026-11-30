@@ -484,6 +484,70 @@
                     }
                 ]
             }
+        },
+        {
+            "id": 15,
+            "name": "boss",
+            "chinese_name": "迷雾古树",
+            "hp": 120,
+            "multiplayer_hp": 200,
+            "type": "boss",
+            "actions_mode": {
+                "type": "enrage",
+                "threshold": 0.5,
+                "actions": [
+                    {
+                        "effects": [
+                            {
+                                "type": "damage",
+                                "value": 12
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "reduce_energy",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "block",
+                                "value": 8
+                            }
+                        ]
+                    }
+                ],
+                "enraged_action": [
+                    {
+                        "effects": [
+                            {
+                                "type": "heal",
+                                "value": 4
+                            },
+                            {
+                                "type": "damage",
+                                "value": 16
+                            }
+                        ]
+                    },
+                    {
+                        "effects": [
+                            {
+                                "type": "heal",
+                                "value": 4
+                            },
+                            {
+                                "type": "all_poison",
+                                "value": 3
+                            }
+                        ]
+                    }
+                ]
+            }
         }
     ]
 }
