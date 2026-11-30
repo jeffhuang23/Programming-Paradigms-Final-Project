@@ -1,0 +1,96 @@
+{
+    "version": 1,
+    "relics": [
+        {
+            "id": 1,
+            "name": "燃烧之血",
+            "description": "战斗胜利后回复 6 点生命（单机冒险中生效）",
+            "effects": [
+                {
+                    "trigger": "battle_win",
+                    "type": "heal",
+                    "target": "self",
+                    "value": 6
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "蛇之戒",
+            "description": "战斗第 1 回合额外抽 2 张牌",
+            "effects": [
+                {
+                    "trigger": "battle_start",
+                    "type": "draw",
+                    "target": "self",
+                    "value": 2
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "元素法典",
+            "description": "战斗开始时凝结 1 枚闪电印记",
+            "effects": [
+                {
+                    "trigger": "battle_start",
+                    "type": "generate_lightning",
+                    "target": "self",
+                    "value": 1
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "圣水",
+            "description": "战斗开始时将 1 张\"奇迹\"加入手牌（0 费，获得 1 点能量，打出后消耗）",
+            "effects": [
+                {
+                    "trigger": "battle_start",
+                    "type": "get_card",
+                    "target": "self",
+                    "value": 31
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "行军战旗",
+            "description": "第 1 回合能量 +1",
+            "effects": [
+                {
+                    "trigger": "battle_start",
+                    "type": "energy",
+                    "target": "self",
+                    "value": 1
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "淬火护符",
+            "description": "每回合第 3 次打出攻击牌时，额外施加 2 层中毒",
+            "effects": [
+                {
+                    "trigger": "third_attack",
+                    "type": "poison",
+                    "target": "single_enemy",
+                    "value": 2
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "回响之种",
+            "description": "若本回合未打出任何攻击牌，获得 4 点护盾",
+            "effects": [
+                {
+                    "trigger": "turn_end_without_attack",
+                    "type": "block",
+                    "target": "self",
+                    "value": 4
+                }
+            ]
+        }
+    ]
+}
