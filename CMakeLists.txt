@@ -25,6 +25,7 @@ if(BUILD_CLIENT)
 
     add_subdirectory(third_party)
 endif()
+add_subdirectory(core)
 
 # if(BUILD_TESTS)
 #     enable_testing()
