@@ -3,7 +3,7 @@
     "relics": [
         {
             "id": 1,
-            "name": "燃烧之血",
+            "name": "燃血结晶",
             "description": "战斗胜利后回复 6 点生命（单机冒险中生效）",
             "effects": [
                 {
@@ -16,7 +16,7 @@
         },
         {
             "id": 2,
-            "name": "蛇之戒",
+            "name": "幽绿吊坠",
             "description": "战斗第 1 回合额外抽 2 张牌",
             "effects": [
                 {
@@ -55,7 +55,7 @@
         },
         {
             "id": 5,
-            "name": "行军战旗",
+            "name": "聚能晶石",
             "description": "第 1 回合能量 +1",
             "effects": [
                 {
@@ -68,7 +68,7 @@
         },
         {
             "id": 6,
-            "name": "淬火护符",
+            "name": "淬火宝戒",
             "description": "每回合第 3 次打出攻击牌时，额外施加 2 层中毒",
             "effects": [
                 {
@@ -81,14 +81,14 @@
         },
         {
             "id": 7,
-            "name": "回响之种",
-            "description": "若本回合未打出任何攻击牌，获得 4 点护盾",
+            "name": "红葡萄",
+            "description": "若本回合未打出任何攻击牌，回复 3 点生命",
             "effects": [
                 {
                     "trigger": "turn_end_without_attack",
-                    "type": "block",
+                    "type": "heal",
                     "target": "self",
-                    "value": 4
+                    "value": 3
                 }
             ]
         }
