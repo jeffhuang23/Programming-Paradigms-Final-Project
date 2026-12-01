@@ -1,0 +1,44 @@
+{
+    "version": 1,
+    "encounters": [
+        {
+            "id": 1,
+            "name": "early_battle",
+            "enemy_group": [
+                [1],
+                [2],
+                [3],
+                [4]
+            ]
+        },
+        {
+            "id": 2,
+            "name": "mid_battle",
+            "enemy_group": [
+                [7, 6],
+                [5, 5],
+                [8, 3],
+                [5, 2]
+            ]
+        },
+        {
+            "id": 3,
+            "name": "elite_battle",
+            "enemy_group": [
+                [9],
+                [10],
+                [11],
+                [12],
+                [13],
+                [14]
+            ]
+        },
+        {
+            "id": 4,
+            "name": "boss_battle",
+            "enemy_group": [
+                [15]
+            ]
+        }
+    ]
+}
