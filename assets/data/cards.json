@@ -19,7 +19,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害"
             }
         },
         {
@@ -40,7 +41,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "自身获得 8 点护盾"
             }
         },
         {
@@ -67,7 +69,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 11 点伤害，并施加 2 层易伤"
             }
         },
         {
@@ -88,7 +91,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对所有敌人造成 8 点伤害，每点能量重复 1 次"
             }
         },
         {
@@ -109,7 +113,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 35 点伤害"
             }
         },
         {
@@ -130,7 +135,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "获得 3 点力量"
             }
         },
         {
@@ -157,7 +163,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 12 点伤害，并抽 1 张牌"
             }
         },
         {
@@ -184,7 +191,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害，获得 4 点护盾"
             }
         },
         {
@@ -211,7 +219,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 6 点伤害，施加 1 层虚弱"
             }
         },
         {
@@ -238,7 +247,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "获得 11 点护盾，弃 1 张牌"
             }
         },
         {
@@ -265,7 +275,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 6 点伤害，施加 2 层中毒"
             }
         },
         {
@@ -286,7 +297,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "使目标的中毒层数变为原来的 3 倍"
             }
         },
         {
@@ -307,7 +319,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "随机对敌人施加 3 层中毒，共 3 次"
             }
         },
         {
@@ -328,7 +341,8 @@
             ],
             "upgrade": {
                 "effect_index": -1,
-                "value_delta": 0
+                "value_delta": 0,
+                "upgrade_description": ""
             }
         },
         {
@@ -349,7 +363,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "消耗目标全部中毒层数，每层造成 4 点伤害"
             }
         },
         {
@@ -370,7 +385,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "生成 2 个闪电充能球"
             }
         },
         {
@@ -391,7 +407,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "激发最右侧充能球 3 次"
             }
         },
         {
@@ -412,7 +429,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "生成 2 个冰霜充能球"
             }
         },
         {
@@ -439,7 +457,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害，生成 1 个闪电充能球"
             }
         },
         {
@@ -460,7 +479,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "本回合每受到 1 次攻击，生成 2 个闪电充能球"
             }
         },
         {
@@ -481,7 +501,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "触发所有充能球的回合结束效果 2 次"
             }
         },
         {
@@ -508,7 +529,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害，每有 1 个充能球额外造成 7 点"
             }
         },
         {
@@ -535,7 +557,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 12 点伤害，进入愤怒姿态"
             }
         },
         {
@@ -562,7 +585,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "获得 11 点护盾，进入平静姿态"
             }
         },
         {
@@ -583,7 +607,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害，本回合每打出过 1 张攻击牌伤害 +3"
             }
         },
         {
@@ -604,7 +629,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "获得 7 点护盾；每切换 1 次姿态，本局战斗中该牌护盾 +3"
             }
         },
         {
@@ -631,7 +657,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 1
+                "value_delta": 1,
+                "upgrade_description": "获得 7 点力量，抽 2 张牌"
             }
         },
         {
@@ -658,7 +685,8 @@
             ],
             "upgrade": {
                 "effect_index": -1,
-                "value_delta": 0
+                "value_delta": 0,
+                "upgrade_description": ""
             }
         },
         {
@@ -668,7 +696,7 @@
             "cost_type": "fixed",
             "type": "attack",
             "character": "watcher",
-            "description": "造成 10 点伤害；若处于愤怒姿态，改为造成 25 点",
+            "description": "对敌人造成 10 点伤害；若处于愤怒姿态，改为造成 25 点",
             "effects": [
                 {
                     "type": "if_angry_mood_damage",
@@ -685,7 +713,8 @@
             ],
             "upgrade": {
                 "effect_index": 0,
-                "value_delta": 3
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害；若处于愤怒姿态，改为造成 28 点"
             }
         },
         {
@@ -706,7 +735,8 @@
             ],
             "upgrade": {
                 "effect_index": -1,
-                "value_delta": 0
+                "value_delta": 0,
+                "upgrade_description": ""
             }
         },
         {
@@ -727,7 +757,8 @@
             ],
             "upgrade": {
                 "effect_index": -1,
-                "value_delta": 0
+                "value_delta": 0,
+                "upgrade_description": ""
             }
         }
     ]
