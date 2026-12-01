@@ -330,7 +330,7 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "silent",
-            "description": "从本回合每回合开始时获得 1 张小刀",
+            "description": "从本回合每回合开始时获得 1 张小刀，本牌打出后消耗",
             "effects": [
                 {
                     "type": "infinite_blades",
@@ -374,7 +374,7 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "mage",
-            "description": "生成 1 个闪电充能球",
+            "description": "生成 1 个闪电印记",
             "effects": [
                 {
                     "type": "generate_lightning",
@@ -386,7 +386,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 1,
-                "upgrade_description": "生成 2 个闪电充能球"
+                "upgrade_description": "生成 2 个闪电印记"
             }
         },
         {
@@ -396,10 +396,10 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "mage",
-            "description": "激发最右侧充能球 2 次",
+            "description": "激发最右侧印记 2 次",
             "effects": [
                 {
-                    "type": "evoke_orb",
+                    "type": "evoke_mark",
                     "target": "self",
                     "value": 2,
                     "repeat": "single_time"
@@ -408,7 +408,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 1,
-                "upgrade_description": "激发最右侧充能球 3 次"
+                "upgrade_description": "激发最右侧印记 3 次"
             }
         },
         {
@@ -418,7 +418,7 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "mage",
-            "description": "生成 1 个冰霜充能球",
+            "description": "生成 1 个冰霜印记",
             "effects": [
                 {
                     "type": "generate_frost",
@@ -430,7 +430,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 1,
-                "upgrade_description": "生成 2 个冰霜充能球"
+                "upgrade_description": "生成 2 个冰霜印记"
             }
         },
         {
@@ -440,7 +440,7 @@
             "cost_type": "fixed",
             "type": "attack",
             "character": "mage",
-            "description": "对敌人造成 7 点伤害，生成 1 个闪电充能球",
+            "description": "对敌人造成 7 点伤害，生成 1 个闪电印记",
             "effects": [
                 {
                     "type": "damage",
@@ -458,7 +458,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 3,
-                "upgrade_description": "对敌人造成 10 点伤害，生成 1 个闪电充能球"
+                "upgrade_description": "对敌人造成 10 点伤害，生成 1 个闪电印记"
             }
         },
         {
@@ -468,7 +468,7 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "mage",
-            "description": "本回合每受到 1 次攻击，生成 1 个闪电充能球",
+            "description": "本回合每受到 1 次攻击，生成 1 个闪电印记",
             "effects": [
                 {
                     "type": "static_discharge",
@@ -480,7 +480,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 1,
-                "upgrade_description": "本回合每受到 1 次攻击，生成 2 个闪电充能球"
+                "upgrade_description": "本回合每受到 1 次攻击，生成 2 个闪电印记"
             }
         },
         {
@@ -490,7 +490,7 @@
             "cost_type": "fixed",
             "type": "skill",
             "character": "mage",
-            "description": "触发所有充能球的回合结束效果 1 次",
+            "description": "触发所有印记的回合结束效果 1 次",
             "effects": [
                 {
                     "type": "trigger_all_marks",
@@ -502,7 +502,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 1,
-                "upgrade_description": "触发所有充能球的回合结束效果 2 次"
+                "upgrade_description": "触发所有印记的回合结束效果 2 次"
             }
         },
         {
@@ -512,7 +512,7 @@
             "cost_type": "fixed",
             "type": "attack",
             "character": "mage",
-            "description": "对敌人造成 7 点伤害，每有 1 个充能球额外造成 7 点",
+            "description": "对敌人造成 7 点伤害，每有 1 个印记额外造成 7 点",
             "effects": [
                 {
                     "type": "damage",
@@ -530,7 +530,7 @@
             "upgrade": {
                 "effect_index": 0,
                 "value_delta": 3,
-                "upgrade_description": "对敌人造成 10 点伤害，每有 1 个充能球额外造成 7 点"
+                "upgrade_description": "对敌人造成 10 点伤害，每有 1 个印记额外造成 7 点"
             }
         },
         {
