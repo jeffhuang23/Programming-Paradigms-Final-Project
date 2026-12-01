@@ -1,0 +1,61 @@
+{
+    "version": 1,
+    "maps": [
+        {
+            "id": 1,
+            "type": "encounter",
+            "type_id": [1],
+            "column": 0,
+            "level": 1,
+            "next_id": [3, 4]
+        },
+        {
+            "id": 2,
+            "type": "encounter",
+            "type_id": [1],
+            "column": 2,
+            "level": 1,
+            "next_id": [3]
+        },
+        {
+            "id": 3,
+            "type": "encounter",
+            "type_id": [2],
+            "column": 2,
+            "level": 2,
+            "next_id": [5]
+        },
+        {
+            "id": 4,
+            "type": "event",
+            "type_id": [1,2,3,4],
+            "column": 0,
+            "level": 2,
+            "next_id": [5]
+        },
+        {
+            "id": 5,
+            "type": "encounter",
+            "type_id": [3],
+            "column": 1,
+            "level": 3,
+            "next_id": [6] 
+        },
+        {
+            "id": 6,
+            "type": "event",
+            "type_id": [5],
+            "column": 1,
+            "level": 4,
+            "next_id": [7] 
+        },
+        {
+            "id": 7,
+            "type": "encounter",
+            "type_id": [4],
+            "column": 1,
+            "level": 5,
+            "next_id": []
+        }
+    ]
+}
