@@ -1,0 +1,141 @@
+{
+    "version": 1,
+    "events": [
+        {
+            "id": 1,
+            "name": "神秘祭坛",
+            "description": "迷雾深处立着一座藤蔓缠绕的石制祭坛，坛顶的凹槽中闪着幽幽微光，似乎在索取着什么。",
+            "options":[
+                {
+                    "option_name": "献上鲜血",
+                    "effects": [
+                        {
+                            "type": "damage",
+                            "value": 10
+                        },
+                        {
+                            "type": "random_relic",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "option_name": "献上卡牌",
+                    "effects": [
+                        {
+                            "type": "remove_cards",
+                            "value": 1
+                        },
+                        {
+                            "type": "heal",
+                            "value": 15
+                        }
+                    ]
+                },
+                {
+                    "option_name": "离开",
+                    "effects": []
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "迷雾泉眼",
+            "description": "一汪泛着淡蓝微光的泉水，雾气从水面袅袅升起。泉边的石碑上刻着：\"饮者愈，淬者利。\"",
+            "options": [
+                {
+                    "option_name": "饮下泉水",
+                    "effects": [
+                        {
+                            "type": "heal_proportion",
+                            "value": 20
+                        }
+                    ]
+                },
+                {
+                    "option_name": "以泉淬牌",
+                    "effects": [
+                        {
+                            "type": "upgrade_card",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "option_name": "离开",
+                    "effects": []
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "古树低语",
+            "description": "一棵枯瘦的古树拦在路中，枝干沙沙作响，仿佛在低声祈求：\"迷雾夺走了我的养分……旅人，你愿意听我说说话吗？\"",
+            "options": [
+                {
+                    "option_name": "静静聆听",
+                    "effects": [
+                        {
+                            "type": "add_max_hp",
+                            "value": 5
+                        }
+                    ]
+                },
+                {
+                    "option_name": "折下枯枝",
+                    "effects": [
+                        {
+                            "type": "damage",
+                            "value": 8
+                        },
+                        {
+                            "type": "random_relic",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "option_name": "离开",
+                    "effects": []
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "雾中商旅",
+            "description": "一位披着灰斗篷的商人从雾中现身，摊开了随身的行囊：\"迷雾里生意难做——我不收钱，只收有趣的东西。\"",
+            "options": [
+                {
+                    "option_name": "以牌易牌",
+                    "effects": [
+                        {
+                            "type": "remove_cards",
+                            "value": 1
+                        },
+                        {
+                            "type": "random_cards",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "option_name": "以血易物",
+                    "effects": [
+                        {
+                            "type": "damage",
+                            "value": 12
+                        },
+                        {
+                            "type": "random_relic",
+                            "value": 1
+                        }
+                    ]
+                },
+                {
+                    "option_name": "离开",
+                    "effects": []
+                }
+            ]
+        }
+    ]
+}
