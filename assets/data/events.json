@@ -56,7 +56,7 @@
                     "option_name": "以泉淬牌",
                     "effects": [
                         {
-                            "type": "upgrade_card",
+                            "type": "upgrade_random_card",
                             "value": 1
                         }
                     ]
@@ -134,6 +134,31 @@
                 {
                     "option_name": "离开",
                     "effects": []
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "篝火",
+            "description": "迷雾中燃烧着一堆温暖的篝火，你可以在这里休整，为接下来的战斗做好准备。",
+            "options": [
+                {
+                    "option_name": "回复 30% 最大生命",
+                    "effects": [
+                        {
+                            "type": "heal_proportion",
+                            "value": 30
+                        }
+                    ]
+                },
+                {
+                    "option_name": "升级一张卡牌",
+                    "effects": [
+                        {
+                            "type": "upgrade_selected_card",
+                            "value": 1
+                        }
+                    ]
                 }
             ]
         }
