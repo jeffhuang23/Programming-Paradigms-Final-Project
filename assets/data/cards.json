@@ -16,7 +16,12 @@
                     "value": 6,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害"
+            }
         },
         {
             "id": 2,
@@ -33,7 +38,12 @@
                     "value": 5,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "自身获得 8 点护盾"
+            }
         },
         {
             "id": 3,
@@ -56,7 +66,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 11 点伤害，并施加 2 层易伤"
+            }
         },
         {
             "id": 4,
@@ -73,7 +88,12 @@
                     "value": 5,
                     "repeat": "energy_cost"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对所有敌人造成 8 点伤害，每点能量重复 1 次"
+            }
         },
         {
             "id": 5,
@@ -90,7 +110,12 @@
                     "value": 32,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 35 点伤害"
+            }
         },
         {
             "id": 6,
@@ -107,7 +132,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "获得 3 点力量"
+            }
         },
         {
             "id": 7,
@@ -130,7 +160,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 12 点伤害，并抽 1 张牌"
+            }
         },
         {
             "id": 8,
@@ -153,7 +188,12 @@
                     "value": 4,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害，获得 4 点护盾"
+            }
         },
         {
             "id": 9,
@@ -176,7 +216,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 6 点伤害，施加 1 层虚弱"
+            }
         },
         {
             "id": 10,
@@ -199,7 +244,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "获得 11 点护盾，弃 1 张牌"
+            }
         },
         {
             "id": 11,
@@ -222,7 +272,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 6 点伤害，施加 2 层中毒"
+            }
         },
         {
             "id": 12,
@@ -239,7 +294,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "使目标的中毒层数变为原来的 3 倍"
+            }
         },
         {
             "id": 13,
@@ -256,7 +316,12 @@
                     "value": 2,
                     "repeat": "triple"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "随机对敌人施加 3 层中毒，共 3 次"
+            }
         },
         {
             "id": 14,
@@ -273,7 +338,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": -1,
+                "value_delta": 0,
+                "upgrade_description": ""
+            }
         },
         {
             "id": 15,
@@ -290,7 +360,12 @@
                     "value": 3,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "消耗目标全部中毒层数，每层造成 4 点伤害"
+            }
         },
         {
             "id": 16,
@@ -307,7 +382,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "生成 2 个闪电充能球"
+            }
         },
         {
             "id": 17,
@@ -324,7 +404,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "激发最右侧充能球 3 次"
+            }
         },
         {
             "id": 18,
@@ -341,7 +426,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "生成 2 个冰霜充能球"
+            }
         },
         {
             "id": 19,
@@ -364,7 +454,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害，生成 1 个闪电充能球"
+            }
         },
         {
             "id": 20,
@@ -381,7 +476,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "本回合每受到 1 次攻击，生成 2 个闪电充能球"
+            }
         },
         {
             "id": 21,
@@ -398,7 +498,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "触发所有充能球的回合结束效果 2 次"
+            }
         },
         {
             "id": 22,
@@ -421,7 +526,12 @@
                     "value": 7,
                     "repeat": "mark_count"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害，每有 1 个充能球额外造成 7 点"
+            }
         },
         {
             "id": 23,
@@ -444,7 +554,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 12 点伤害，进入愤怒姿态"
+            }
         },
         {
             "id": 24,
@@ -467,7 +582,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "获得 11 点护盾，进入平静姿态"
+            }
         },
         {
             "id": 25,
@@ -484,7 +604,12 @@
                     "value": 6,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 9 点伤害，本回合每打出过 1 张攻击牌伤害 +3"
+            }
         },
         {
             "id": 26,
@@ -501,7 +626,12 @@
                     "value": 4,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "获得 7 点护盾；每切换 1 次姿态，本局战斗中该牌护盾 +3"
+            }
         },
         {
             "id": 27,
@@ -524,7 +654,12 @@
                     "value": 2,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 1,
+                "upgrade_description": "获得 7 点力量，抽 2 张牌"
+            }
         },
         {
             "id": 28,
@@ -547,7 +682,12 @@
                     "value": 0,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": -1,
+                "value_delta": 0,
+                "upgrade_description": ""
+            }
         },
         {
             "id": 29,
@@ -556,7 +696,7 @@
             "cost_type": "fixed",
             "type": "attack",
             "character": "watcher",
-            "description": "造成 10 点伤害；若处于愤怒姿态，改为造成 25 点",
+            "description": "对敌人造成 10 点伤害；若处于愤怒姿态，改为造成 25 点",
             "effects": [
                 {
                     "type": "if_angry_mood_damage",
@@ -570,7 +710,12 @@
                     "value": 10,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": 0,
+                "value_delta": 3,
+                "upgrade_description": "对敌人造成 10 点伤害；若处于愤怒姿态，改为造成 28 点"
+            }
         },
         {
             "id": 30,
@@ -587,7 +732,12 @@
                     "value": 4,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": -1,
+                "value_delta": 0,
+                "upgrade_description": ""
+            }
         },
         {
             "id": 31,
@@ -604,7 +754,12 @@
                     "value": 1,
                     "repeat": "single_time"
                 }
-            ]
+            ],
+            "upgrade": {
+                "effect_index": -1,
+                "value_delta": 0,
+                "upgrade_description": ""
+            }
         }
     ]
 }
