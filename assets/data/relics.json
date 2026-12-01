@@ -1,96 +1,103 @@
 {
     "version": 1,
     "relics": [
-        {
-            "id": 1,
-            "name": "ç‡ƒè¡€ç»“æ™¶",
-            "description": "æˆ˜æ–—èƒœåˆ©åå›å¤ 6 ç‚¹ç”Ÿå‘½ï¼ˆå•æœºå†’é™©ä¸­ç”Ÿæ•ˆï¼‰",
-            "effects": [
-                {
-                    "trigger": "battle_win",
-                    "type": "heal",
-                    "target": "self",
-                    "value": 6
-                }
-            ]
-        },
-        {
-            "id": 2,
-            "name": "å¹½ç»¿åŠå ",
-            "description": "æˆ˜æ–—ç¬¬ 1 å›åˆé¢å¤–æŠ½ 2 å¼ ç‰Œ",
-            "effects": [
-                {
-                    "trigger": "battle_start",
-                    "type": "draw",
-                    "target": "self",
-                    "value": 2
-                }
-            ]
-        },
-        {
-            "id": 3,
-            "name": "å…ƒç´ æ³•å…¸",
-            "description": "æˆ˜æ–—å¼€å§‹æ—¶å‡ç»“ 1 æšé—ªç”µå°è®°",
-            "effects": [
-                {
-                    "trigger": "battle_start",
-                    "type": "generate_lightning",
-                    "target": "self",
-                    "value": 1
-                }
-            ]
-        },
-        {
-            "id": 4,
-            "name": "åœ£æ°´",
-            "description": "æˆ˜æ–—å¼€å§‹æ—¶å°† 1 å¼ \"å¥‡è¿¹\"åŠ å…¥æ‰‹ç‰Œï¼ˆ0 è´¹ï¼Œè·å¾— 1 ç‚¹èƒ½é‡ï¼Œæ‰“å‡ºåæ¶ˆè€—ï¼‰",
-            "effects": [
-                {
-                    "trigger": "battle_start",
-                    "type": "get_card",
-                    "target": "self",
-                    "value": 31
-                }
-            ]
-        },
-        {
-            "id": 5,
-            "name": "èšèƒ½æ™¶çŸ³",
-            "description": "ç¬¬ 1 å›åˆèƒ½é‡ +1",
-            "effects": [
-                {
-                    "trigger": "battle_start",
-                    "type": "energy",
-                    "target": "self",
-                    "value": 1
-                }
-            ]
-        },
-        {
-            "id": 6,
-            "name": "æ·¬ç«å®æˆ’",
-            "description": "æ¯å›åˆç¬¬ 3 æ¬¡æ‰“å‡ºæ”»å‡»ç‰Œæ—¶ï¼Œé¢å¤–æ–½åŠ  2 å±‚ä¸­æ¯’",
-            "effects": [
-                {
-                    "trigger": "third_attack",
-                    "type": "poison",
-                    "target": "single_enemy",
-                    "value": 2
-                }
-            ]
-        },
-        {
-            "id": 7,
-            "name": "çº¢è‘¡è„",
-            "description": "è‹¥æœ¬å›åˆæœªæ‰“å‡ºä»»ä½•æ”»å‡»ç‰Œï¼Œå›å¤ 3 ç‚¹ç”Ÿå‘½",
-            "effects": [
-                {
-                    "trigger": "turn_end_without_attack",
-                    "type": "heal",
-                    "target": "self",
-                    "value": 3
-                }
-            ]
-        }
+      {
+        "id": 1,
+        "name": "È¼Ñª½á¾§",
+        "description": "Õ½¶·Ê¤Àûºó»Ø¸´ 6 µãÉúÃü£¨µ¥»úÃ°ÏÕÖĞÉúĞ§£©",
+        "asset": "relics/blood_crystal.png",
+        "effects": [
+          {
+            "trigger": "battle_win",
+            "type": "heal",
+            "target": "self",
+            "value": 6
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "ÓÄÂÌµõ×¹",
+        "description": "Õ½¶·µÚ 1 »ØºÏ¶îÍâ³é 2 ÕÅÅÆ",
+        "asset": "relics/green_pendant.png",
+        "effects": [
+          {
+            "trigger": "battle_start",
+            "type": "draw",
+            "target": "self",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "ÔªËØ·¨µä",
+        "description": "Õ½¶·¿ªÊ¼Ê±Äı½á 1 Ã¶ÉÁµçÓ¡¼Ç",
+        "asset": "relics/magic_codex.png",
+        "effects": [
+          {
+            "trigger": "battle_start",
+            "type": "generate_lightning",
+            "target": "self",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Ê¥Ë®",
+        "description": "Õ½¶·¿ªÊ¼Ê±½« 1 ÕÅ\"Ææ¼£\"¼ÓÈëÊÖÅÆ£¨0 ·Ñ£¬»ñµÃ 1 µãÄÜÁ¿£¬´ò³öºóÏûºÄ£©",
+        "asset": "relics/holy_water.png",
+        "effects": [
+          {
+            "trigger": "battle_start",
+            "type": "get_card",
+            "target": "self",
+            "value": 31
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "¾ÛÄÜ¾§Ê¯",
+        "description": "µÚ 1 »ØºÏÄÜÁ¿ +1",
+        "asset": "relics/energy_crystal.png",
+        "effects": [
+          {
+            "trigger": "battle_start",
+            "type": "energy",
+            "target": "self",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "´ã»ğ±¦½ä",
+        "description": "Ã¿»ØºÏµÚ 3 ´Î´ò³ö¹¥»÷ÅÆÊ±£¬¶îÍâÊ©¼Ó 2 ²ãÖĞ¶¾",
+        "asset": "relics/quenched_ring.png",
+        "effects": [
+          {
+            "trigger": "third_attack",
+            "type": "poison",
+            "target": "single_enemy",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "ºìÆÏÌÑ",
+        "description": "Èô±¾»ØºÏÎ´´ò³öÈÎºÎ¹¥»÷ÅÆ£¬»Ø¸´ 3 µãÉúÃü",
+        "asset": "relics/red_berry.png",
+        "effects": [
+          {
+            "trigger": "turn_end_without_attack",
+            "type": "heal",
+            "target": "self",
+            "value": 3
+          }
+        ]
+      }
     ]
 }

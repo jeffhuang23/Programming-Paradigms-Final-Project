@@ -1,553 +1,568 @@
 {
     "version": 1,
     "enemies": [
-        {
-            "id": 1,
-            "name": "slime",
-            "chinese_name": "ËÖêÂè∂Âè≤Ëé±ÂßÜ",
-            "hp": 28,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 6
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 6
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 4
-                            }
-                        ]
-                    }
-                ]
+      {
+        "id": 1,
+        "name": "slime",
+        "chinese_name": "∏Ø“∂ ∑¿≥ƒ∑",
+        "hp": 28,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level1/slime.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 4
+                }
+              ]
             }
-        },
-        {
-            "id": 2,
-            "name": "rat",
-            "chinese_name": "Â∑®Èº†",
-            "hp": 16,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 4
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 4
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 6
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 3,
-            "name": "spider",
-            "chinese_name": "ÊØíËõõ",
-            "hp": 24,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 5
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "poison",
-                                "value": 2
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 4,
-            "name": "spore",
-            "chinese_name": "ÊØíÈõæÂ≠¢Â≠ê",
-            "hp": 22,
-            "type": "basic",
-            "actions_mode": {
-                "type": "enrage",
-                "threshold": 0.5,
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 4
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "poison",
-                                "value": 2
-                            }
-                        ]
-                    }
-                ],
-                "enraged_action": [
-                    {
-                        "warning": true,
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 9
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 5,
-            "name": "goblin",
-            "chinese_name": "Âì•Â∏ÉÊûóÊé†Â§∫ËÄÖ",
-            "hp": 32,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 7
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 7
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "reduce_energy",
-                                "value": 1
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 6,
-            "name": "skel_archer",
-            "chinese_name": "È™∏È™®ÂºìÊâã",
-            "hp": 26,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 9
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 4
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 12
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 7,
-            "name": "skeleton_warrior",
-            "chinese_name": "È™∏È™®ÊàòÂ£´",
-            "hp": 36,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 8
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 6
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 8,
-            "name": "ghoul",
-            "chinese_name": "È£üÂ∞∏È¨º",
-            "hp": 34,
-            "type": "basic",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 8
-                            },
-                            {
-                                "type": "weak",
-                                "value": 1
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 6
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 9,
-            "name": "hellhound",
-            "chinese_name": "Âú∞Áã±ÁåéÁä¨",
-            "hp": 40,
-            "type": "superior",
-            "actions_mode": {
-                "type": "enrage",
-                "threshold": 0.5,
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 9
-                            }
-                        ]
-                    }
-                ],
-                "enraged_action": [
-                    {
-                        "warning": true,
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 13
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 10,
-            "name": "lizardman",
-            "chinese_name": "Ëú•Ëú¥‰∫∫ÊàòÂ£´",
-            "hp": 46,
-            "type": "superior",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 10
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 10
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 8
-                            },
-                            {
-                                "type": "heal",
-                                "value": 6
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 11,
-            "name": "wraith",
-            "chinese_name": "ÊÄ®ÁÅµ",
-            "hp": 38,
-            "type": "superior",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "weak",
-                                "value": 2
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 12
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 12,
-            "name": "gargoyle",
-            "chinese_name": "Áü≥ÂÉèÈ¨º",
-            "hp": 60,
-            "type": "superior",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 6
-                            },
-                            {
-                                "type": "damage",
-                                "value": 6
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 12
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 14
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 13,
-            "name": "ogre",
-            "chinese_name": "Â∑®È≠î",
-            "hp": 72,
-            "type": "superior",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 16
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "vulnerable",
-                                "value": 1
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "heal",
-                                "value": 8
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 14,
-            "name": "treant",
-            "chinese_name": "Âè§Ê†ëÁ≤æ",
-            "hp": 56,
-            "type": "superior",
-            "actions_mode": {
-                "type": "loop",
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 10
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "reduce_energy",
-                                "value": 1
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 8
-                            }
-                        ]
-                    }
-                ]
-            }
-        },
-        {
-            "id": 15,
-            "name": "boss",
-            "chinese_name": "Ëø∑ÈõæÂè§Ê†ë",
-            "hp": 120,
-            "multiplayer_hp": 200,
-            "type": "boss",
-            "actions_mode": {
-                "type": "enrage",
-                "threshold": 0.5,
-                "actions": [
-                    {
-                        "effects": [
-                            {
-                                "type": "damage",
-                                "value": 12
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "reduce_energy",
-                                "value": 1
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "block",
-                                "value": 8
-                            }
-                        ]
-                    }
-                ],
-                "enraged_action": [
-                    {
-                        "effects": [
-                            {
-                                "type": "heal",
-                                "value": 4
-                            },
-                            {
-                                "type": "damage",
-                                "value": 16
-                            }
-                        ]
-                    },
-                    {
-                        "effects": [
-                            {
-                                "type": "heal",
-                                "value": 4
-                            },
-                            {
-                                "type": "all_poison",
-                                "value": 3
-                            }
-                        ]
-                    }
-                ]
-            }
+          ]
         }
+      },
+      {
+        "id": 2,
+        "name": "rat",
+        "chinese_name": "æﬁ Û",
+        "hp": 16,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level1/rat.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "name": "spider",
+        "chinese_name": "∂æ÷Î",
+        "hp": 24,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level1/spider.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "poison",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "name": "spore",
+        "chinese_name": "∂æŒÌÊﬂ◊”",
+        "hp": 22,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level1/spore.png",
+        "actions_mode": {
+          "type": "enrage",
+          "threshold": 0.5,
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "poison",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "enraged_action": [
+            {
+              "warning": true,
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "name": "goblin",
+        "chinese_name": "∏Á≤º¡÷¬”∂·’ﬂ",
+        "hp": 32,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level2/goblin.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "reduce_energy",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "name": "skel_archer",
+        "chinese_name": "∫°π«π≠ ÷",
+        "hp": 26,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level2/skel_archer.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 9
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "name": "skeleton_warrior",
+        "chinese_name": "∫°π«’Ω ø",
+        "hp": 36,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level2/skeleton_warrior.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "name": "ghoul",
+        "chinese_name": " ≥ ¨πÌ",
+        "hp": 34,
+        "type": "basic",
+        "asset": "player_and_enemy/enemies/level2/ghoul.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 8
+                },
+                {
+                  "type": "weak",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "name": "hellhound",
+        "chinese_name": "µÿ”¸¡‘»Æ",
+        "hp": 40,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/hellhound.png",
+        "actions_mode": {
+          "type": "enrage",
+          "threshold": 0.5,
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 9
+                }
+              ]
+            }
+          ],
+          "enraged_action": [
+            {
+              "warning": true,
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 13
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "name": "lizardman",
+        "chinese_name": "Ú·ÚÊ»À’Ω ø",
+        "hp": 46,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/lizardman.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 8
+                },
+                {
+                  "type": "heal",
+                  "value": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "name": "wraith",
+        "chinese_name": "‘π¡È",
+        "hp": 38,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/wraith.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "weak",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 12,
+        "name": "gargoyle",
+        "chinese_name": " ØœÒπÌ",
+        "hp": 60,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/gargoyle.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 6
+                },
+                {
+                  "type": "damage",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 14
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 13,
+        "name": "ogre",
+        "chinese_name": "æﬁƒß",
+        "hp": 72,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/ogre.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "vulnerable",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "heal",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 14,
+        "name": "treant",
+        "chinese_name": "π≈ ˜æ´",
+        "hp": 56,
+        "type": "superior",
+        "asset": "player_and_enemy/enemies/level3_elites/treant.png",
+        "actions_mode": {
+          "type": "loop",
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "reduce_energy",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "name": "boss",
+        "chinese_name": "√‘ŒÌπ≈ ˜",
+        "hp": 120,
+        "multiplayer_hp": 200,
+        "type": "boss",
+        "asset": "player_and_enemy/boss/misty_ancient_tree.png",
+        "actions_mode": {
+          "type": "enrage",
+          "threshold": 0.5,
+          "actions": [
+            {
+              "effects": [
+                {
+                  "type": "damage",
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "reduce_energy",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "block",
+                  "value": 8
+                }
+              ]
+            }
+          ],
+          "enraged_action": [
+            {
+              "effects": [
+                {
+                  "type": "heal",
+                  "value": 4
+                },
+                {
+                  "type": "damage",
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "effects": [
+                {
+                  "type": "heal",
+                  "value": 4
+                },
+                {
+                  "type": "all_poison",
+                  "value": 3
+                }
+              ]
+            }
+          ]
+        }
+      }
     ]
 }

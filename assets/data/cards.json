@@ -1,610 +1,641 @@
 {
     "version": 1,
     "cards": [
-        {
-            "id": 1,
-            "name": "æ‰“å‡»",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "all",
-            "description": "å¯¹æ•Œäººé€ æˆ 6 ç‚¹ä¼¤å®³",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 6,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 2,
-            "name": "é˜²å¾¡",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "all",
-            "description": "è‡ªèº«è·å¾— 5 ç‚¹æŠ¤ç›¾",
-            "effects": [
-                {
-                    "type": "block",
-                    "target": "self",
-                    "value": 5,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 3,
-            "name": "ç—›å‡»",
-            "cost": 2,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "ironclad",
-            "description": "å¯¹æ•Œäººé€ æˆ 8 ç‚¹ä¼¤å®³ï¼Œå¹¶æ–½åŠ  2 å±‚æ˜“ä¼¤",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 8,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "vulnerable",
-                    "target": "single_enemy",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 4,
-            "name": "æ—‹é£æ–©",
-            "cost": 0,
-            "cost_type": "all_energy",
-            "type": "attack",
-            "character": "ironclad",
-            "description": "å¯¹æ‰€æœ‰æ•Œäººé€ æˆ 5 ç‚¹ä¼¤å®³ï¼Œæ¯ç‚¹èƒ½é‡é‡å¤ 1 æ¬¡",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "all_enemies",
-                    "value": 5,
-                    "repeat": "energy_cost"
-                }
-            ]
-        },
-        {
-            "id": 5,
-            "name": "é‡é”¤",
-            "cost": 3,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "ironclad",
-            "description": "å¯¹æ•Œäººé€ æˆ 32 ç‚¹ä¼¤å®³",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 32,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 6,
-            "name": "æˆ˜æ–—ä¸“æ³¨",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "ironclad",
-            "description": "è·å¾— 2 ç‚¹åŠ›é‡",
-            "effects": [
-                {
-                    "type": "strength",
-                    "target": "self",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 7,
-            "name": "å‰‘æŸ„æ‰“å‡»",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "ironclad",
-            "description": "å¯¹æ•Œäººé€ æˆ 9 ç‚¹ä¼¤å®³ï¼Œå¹¶æŠ½ 1 å¼ ç‰Œ",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 9,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "draw",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 8,
-            "name": "ç‹‚æ€’",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "ironclad",
-            "description": "å¯¹æ•Œäººé€ æˆ 6 ç‚¹ä¼¤å®³ï¼Œè·å¾— 4 ç‚¹æŠ¤ç›¾",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 6,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "block",
-                    "target": "self",
-                    "value": 4,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 9,
-            "name": "ä¸­å’Œ",
-            "cost": 0,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "silent",
-            "description": "å¯¹æ•Œäººé€ æˆ 3 ç‚¹ä¼¤å®³ï¼Œæ–½åŠ  1 å±‚è™šå¼±",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 3,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "weak",
-                    "target": "single_enemy",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 10,
-            "name": "å¹¸å­˜è€…",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "silent",
-            "description": "è·å¾— 8 ç‚¹æŠ¤ç›¾ï¼Œå¼ƒ 1 å¼ ç‰Œ",
-            "effects": [
-                {
-                    "type": "block",
-                    "target": "self",
-                    "value": 8,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "discard",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 11,
-            "name": "æ¯’åˆƒ",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "silent",
-            "description": "å¯¹æ•Œäººé€ æˆ 3 ç‚¹ä¼¤å®³ï¼Œæ–½åŠ  2 å±‚ä¸­æ¯’",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 3,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "poison",
-                    "target": "single_enemy",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 12,
-            "name": "å‚¬åŒ–",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "silent",
-            "description": "ä½¿ç›®æ ‡çš„ä¸­æ¯’å±‚æ•°ç¿»å€",
-            "effects": [
-                {
-                    "type": "multiply_poison",
-                    "target": "single_enemy",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 13,
-            "name": "å¼¹è·³è¯ç“¶",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "silent",
-            "description": "éšæœºå¯¹æ•Œäººæ–½åŠ  2 å±‚ä¸­æ¯’ï¼Œå…± 3 æ¬¡",
-            "effects": [
-                {
-                    "type": "poison",
-                    "target": "random_enemy",
-                    "value": 2,
-                    "repeat": "triple"
-                }
-            ]
-        },
-        {
-            "id": 14,
-            "name": "æ— é™åˆ€åˆƒ",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "silent",
-            "description": "ä»æœ¬å›åˆæ¯å›åˆå¼€å§‹æ—¶è·å¾— 1 å¼ å°åˆ€",
-            "effects": [
-                {
-                    "type": "infinite_blades",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 15,
-            "name": "å¼•çˆ†",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "silent",
-            "description": "æ¶ˆè€—ç›®æ ‡å…¨éƒ¨ä¸­æ¯’å±‚æ•°ï¼Œæ¯å±‚é€ æˆ 3 ç‚¹ä¼¤å®³",
-            "effects": [
-                {
-                    "type": "consume_poison_damage",
-                    "target": "single_enemy",
-                    "value": 3,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 16,
-            "name": "ç”µå‡»",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "mage",
-            "description": "ç”Ÿæˆ 1 ä¸ªé—ªç”µå……èƒ½çƒ",
-            "effects": [
-                {
-                    "type": "generate_lightning",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 17,
-            "name": "åŒé‡é‡Šæ”¾",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "mage",
-            "description": "æ¿€å‘æœ€å³ä¾§å……èƒ½çƒ 2 æ¬¡",
-            "effects": [
-                {
-                    "type": "evoke_orb",
-                    "target": "self",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 18,
-            "name": "å†°å¯’",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "mage",
-            "description": "ç”Ÿæˆ 1 ä¸ªå†°éœœå……èƒ½çƒ",
-            "effects": [
-                {
-                    "type": "generate_frost",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 19,
-            "name": "çƒçŠ¶é—ªç”µ",
-            "cost": 2,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "mage",
-            "description": "å¯¹æ•Œäººé€ æˆ 7 ç‚¹ä¼¤å®³ï¼Œç”Ÿæˆ 1 ä¸ªé—ªç”µå……èƒ½çƒ",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 7,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "generate_lightning",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 20,
-            "name": "é™ç”µé‡Šæ”¾",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "mage",
-            "description": "æœ¬å›åˆæ¯å—åˆ° 1 æ¬¡æ”»å‡»ï¼Œç”Ÿæˆ 1 ä¸ªé—ªç”µå……èƒ½çƒ",
-            "effects": [
-                {
-                    "type": "static_discharge",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 21,
-            "name": "å¾ªç¯",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "mage",
-            "description": "è§¦å‘æ‰€æœ‰å……èƒ½çƒçš„å›åˆç»“æŸæ•ˆæœ 1 æ¬¡",
-            "effects": [
-                {
-                    "type": "trigger_all_marks",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 22,
-            "name": "é›·éœ†æ‰“å‡»",
-            "cost": 3,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "mage",
-            "description": "å¯¹æ•Œäººé€ æˆ 7 ç‚¹ä¼¤å®³ï¼Œæ¯æœ‰ 1 ä¸ªå……èƒ½çƒé¢å¤–é€ æˆ 7 ç‚¹",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 7,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 7,
-                    "repeat": "mark_count"
-                }
-            ]
-        },
-        {
-            "id": 23,
-            "name": "æš´æ€’",
-            "cost": 2,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "watcher",
-            "description": "å¯¹æ•Œäººé€ æˆ 9 ç‚¹ä¼¤å®³ï¼Œè¿›å…¥æ„¤æ€’å§¿æ€",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 9,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "angry_mood",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 24,
-            "name": "è­¦æƒ•",
-            "cost": 2,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "watcher",
-            "description": "è·å¾— 8 ç‚¹æŠ¤ç›¾ï¼Œè¿›å…¥å¹³é™å§¿æ€",
-            "effects": [
-                {
-                    "type": "block",
-                    "target": "self",
-                    "value": 8,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "calm_mood",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 25,
-            "name": "æ—‹è½¬æ‰“å‡»",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "watcher",
-            "description": "å¯¹æ•Œäººé€ æˆ 6 ç‚¹ä¼¤å®³ï¼Œæœ¬å›åˆæ¯æ‰“å‡ºè¿‡ 1 å¼ æ”»å‡»ç‰Œä¼¤å®³ +3",
-            "effects": [
-                {
-                    "type": "rotate_damage",
-                    "target": "single_enemy",
-                    "value": 6,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 26,
-            "name": "å¿ƒçµå ¡å’",
-            "cost": 1,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "watcher",
-            "description": "è·å¾— 4 ç‚¹æŠ¤ç›¾ï¼›æ¯åˆ‡æ¢ 1 æ¬¡å§¿æ€ï¼Œæœ¬å±€æˆ˜æ–—ä¸­è¯¥ç‰ŒæŠ¤ç›¾ +3",
-            "effects": [
-                {
-                    "type": "mind_castle",
-                    "target": "self",
-                    "value": 4,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 27,
-            "name": "è®¸æ„¿",
-            "cost": 3,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "watcher",
-            "description": "è·å¾— 6 ç‚¹åŠ›é‡ï¼ŒæŠ½ 2 å¼ ç‰Œ",
-            "effects": [
-                {
-                    "type": "strength",
-                    "target": "self",
-                    "value": 6,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "draw",
-                    "target": "self",
-                    "value": 2,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 28,
-            "name": "å¹³é™å¦‚æ°´",
-            "cost": 0,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "watcher",
-            "description": "é€€å‡ºå½“å‰å§¿æ€",
-            "effects": [
-                {
-                    "type": "calm_mood",
-                    "target": "self",
-                    "value": 0,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "angry_mood",
-                    "target": "self",
-                    "value": 0,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 29,
-            "name": "å®¡åˆ¤",
-            "cost": 2,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "watcher",
-            "description": "é€ æˆ 10 ç‚¹ä¼¤å®³ï¼›è‹¥å¤„äºæ„¤æ€’å§¿æ€ï¼Œæ”¹ä¸ºé€ æˆ 25 ç‚¹",
-            "effects": [
-                {
-                    "type": "if_angry_mood_damage",
-                    "target": "single_enemy",
-                    "value": 25,
-                    "repeat": "single_time"
-                },
-                {
-                    "type": "other_mood_damage",
-                    "target": "single_enemy",
-                    "value": 10,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 30,
-            "name": "å°åˆ€",
-            "cost": 0,
-            "cost_type": "fixed",
-            "type": "attack",
-            "character": "special",
-            "description": "å¯¹æ•Œäººé€ æˆ 4 ç‚¹ä¼¤å®³",
-            "effects": [
-                {
-                    "type": "damage",
-                    "target": "single_enemy",
-                    "value": 4,
-                    "repeat": "single_time"
-                }
-            ]
-        },
-        {
-            "id": 31,
-            "name": "å¥‡è¿¹",
-            "cost": 0,
-            "cost_type": "fixed",
-            "type": "skill",
-            "character": "special",
-            "description": "è·å¾— 1 ç‚¹èƒ½é‡ï¼Œæ‰“å‡ºåæ¶ˆè€—",
-            "effects": [
-                {
-                    "type": "energy",
-                    "target": "self",
-                    "value": 1,
-                    "repeat": "single_time"
-                }
-            ]
-        }
+      {
+        "id": 1,
+        "name": "´ò»÷",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "all",
+        "description": "¶ÔµĞÈËÔì³É 6 µãÉËº¦",
+        "asset": "card_face/beat.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 6,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "·ÀÓù",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "all",
+        "description": "×ÔÉí»ñµÃ 5 µã»¤¶Ü",
+        "asset": "card_face/defend.png",
+        "effects": [
+          {
+            "type": "block",
+            "target": "self",
+            "value": 5,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Í´»÷",
+        "cost": 2,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "ironclad",
+        "description": "¶ÔµĞÈËÔì³É 8 µãÉËº¦£¬²¢Ê©¼Ó 2 ²ãÒ×ÉË",
+        "asset": "card_face/warrior/defeat.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 8,
+            "repeat": "single_time"
+          },
+          {
+            "type": "vulnerable",
+            "target": "single_enemy",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Ğı·çÕ¶",
+        "cost": 0,
+        "cost_type": "all_energy",
+        "type": "attack",
+        "character": "ironclad",
+        "description": "¶ÔËùÓĞµĞÈËÔì³É 5 µãÉËº¦£¬Ã¿µãÄÜÁ¿ÖØ¸´ 1 ´Î",
+        "asset": "card_face/warrior/whirlwind_slash.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "all_enemies",
+            "value": 5,
+            "repeat": "energy_cost"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "ÖØ´¸",
+        "cost": 3,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "ironclad",
+        "description": "¶ÔµĞÈËÔì³É 32 µãÉËº¦",
+        "asset": "card_face/warrior/hammer.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 32,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Õ½¶·×¨×¢",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "ironclad",
+        "description": "»ñµÃ 2 µãÁ¦Á¿",
+        "asset": "card_face/warrior/focus.png",
+        "effects": [
+          {
+            "type": "strength",
+            "target": "self",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "½£±ú´ò»÷",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "ironclad",
+        "description": "¶ÔµĞÈËÔì³É 9 µãÉËº¦£¬²¢³é 1 ÕÅÅÆ",
+        "asset": "card_face/warrior/handle_strike.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 9,
+            "repeat": "single_time"
+          },
+          {
+            "type": "draw",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "¿ñÅ­",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "ironclad",
+        "description": "¶ÔµĞÈËÔì³É 6 µãÉËº¦£¬»ñµÃ 4 µã»¤¶Ü",
+        "asset": "card_face/warrior/furious.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 6,
+            "repeat": "single_time"
+          },
+          {
+            "type": "block",
+            "target": "self",
+            "value": 4,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "name": "ÖĞºÍ",
+        "cost": 0,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "silent",
+        "description": "¶ÔµĞÈËÔì³É 3 µãÉËº¦£¬Ê©¼Ó 1 ²ãĞéÈõ",
+        "asset": "card_face/hunter/counteract.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 3,
+            "repeat": "single_time"
+          },
+          {
+            "type": "weak",
+            "target": "single_enemy",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "name": "ĞÒ´æÕß",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "silent",
+        "description": "»ñµÃ 8 µã»¤¶Ü£¬Æú 1 ÕÅÅÆ",
+        "asset": "card_face/hunter/survivor.png",
+        "effects": [
+          {
+            "type": "block",
+            "target": "self",
+            "value": 8,
+            "repeat": "single_time"
+          },
+          {
+            "type": "discard",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "name": "¶¾ÈĞ",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "silent",
+        "description": "¶ÔµĞÈËÔì³É 3 µãÉËº¦£¬Ê©¼Ó 2 ²ãÖĞ¶¾",
+        "asset": "card_face/hunter/poison_blade.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 3,
+            "repeat": "single_time"
+          },
+          {
+            "type": "poison",
+            "target": "single_enemy",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "name": "´ß»¯",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "silent",
+        "description": "Ê¹Ä¿±êµÄÖĞ¶¾²ãÊı·­±¶",
+        "asset": "card_face/hunter/catalysis.png",
+        "effects": [
+          {
+            "type": "multiply_poison",
+            "target": "single_enemy",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "name": "µ¯ÌøÒ©Æ¿",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "silent",
+        "description": "Ëæ»ú¶ÔµĞÈËÊ©¼Ó 2 ²ãÖĞ¶¾£¬¹² 3 ´Î",
+        "asset": "card_face/hunter/bouncing_vial.png",
+        "effects": [
+          {
+            "type": "poison",
+            "target": "random_enemy",
+            "value": 2,
+            "repeat": "triple"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "name": "ÎŞÏŞµ¶ÈĞ",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "silent",
+        "description": "´Ó±¾»ØºÏÃ¿»ØºÏ¿ªÊ¼Ê±»ñµÃ 1 ÕÅĞ¡µ¶",
+        "asset": "card_face/hunter/infinite_blades.png",
+        "effects": [
+          {
+            "type": "infinite_blades",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Òı±¬",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "silent",
+        "description": "ÏûºÄÄ¿±êÈ«²¿ÖĞ¶¾²ãÊı£¬Ã¿²ãÔì³É 3 µãÉËº¦",
+        "asset": "card_face/hunter/detonate.png",
+        "effects": [
+          {
+            "type": "consume_poison_damage",
+            "target": "single_enemy",
+            "value": 3,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "name": "µç»÷",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "mage",
+        "description": "Éú³É 1 ¸öÉÁµç³äÄÜÇò",
+        "asset": "card_face/wizard/electroshock.png",
+        "effects": [
+          {
+            "type": "generate_lightning",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Ë«ÖØÊÍ·Å",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "mage",
+        "description": "¼¤·¢×îÓÒ²à³äÄÜÇò 2 ´Î",
+        "asset": "card_face/wizard/double_release.png",
+        "effects": [
+          {
+            "type": "evoke_orb",
+            "target": "self",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "name": "±ùº®",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "mage",
+        "description": "Éú³É 1 ¸ö±ùËª³äÄÜÇò",
+        "asset": "card_face/wizard/icy_cold.png",
+        "effects": [
+          {
+            "type": "generate_frost",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Çò×´ÉÁµç",
+        "cost": 2,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "mage",
+        "description": "¶ÔµĞÈËÔì³É 7 µãÉËº¦£¬Éú³É 1 ¸öÉÁµç³äÄÜÇò",
+        "asset": "card_face/wizard/ball_lightning.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 7,
+            "repeat": "single_time"
+          },
+          {
+            "type": "generate_lightning",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "name": "¾²µçÊÍ·Å",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "mage",
+        "description": "±¾»ØºÏÃ¿ÊÜµ½ 1 ´Î¹¥»÷£¬Éú³É 1 ¸öÉÁµç³äÄÜÇò",
+        "asset": "card_face/wizard/electrostatic_discharge.png",
+        "effects": [
+          {
+            "type": "static_discharge",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "name": "Ñ­»·",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "mage",
+        "description": "´¥·¢ËùÓĞ³äÄÜÇòµÄ»ØºÏ½áÊøĞ§¹û 1 ´Î",
+        "asset": "card_face/wizard/loop.png",
+        "effects": [
+          {
+            "type": "trigger_all_marks",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "name": "À×öª´ò»÷",
+        "cost": 3,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "mage",
+        "description": "¶ÔµĞÈËÔì³É 7 µãÉËº¦£¬Ã¿ÓĞ 1 ¸ö³äÄÜÇò¶îÍâÔì³É 7 µã",
+        "asset": "card_face/wizard/lightning_strike.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 7,
+            "repeat": "single_time"
+          },
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 7,
+            "repeat": "mark_count"
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "name": "±©Å­",
+        "cost": 2,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "watcher",
+        "description": "¶ÔµĞÈËÔì³É 9 µãÉËº¦£¬½øÈë·ßÅ­×ËÌ¬",
+        "asset": "card_face/watcher/rage.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 9,
+            "repeat": "single_time"
+          },
+          {
+            "type": "angry_mood",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "name": "¾¯Ìè",
+        "cost": 2,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "watcher",
+        "description": "»ñµÃ 8 µã»¤¶Ü£¬½øÈëÆ½¾²×ËÌ¬",
+        "asset": "card_face/watcher/alert.png",
+        "effects": [
+          {
+            "type": "block",
+            "target": "self",
+            "value": 8,
+            "repeat": "single_time"
+          },
+          {
+            "type": "calm_mood",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "name": "Ğı×ª´ò»÷",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "watcher",
+        "description": "¶ÔµĞÈËÔì³É 6 µãÉËº¦£¬±¾»ØºÏÃ¿´ò³ö¹ı 1 ÕÅ¹¥»÷ÅÆÉËº¦ +3",
+        "asset": "card_face/watcher/spinning_hit.png",
+        "effects": [
+          {
+            "type": "rotate_damage",
+            "target": "single_enemy",
+            "value": 6,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "name": "ĞÄÁé±¤Àİ",
+        "cost": 1,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "watcher",
+        "description": "»ñµÃ 4 µã»¤¶Ü£»Ã¿ÇĞ»» 1 ´Î×ËÌ¬£¬±¾¾ÖÕ½¶·ÖĞ¸ÃÅÆ»¤¶Ü +3",
+        "asset": "card_face/watcher/mind_fortress.png",
+        "effects": [
+          {
+            "type": "mind_castle",
+            "target": "self",
+            "value": 4,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "name": "ĞíÔ¸",
+        "cost": 3,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "watcher",
+        "description": "»ñµÃ 6 µãÁ¦Á¿£¬³é 2 ÕÅÅÆ",
+        "asset": "card_face/watcher/wish.png",
+        "effects": [
+          {
+            "type": "strength",
+            "target": "self",
+            "value": 6,
+            "repeat": "single_time"
+          },
+          {
+            "type": "draw",
+            "target": "self",
+            "value": 2,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "name": "Æ½¾²ÈçË®",
+        "cost": 0,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "watcher",
+        "description": "ÍË³öµ±Ç°×ËÌ¬",
+        "asset": "card_face/watcher/calm_as_water.png",
+        "effects": [
+          {
+            "type": "calm_mood",
+            "target": "self",
+            "value": 0,
+            "repeat": "single_time"
+          },
+          {
+            "type": "angry_mood",
+            "target": "self",
+            "value": 0,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "name": "ÉóÅĞ",
+        "cost": 2,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "watcher",
+        "description": "Ôì³É 10 µãÉËº¦£»Èô´¦ÓÚ·ßÅ­×ËÌ¬£¬¸ÄÎªÔì³É 25 µã",
+        "asset": "card_face/watcher/trial.png",
+        "effects": [
+          {
+            "type": "if_angry_mood_damage",
+            "target": "single_enemy",
+            "value": 25,
+            "repeat": "single_time"
+          },
+          {
+            "type": "other_mood_damage",
+            "target": "single_enemy",
+            "value": 10,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "name": "Ğ¡µ¶",
+        "cost": 0,
+        "cost_type": "fixed",
+        "type": "attack",
+        "character": "special",
+        "description": "¶ÔµĞÈËÔì³É 4 µãÉËº¦",
+        "asset": "card_face/hunter/knife.png",
+        "effects": [
+          {
+            "type": "damage",
+            "target": "single_enemy",
+            "value": 4,
+            "repeat": "single_time"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "name": "Ææ¼£",
+        "cost": 0,
+        "cost_type": "fixed",
+        "type": "skill",
+        "character": "special",
+        "description": "»ñµÃ 1 µãÄÜÁ¿£¬´ò³öºóÏûºÄ",
+        "asset": "card_face/watcher/miracle.png",
+        "effects": [
+          {
+            "type": "energy",
+            "target": "self",
+            "value": 1,
+            "repeat": "single_time"
+          }
+        ]
+      }
     ]
 }
