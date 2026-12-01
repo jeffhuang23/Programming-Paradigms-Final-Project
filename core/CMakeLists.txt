@@ -11,5 +11,13 @@ target_sources(game_core PRIVATE
     data/EncounterDefinition.h
     data/EventDefinition.h
     data/MapDefinition.h
+    entity/Character.h
+    entity/Player.h
+    effect/Effect.h
+    effect/EffectType.h
+    player/Ironclad.h
+    player/silent.h
+    player/Silent.h
+    player/Mage.h
 )
 add_library(game::core ALIAS game_core)
