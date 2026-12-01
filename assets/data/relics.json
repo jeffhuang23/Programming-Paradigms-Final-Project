@@ -74,7 +74,7 @@
         {
             "id": 6,
             "name": "淬火宝戒",
-            "description": "每回合第 3 次打出攻击牌时，额外施加 2 层中毒",
+            "description": "每回合第 3 次打出攻击牌时，额外施加 2 层中毒；若为群体攻击牌，则施加给随机存活敌人",
             "asset": "relics/quenched_ring.png",
             "effects": [
                 {
