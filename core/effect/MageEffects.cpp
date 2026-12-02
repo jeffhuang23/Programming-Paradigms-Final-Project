@@ -42,11 +42,18 @@ void evoke_mark(Character& source, const std::vector<Character*>& target, int va
 
 }
 
-// TODO: 为 target 中的所有存活魔法师增加 value 层静电释放。
+// 为 target 中的所有存活魔法师增加 value 层静电释放。
 // 使用 dynamic_cast<Mage*>() 获取魔法师对象，
 // 转换成功后调用 applyStaticDischarge(value)。
 void static_discharge(Character&, const std::vector<Character*>& target, int value){
-
+    for(Character* character : target)
+    {
+        Mage* mage = dynamic_cast<Mage*>(character);
+        if(mage!=nullptr && mage->isAlive())
+        {
+            mage->applyStaticDischarge(value);
+        }
+    }
 }
 
 // TODO: 触发指定元素印记的一次被动效果。
