@@ -2,8 +2,7 @@ add_library(game_core STATIC)
 
 target_include_directories(game_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(game_core PUBLIC nlohmann_json::nlohmann_json)
-target_sources(game_core PRIVATE 
-    data/EnemyDefinition.cpp
+target_sources(game_core PRIVATE
     data/EnemyDefinition.h
     data/PlayerDefinition.h
     data/CardDefinition.h
@@ -19,5 +18,20 @@ target_sources(game_core PRIVATE
     player/silent.h
     player/Silent.h
     player/Mage.h
+    effect/EffectReg.h
+    effect/EffectFunctions.h
+    effect/EffectReg.cpp
+    effect/CharacterEffects.cpp
+    effect/PlayerEffects.cpp
+    effect/SilentEffects.cpp
+    effect/MageEffects.cpp
+    effect/WatcherEffects.cpp
+    effect/EventsEffects.cpp
+    entity/Character.cpp
+    entity/Player.cpp
+    player/Ironclad.cpp
+    player/Mage.cpp
+    player/Silent.cpp
+    player/Watcher.cpp
 )
 add_library(game::core ALIAS game_core)

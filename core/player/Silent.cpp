@@ -1,0 +1,16 @@
+// Silent.cpp
+
+#include "player/Silent.h"
+
+namespace game::core {
+// TODO: 重写中毒加成查询函数，恒定返回1。
+int Silent::getPoisonBonus() const {
+
+}
+
+// TODO: 将 value 累加至 infiniteBlade，
+// 表示每回合开始时生成的小刀数量。
+void Silent::applyInfiniteBlade(int value) {
+
+}
+} // namespace game::core

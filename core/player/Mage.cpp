@@ -1,0 +1,38 @@
+// Mage.cpp
+
+#include <deque>
+#include <optional>
+
+#include "player/Mage.h"
+
+namespace game::core {
+// TODO: 生成一个指定类型的元素印记。
+// 1. 若印记数量未达到 maxMark，则添加新印记并返回 std::nullopt。
+// 2. 若印记数量已达到 maxMark，则调用 popMark() 移除最旧印记，添加新印记，并返回被移除的印记类型。
+// 本函数只维护印记队列，不执行印记效果。
+std::optional<MarkType> Mage::generateMark(MarkType markType){
+
+}
+
+// TODO: 移除并返回最早生成的印记。若印记队列为空，则返回 std::nullopt。
+std::optional<MarkType> Mage::popMark(){
+
+}
+
+// TODO: 重写魔法师的攻击伤害结算函数。
+// 1. 调用 Character::applyDamage(value) 完成伤害结算。
+// 2. 若角色仍然存活，则返回 staticDischarge，否则返回0。
+int Mage::applyDamage(double value){
+
+}
+
+// TODO: 将 value 累加至 staticDischarge，表示本回合每次受到攻击时生成的闪电印记数量。
+void Mage::applyStaticDischarge(int value){
+
+}
+
+// TODO: 获取当前成员的印记列表
+const std::deque<MarkType>& Mage::getMarks() const{
+
+}
+} // namespace game::core

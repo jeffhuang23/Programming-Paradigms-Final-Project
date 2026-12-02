@@ -1,0 +1,45 @@
+// PlayerEffects.cpp
+
+#include <vector>
+
+#include "effect/EffectFunctions.h"
+#include "entity/Character.h"
+
+namespace game::core::effect {
+// TODO: 为 target 中的所有存活玩家增加 value 点当前能量。
+// 使用 dynamic_cast<Player*>() 获取玩家对象，
+// 转换成功后调用 applyEnergy(value)。
+void energy(Character&, const std::vector<Character*>& target, int value) {
+
+}
+
+// TODO: 为 target 中的所有存活玩家增加 value 点下回合能量惩罚。
+// 使用 dynamic_cast<Player*>() 获取玩家对象，
+// 转换成功后调用 applyEnergyPenalty(value)。
+void reduce_energy(Character&, const std::vector<Character*>& target, int value) {
+
+}
+
+// TODO: 为 target 中的所有存活玩家抽取 value 张卡牌。
+// 使用 dynamic_cast<Player*>() 获取玩家对象，
+// 转换成功后调用 drawCards(value)。
+void draw(Character&, const std::vector<Character*>& target, int value){
+
+}
+
+// TODO: 令 target 中的所有存活玩家弃置 value 张手牌。
+// 使用 dynamic_cast<Player*>() 获取玩家对象，
+// 转换成功后调用 discardCards(value)。
+void discard(Character&, const std::vector<Character*>& target, int value){
+
+}
+
+// TODO: 根据 cardId 获取卡牌定义并实例化卡牌。
+// 1. 将新生成的卡牌加入当前手牌。
+// 2. 若手牌已满，则将该卡牌加入弃牌堆。
+// 3. 新生成的卡牌不加入永久牌组。
+void get_card(Character&, const std::vector<Character*>& target, int value){
+
+}
+
+}
