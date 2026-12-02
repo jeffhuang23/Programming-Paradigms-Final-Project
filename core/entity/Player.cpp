@@ -4,19 +4,19 @@
 
 namespace game::core {
 
-// TODO: 将 value 累加至 currentEnergy，能量没有上限。
+// REVIEW: 将 value 累加至 currentEnergy，能量没有上限。
 void Player::applyEnergy(int value) {
-
+    currentEnergy += value;
 }
 
-// TODO: 获取玩家当前的能量
+// REVIEW: 获取玩家当前的能量
 int Player::getEnergy() const {
-
+    return currentEnergy;
 }
 
-// TODO: 将value累加到nextEnergyPenalty中
+// REVIEW: 将value累加到nextEnergyPenalty中
 void Player::applyEnergyPenalty(int value) {
-
+    nextEnergyPenalty += value;
 }
 
 // TODO: 从抽牌堆中抽取 value 张卡牌。
@@ -34,9 +34,9 @@ void Player::discardCards(int value) {
 
 }
 
-// TODO: 获取当前回合攻击次数
+// REVIEW: 获取当前回合攻击次数
 int Player::getAttackTimes() const{
-
+    return attackTimes;
 }
 
 // TODO: 从通用遗物池中随机获取 value 个尚未拥有的遗物。
