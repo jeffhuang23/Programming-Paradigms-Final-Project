@@ -1,0 +1,80 @@
+// Player.cpp
+
+#include "entity/Player.h"
+
+namespace game::core {
+
+// TODO: 将 value 累加至 currentEnergy，能量没有上限。
+void Player::applyEnergy(int value) {
+
+}
+
+// TODO: 获取玩家当前的能量
+int Player::getEnergy() const {
+
+}
+
+// TODO: 将value累加到nextEnergyPenalty中
+void Player::applyEnergyPenalty(int value) {
+
+}
+
+// TODO: 从抽牌堆中抽取 value 张卡牌。
+// 1. 从抽牌堆中取出卡牌并加入手牌。
+// 2. 若抽牌堆为空，则将弃牌堆洗牌后转入抽牌堆。
+// 3. 若抽牌堆与弃牌堆均为空，则停止抽牌。
+// 4. 手牌上限为10张，超出上限的卡牌进入弃牌堆。
+void Player::drawCards(int value) {
+
+}
+
+// TODO: 令玩家选择 value 张手牌，将其移入弃牌堆。
+// 若手牌数量不足 value，则弃置全部手牌。
+void Player::discardCards(int value) {
+
+}
+
+// TODO: 获取当前回合攻击次数
+int Player::getAttackTimes() const{
+
+}
+
+// TODO: 从通用遗物池中随机获取 value 个尚未拥有的遗物。
+// 若可选遗物数量不足，则获取全部剩余遗物。
+void Player::randomRelics(int value) {
+
+}
+
+// TODO: 令玩家选择永久牌组中的 value 张卡牌并移除。
+// 玩家选择卡牌的交互方式待确定。
+void Player::removeCards(int value) {
+
+}
+
+// TODO: 从永久牌组中随机选择 value 张卡牌进行升级。
+// 1. 排除已经升级或不支持升级的卡牌。
+// 2. 不重复选择同一卡牌实例。
+// 3. 若符合条件的卡牌不足，则升级全部符合条件的卡牌。
+void Player::upgradeRandomCards(int value) {
+
+}
+
+// TODO: 从当前职业的卡牌奖励池中随机获取 count 张卡牌，
+// 实例化后加入永久牌组。
+void Player::randomCards(int count) {
+
+}
+
+// TODO: 令玩家从永久牌组中选择 count 张卡牌进行升级。
+// 排除已经升级或不支持升级的卡牌。
+void Player::upgradeSelectedCards(int count) {
+
+}
+
+// TODO: 根据 cardId 获取卡牌定义并实例化卡牌。
+// 将生成的卡牌加入手牌，若手牌已满则加入弃牌堆。
+// 生成的卡牌不加入永久牌组。
+void Player::getCard(int cardId) {
+
+}
+} // namespace game::core
