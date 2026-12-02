@@ -7,7 +7,7 @@
 #include "entity/Player.h"
 
 namespace game::core::effect {
-// REVIEW: 为 target 中的所有存活玩家增加 value 点当前能量。
+// 为 target 中的所有存活玩家增加 value 点当前能量。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 applyEnergy(value)。
 void energy(Character&, const std::vector<Character*>& target, int value) {
@@ -22,7 +22,7 @@ void energy(Character&, const std::vector<Character*>& target, int value) {
     }
 }
 
-// REVIEW: 为 target 中的所有存活玩家增加 value 点下回合能量惩罚。
+// 为 target 中的所有存活玩家增加 value 点下回合能量惩罚。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 applyEnergyPenalty(value)。
 void reduce_energy(Character&, const std::vector<Character*>& target, int value) {

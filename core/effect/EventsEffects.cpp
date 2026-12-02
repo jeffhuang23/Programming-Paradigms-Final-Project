@@ -20,7 +20,7 @@ void remove_cards(Character&, const std::vector<Character*>& target, int value) 
 
 }
 
-// REVIEW: 为 target 中的所有存活角色恢复最大生命值 value% 的生命值。
+// 为 target 中的所有存活角色恢复最大生命值 value% 的生命值。
 // 遍历 target，计算 getMaxHP() * value / 100，
 // 调用 applyHeal() 完成治疗。
 void heal_proportion(Character&, const std::vector<Character*>& target, int value) {
@@ -40,7 +40,7 @@ void upgrade_random_card(Character&, const std::vector<Character*>& target, int 
 
 }
 
-// REVIEW: 为 target 中的所有存活角色增加 value 点最大生命值。
+// 为 target 中的所有存活角色增加 value 点最大生命值。
 // 遍历 target，跳过死亡角色，调用 applyMaxHP(value)。
 void add_max_hp(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {

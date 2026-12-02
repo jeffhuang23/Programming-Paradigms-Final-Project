@@ -6,7 +6,7 @@
 #include "entity/Character.h"
 
 namespace game::core {
-// REVIEW:  对角色施加攻击伤害。
+// 对角色施加攻击伤害。
 // 1. 若当前易伤层数大于0，则 value 乘以1.5。
 // 2. 将修正后的伤害向下取整，最低为0。
 // 3. 优先扣除护盾，剩余伤害通过 loseHP() 扣除生命值。
@@ -26,12 +26,12 @@ int Character::applyDamage(double value){
     return 0;
 }
 
-// REVIEW:  为角色增加value点护盾
+// 为角色增加value点护盾
 void Character::applyBlock(int value){
     block += value;
 }
 
-// REVIEW:  为存活角色恢复 value 点生命值。
+// 为存活角色恢复 value 点生命值。
 // 恢复后的 currentHP 不得超过 maxHP。
 void Character::applyHeal(int value){
     if (!isAlive()) {
@@ -40,79 +40,79 @@ void Character::applyHeal(int value){
     currentHP = std::min(maxHP, currentHP + value);
 }
 
-// REVIEW:  直接扣除 value 点生命值，不经过护盾及伤害修正。注意校验 currentHP 非负。
+// 直接扣除 value 点生命值，不经过护盾及伤害修正。注意校验 currentHP 非负。
 void Character::loseHP(int value) {
     currentHP = std::max(0, currentHP - value);
 }
 
-// REVIEW: 为角色增加value点力量
+// 为角色增加value点力量
 void Character::applyStrength(int value){
     strength += value;
 }
 
-// REVIEW: 为角色增加value点虚弱
+// 为角色增加value点虚弱
 void Character::applyWeak(int value){
     weak += value;
 }
 
-// REVIEW: 为角色增加value点易伤
+// 为角色增加value点易伤
 void Character::applyVulnerable(int value){
     vulnerable += value;
 }
 
-// REVIEW: 当前中毒层数乘以value
+// 当前中毒层数乘以value
 void Character::multiplyPoison(int value){
     poison *= value;
 }
 
-// REVIEW: 清除当前角色的中毒层数，并返回清零之前的中毒层数
+// 清除当前角色的中毒层数，并返回清零之前的中毒层数
 int Character::consumePoison(){
     int previousPoison = poison;
     poison = 0;
     return previousPoison;
 }
 
-// REVIEW: 获取当前对象的中文名称
+// 获取当前对象的中文名称
 const std::string& Character::getName() const{
     return chineseName;
 }
 
-// REVIEW: 获取当前对象的资源路径
+// 获取当前对象的资源路径
 const std::string& Character::getAsset() const{
     return asset;
 }
 
-// REVIEW: 获取当前对象的力量值
+// 获取当前对象的力量值
 int Character::getStrength() const{
     return strength;
 }
 
-// REVIEW: 获取当前对象的虚弱值
+// 获取当前对象的虚弱值
 int Character::getWeak() const{
     return weak;
 }
 
-// REVIEW: 获取当前角色是否存活
+// 获取当前角色是否存活
 bool Character::isAlive() const{
     return currentHP > 0;
 }   
 
-// REVIEW: 虚函数，获取角色施加中毒时的额外层数，默认返回0
+// 虚函数，获取角色施加中毒时的额外层数，默认返回0
 int Character::getPoisonBonus() const{
     return 0;
 }
 
-// REVIEW: 对当前角色施加value点中毒
+// 对当前角色施加value点中毒
 void Character::applyPoison(int value){
     poison += value;
 }
 
-// REVIEW: 获取角色最大血量
+// 获取角色最大血量
 int Character::getMaxHP() const{
     return maxHP;
 }
 
-// REVIEW: 将 maxHP 和 currentHP 同时增加 value。
+// 将 maxHP 和 currentHP 同时增加 value。
 void Character::applyMaxHP(int value){
     maxHP += value;
     currentHP += value;
