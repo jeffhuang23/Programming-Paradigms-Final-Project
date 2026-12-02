@@ -115,4 +115,31 @@ const std::vector<RelicInstance>& Player::getRelics() const{
     return relics;
 }
 
+// TODO: 获取当前手牌列表。
+const std::vector<CardInstance>& Player::getHand() const{
+
+}
+
+// TODO: 从手牌中取出指定下标的卡牌，
+// 将其从手牌中移除，并返回该卡牌实例。
+CardInstance Player::takeCard(int cardIndex){
+
+}
+
+// TODO: 将已经打出的卡牌加入弃牌堆。
+void Player::discardPlayedCard(CardInstance card){
+
+}
+
+// TODO: 扣除 value 点当前能量。
+// 能量是否充足由 Battle 提前判断。
+void Player::consumeEnergy(int value){
+
+}
+
+// TODO: 将本回合攻击次数增加1。
+void Player::addAttackTimes(){
+
+}
+
 } // namespace game::core
