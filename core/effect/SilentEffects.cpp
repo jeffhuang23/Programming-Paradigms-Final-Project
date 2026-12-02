@@ -7,7 +7,7 @@
 #include "player/Silent.h"
 
 namespace game::core::effect {
-// REVIEW: 为 target 中的静默猎手增加无限刀刃效果。
+// 为 target 中的静默猎手增加无限刀刃效果。
 // 使用 dynamic_cast<Silent*>() 获取静默猎手对象，
 // 转换成功且角色存活时，调用 applyInfiniteBlade(value)。
 void infinite_blades(Character&, const std::vector<Character*>& target, int value){
