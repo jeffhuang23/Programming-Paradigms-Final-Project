@@ -1,5 +1,7 @@
 // Player.cpp
 
+#include <algorithm>
+
 #include "entity/Player.h"
 #include "utils/Random.h"
 
@@ -91,19 +93,26 @@ void Player::getCard(int cardId) {
 
 }
 
-// 初始化玩家的战斗状态。
-// 重置战斗属性及回合计数，清空临时牌堆，
-// 将永久牌组复制至抽牌堆并洗牌，洗牌使用
+// TODO: 初始化玩家的战斗状态。
+// 1. 调用 resetBattleStatus() 重置基础战斗属性。
+// 2. 清空手牌和弃牌堆。
+// 3. 将永久牌组复制至抽牌堆，使用 random::engine 洗牌。
+// 4. 清零攻击次数和能量惩罚。
 void Player::initialBattle(){
-    
+
 }
 
 void Player::roundBegin(){
     clearBlock();
     attackTimes = 0;
-    currentEnergy = currentEnergy = std::max(0, 3 - nextEnergyPenalty);
+    currentEnergy = std::max(0, 3 - nextEnergyPenalty);
     nextEnergyPenalty = 0;
     drawCards(5);
+}
+
+// 获取玩家持有的遗物列表。
+const std::vector<RelicInstance>& Player::getRelics() const{
+    return relics;
 }
 
 } // namespace game::core

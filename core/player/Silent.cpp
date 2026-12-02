@@ -20,4 +20,10 @@ void Silent::roundBegin(){
         getCard(30);
     }
 }
+
+// TODO: 调用 Player::initialBattle()，
+// 清零无限刀刃的层数。
+void Silent::initialBattle(){
+
+}
 } // namespace game::core

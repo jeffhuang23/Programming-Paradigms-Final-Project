@@ -127,4 +127,10 @@ int Character::getCurrentHP() const{
 void Character::clearBlock(){
     block = 0;
 }
+
+// TODO: 清零 strength、weak、poison、vulnerable 和 block。
+// 保留当前生命值及最大生命值。
+void Character::resetBattleStatus(){
+
+}
 } // namespace game::core

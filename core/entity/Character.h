@@ -52,6 +52,7 @@ public:
     void applyPoison(int value); // 对当前角色施加value点中毒
     int getCurrentHP() const; // 获取角色当前血量
     void clearBlock();
+    void resetBattleStatus();
 };
 } // namespace game::core
 

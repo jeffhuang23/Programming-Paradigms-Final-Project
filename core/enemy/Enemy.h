@@ -15,7 +15,7 @@ private:
     std::vector<std::vector<Effect>> enrage;
 
     double threshold = 0;
-    int nextActionID = 0;
+    int nextActionIndex = 0;
     bool enraged = false;
 
 public:

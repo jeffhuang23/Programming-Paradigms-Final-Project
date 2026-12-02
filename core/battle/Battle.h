@@ -5,6 +5,7 @@
 
 #include "entity/Player.h"
 #include "enemy/Enemy.h"
+#include "relic/Relic.h"
 
 namespace game::core {
 class Battle {
@@ -13,6 +14,7 @@ private:
     std::vector<Enemy> enemies;
     std::vector<bool> playerIsEnd;
     void roundBegin();
+    void triggerRelics(Player& player, RelicTrigger trigger, int targetIndex);
 
 public:
     Battle(const std::vector<Player*>& players, const std::vector<Enemy>& enemies);

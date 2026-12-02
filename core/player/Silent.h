@@ -15,6 +15,7 @@ public:
     }
     virtual void roundBegin() override;
     virtual int getPoisonBonus() const override; // 重载函数，静默猎手额外有一层中毒
+    virtual void initialBattle() override;
     void applyInfiniteBlade(int value); //将 value 累加至 infiniteBlade
 };
 } // namespace game::core

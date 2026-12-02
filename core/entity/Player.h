@@ -44,6 +44,7 @@ public:
     void getCard(int cardId);
     virtual void roundBegin();
     virtual void initialBattle();
+    const std::vector<RelicInstance>& getRelics() const;
 };
 } // namespace game::core
 
