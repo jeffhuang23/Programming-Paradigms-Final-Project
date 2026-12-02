@@ -5,6 +5,7 @@
 
 #include<string>
 #include <optional>
+#include <vector>
 
 #include "effect/Effect.h"
 #include "data/CardDefinition.h"
@@ -35,6 +36,8 @@ private:
     CostType costType;
     CardType cardType;
     std::string description;
+    std::string asset;
+    bool exhaust = false;
     std::vector<Effect> effects;
     std::optional<CardUpgrade> upgrade;
     bool upgraded = false;

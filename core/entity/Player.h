@@ -21,6 +21,7 @@ private:
     std::vector<CardInstance> hand;        // 手牌
     std::vector<CardInstance> discardPile; // 弃牌堆
     std::vector<RelicInstance> relics;     // 遗物列表
+    std::vector<int> rewardPool;            // 职业卡牌奖励池
     int attackTimes = 0;                   // 本回合攻击次数
 protected:
     Player(
