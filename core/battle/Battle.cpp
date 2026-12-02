@@ -35,7 +35,21 @@ void Battle::startBattle(){
 // 对于第三次攻击触发的遗物，若本次为群体攻击，
 // 则随机选择一个存活敌人作为目标。
 void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex){
-    
+
+}
+
+// TODO: 执行指定效果。
+// 1. 根据 RepeatType 确定执行次数。
+// 2. 根据 TargetType 和 source 确定效果目标。
+// 3. 调用 effect.execute() 执行效果。
+// 随机目标类效果每次重复执行时重新选取存活目标。
+void Battle::executeEffect(
+    Character& source,
+    const Effect& effect,
+    int targetIndex,
+    int energySpent
+){
+
 }
 
 // TODO: 玩家打出卡牌

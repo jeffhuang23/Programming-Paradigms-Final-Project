@@ -27,6 +27,7 @@ public:
     virtual int applyDamage(double value) override; // 对观者重载applyDamage
     void changeStatus(WatcherStatus status); // 切换观者状态
     int getStatusChangeTime() const; // 获取观者切换次数
+    virtual void initialBattle() override;
 };
 } // namespace game::core
 #endif

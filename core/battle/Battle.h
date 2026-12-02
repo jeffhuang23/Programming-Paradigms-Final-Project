@@ -19,8 +19,14 @@ private:
 public:
     Battle(const std::vector<Player*>& players, const std::vector<Enemy>& enemies);
     void startBattle();
-    void playCard(int playerIndex, int cardIndex, int targetIndex);
+    void playCard(int playerIndex, int cardIndex, int targetIndex = -1);
     void endTurn(int playerIndex);
+    void executeEffect(
+        Character& source,
+        const Effect& effect,
+        int targetIndex = -1,
+        int energySpent = 0
+    );
 };
 } // namespace game::core
 #endif

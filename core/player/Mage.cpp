@@ -35,4 +35,10 @@ void Mage::applyStaticDischarge(int value){
 const std::deque<MarkType>& Mage::getMarks() const{
 
 }
+
+// TODO: 调用 Player::initialBattle()，
+// 清空元素印记，清零静电释放层数。
+void Mage::initialBattle(){
+
+}
 } // namespace game::core

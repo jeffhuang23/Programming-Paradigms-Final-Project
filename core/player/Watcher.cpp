@@ -28,4 +28,10 @@ void Watcher::changeStatus(WatcherStatus status){
 int Watcher::getStatusChangeTime() const{
 
 }
+
+// TODO: 调用 Player::initialBattle()，
+// 将姿态直接重置为 NEUTRAL，清零姿态切换次数。
+void Watcher::initialBattle(){
+
+}
 }

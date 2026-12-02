@@ -28,6 +28,7 @@ public:
     virtual int applyDamage(double value) override;          // 返回要生成闪电印记的数量
     void applyStaticDischarge(int value);                    // 记录闪电凝结的数量
     const std::deque<MarkType>& getMarks() const;            // 获取当前成员的印记列表
+    virtual void initialBattle() override;
 };
 } // namespace game::core
 #endif
