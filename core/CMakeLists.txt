@@ -29,9 +29,15 @@ target_sources(game_core PRIVATE
     effect/EventsEffects.cpp
     entity/Character.cpp
     entity/Player.cpp
-    player/Ironclad.cpp
     player/Mage.cpp
     player/Silent.cpp
     player/Watcher.cpp
+    card/Card.h
+    data/GameDatabase.h
+    data/GameDatabase.cpp
+    card/Card.cpp
+    effect/Effect.cpp
+    relic/Relic.h
+    relic/Relic.cpp
 )
 add_library(game::core ALIAS game_core)

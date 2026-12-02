@@ -4,6 +4,18 @@
 
 namespace game::core {
 
+// TODO: 根据 PlayerDefinition 初始化玩家。
+// 1. 使用参数列表初始化基类及部分成员
+// 2. 根据 starting_deck 中的 card_id 和 count，查询卡牌定义并构造对应数量的 CardInstance，加入 masterDeck。
+// 3. 根据 initial_relic 查询遗物定义，构造 RelicInstance。
+// 4. 保存 reward_pool。抽牌堆、手牌及弃牌堆初始为空，在进入战斗时初始化。
+Player::Player(
+    const PlayerDefinition& definition,
+    const GameDatabase& database
+){
+
+}
+
 // REVIEW: 将 value 累加至 currentEnergy，能量没有上限。
 void Player::applyEnergy(int value) {
     currentEnergy += value;
@@ -35,7 +47,7 @@ void Player::discardCards(int value) {
 }
 
 // REVIEW: 获取当前回合攻击次数
-int Player::getAttackTimes() const{
+int Player::getAttackTimes() const {
     return attackTimes;
 }
 

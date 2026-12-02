@@ -8,16 +8,27 @@
 
 #include "entity/Character.h"
 #include "effect/EffectType.h"
+#include "data/CardDefinition.h"
+#include "data/RelicDefinition.h"
+#include "data/EnemyDefinition.h"
+#include "data/EventDefinition.h"
 
 namespace game::core {
-class Effect{
+class Effect {
 private:
     EffectType type;
     int value;
     std::function<void(Character&, const std::vector<Character*>&, int)> handler;
     RepeatType repeat;
     TargetType targets;
+    Effect(EffectType type, int value, RepeatType repeat, TargetType targets);
 
+public:
+    Effect(const CardEffectDefinition& definition);
+    Effect(const RelicEffectDefinition& definition);
+    Effect(const EnemyEffectDefinition& definition);
+    Effect(const EventOptionEffectDefinition& definition);
+    void addValue(int value);
 };
 
 } // namespace game::core
