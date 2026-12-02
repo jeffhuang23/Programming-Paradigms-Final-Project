@@ -39,5 +39,7 @@ target_sources(game_core PRIVATE
     effect/Effect.cpp
     relic/Relic.h
     relic/Relic.cpp
+    enemy/Enemy.h
+    enemy/Enemy.cpp
 )
 add_library(game::core ALIAS game_core)

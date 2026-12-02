@@ -117,4 +117,9 @@ void Character::applyMaxHP(int value){
     maxHP += value;
     currentHP += value;
 }
+
+// 获取角色当前血量
+int Character::getCurrentHP() const{
+    return currentHP;
+}
 } // namespace game::core

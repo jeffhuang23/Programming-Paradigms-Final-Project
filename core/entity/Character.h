@@ -39,7 +39,7 @@ public:
     void applyWeak(int value); // 为角色增加虚弱
     void applyVulnerable(int value); // 为角色增加易伤
     void applyMaxHP(int value); // 为角色增加最大血量
-    void loseHP(int value); // 直接扣除value点生命值
+    virtual void loseHP(int value); // 直接扣除value点生命值
     void multiplyPoison(int value); // 当前中毒层数乘以value
     int consumePoison(); // 清除当前角色的中毒层数，并返回清楚之前的中毒层数
     const std::string& getName() const;  // 获取当前对象的中文名称
@@ -50,6 +50,7 @@ public:
     int getMaxHP() const; // 获取当前角色最大血量
     virtual int getPoisonBonus() const; // 虚函数，获取角色施加中毒时的额外层数，默认返回0
     void applyPoison(int value); // 对当前角色施加value点中毒
+    int getCurrentHP() const; // 获取角色当前血量
 };
 } // namespace game::core
 
