@@ -21,7 +21,7 @@ void Battle::roundBegin(){
 
 // TODO: 开始战斗，用于完成战斗前的准备
 // 1. 初始化所有玩家的战斗状态
-// 2. 初始化回合数及玩家回合结束标记
+// 2. 初始化玩家回合结束标记
 // 3. 调用回合开始函数
 // 4. 按顺序触发所有存活玩家的 BATTLE_START 类遗物。
 void Battle::startBattle(){
@@ -43,17 +43,18 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
 // 2. 根据 TargetType 和 source 确定效果目标。
 // 3. 调用 effect.execute() 执行效果。
 // 随机目标类效果每次重复执行时重新选取存活目标。
-void Battle::executeEffect(
-    Character& source,
-    const Effect& effect,
-    int targetIndex,
-    int energySpent
-){
+void Battle::executeEffect(Character& source, const Effect& effect, int targetIndex, int energySpent){
 
 }
 
-// TODO: 玩家打出卡牌
-// 1. 
+// TODO: 玩家打出卡牌。
+// 1. 检查当前战斗状态、玩家状态、手牌、能量及目标是否合法。
+// 2. 根据卡牌费用类型计算实际消耗的能量。
+// 3. 扣除能量，并从手牌中取出当前卡牌。
+// 4. 按顺序调用 executeEffect() 执行卡牌效果。
+// 5. 若为攻击牌，增加攻击次数，并判断是否触发遗物。
+// 6. 将打出的卡牌移入弃牌堆，消耗类卡牌除外。
+// 7. 更新敌人意图并判断战斗胜负。
 void Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
 
 }
