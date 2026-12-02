@@ -10,14 +10,14 @@
 
 namespace game::core {
 enum class WatcherStatus {
-    NUTURAL,
+    NEUTRAL,
     ANGRY,
     CALM
 };
 
 class Watcher : public Player {
 private:
-    WatcherStatus currentStatus = WatcherStatus::NUTURAL;
+    WatcherStatus currentStatus = WatcherStatus::NEUTRAL;
     int statusChangeTime = 0;
 
 public:

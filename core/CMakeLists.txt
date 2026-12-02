@@ -15,7 +15,7 @@ target_sources(game_core PRIVATE
     effect/Effect.h
     effect/EffectType.h
     player/Ironclad.h
-    player/silent.h
+    player/Watcher.h
     player/Silent.h
     player/Mage.h
     effect/EffectReg.h

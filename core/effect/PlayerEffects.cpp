@@ -34,10 +34,9 @@ void discard(Character&, const std::vector<Character*>& target, int value){
 
 }
 
-// TODO: 根据 cardId 获取卡牌定义并实例化卡牌。
-// 1. 将新生成的卡牌加入当前手牌。
-// 2. 若手牌已满，则将该卡牌加入弃牌堆。
-// 3. 新生成的卡牌不加入永久牌组。
+// TODO: 为 target 中的所有存活玩家生成一张 ID 为 value 的卡牌。
+// 使用 dynamic_cast<Player*>() 获取玩家对象，
+// 转换成功后调用 getCard(value)。
 void get_card(Character&, const std::vector<Character*>& target, int value){
 
 }

@@ -1,7 +1,7 @@
 // Ironcald.h
 
-#ifndef IRONCALD
-#define IRONCALD
+#ifndef IRONCLAD
+#define IRONCLAD
 
 #include <string>
 #include <vector>

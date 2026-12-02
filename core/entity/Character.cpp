@@ -18,7 +18,7 @@ void Character::applyBlock(int value){
 }
 
 // TODO:  为存活角色恢复 value 点生命值。
-// 恢复后的 currentHP 不得超过 maxHP，value 非正时不进行操作。
+// 恢复后的 currentHP 不得超过 maxHP。
 void Character::applyHeal(int value){
 
 }
@@ -48,28 +48,28 @@ void Character::multiplyPoison(int value){
 
 }
 
-// TODO: 清除当前角色的中毒层数，并返回清楚之前的中毒层数
+// TODO: 清除当前角色的中毒层数，并返回清零之前的中毒层数
 int Character::consumePoison(){
 
 }
 
 // TODO: 获取当前对象的中文名称
-inline const std::string& Character::getName() const{
+const std::string& Character::getName() const{
 
 }
 
 // TODO: 获取当前对象的资源路径
-inline const std::string& Character::getAsset() const{
+const std::string& Character::getAsset() const{
 
 }
 
 // TODO: 获取当前对象的力量值
-inline int Character::getStrength() const{
+int Character::getStrength() const{
 
 }
 
 // TODO: 获取当前对象的虚弱值
-inline int Character::getWeak() const{
+int Character::getWeak() const{
 
 }
 

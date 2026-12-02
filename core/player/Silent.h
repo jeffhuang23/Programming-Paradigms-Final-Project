@@ -11,7 +11,7 @@
 namespace game::core {
 class Silent : public Player {
 private:
-    int infiniteBlade = false;
+    int infiniteBlade = 0;
 
 public:
     Silent(
