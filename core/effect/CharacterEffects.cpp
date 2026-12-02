@@ -20,7 +20,7 @@ namespace game::core::effect {
 void damage(Character& source, const std::vector<Character*>& target, int value) {
 
 }
-// REVIEW: 为 target 中的所有存活角色增加 value 点护盾。
+// 为 target 中的所有存活角色增加 value 点护盾。
 // 遍历 target，跳过死亡角色，调用 applyBlock(value)。
 void block(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {
@@ -30,7 +30,7 @@ void block(Character&, const std::vector<Character*>& target, int value) {
         character->applyBlock(value);
     }
 }
-// REVIEW: 为 target 中的所有存活角色恢复 value 点生命值。
+// 为 target 中的所有存活角色恢复 value 点生命值。
 // 遍历 target，跳过死亡角色，调用 applyHeal(value)。
 void heal(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {
@@ -40,7 +40,7 @@ void heal(Character&, const std::vector<Character*>& target, int value) {
         character->applyHeal(value);
     }
 }
-// REVIEW: 为 target 中的所有存活角色增加 value 点力量。
+// 为 target 中的所有存活角色增加 value 点力量。
 // 遍历 target，跳过死亡角色，调用 applyStrength(value)。
 void strength(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {
@@ -50,7 +50,7 @@ void strength(Character&, const std::vector<Character*>& target, int value) {
         character->applyStrength(value);
     }
 }
-// REVIEW: 为 target 中的所有存活角色施加中毒效果。
+// 为 target 中的所有存活角色施加中毒效果。
 // 1. 调用 source.getPoisonBonus() 获取额外中毒层数。
 // 2. 实际施加层数为 value + source.getPoisonBonus()。
 // 3. 遍历 target，跳过死亡角色，调用 applyPoison()。
@@ -63,7 +63,7 @@ void poison(Character& source, const std::vector<Character*>& target, int value)
         character->applyPoison(totalPoison);
     }
 }
-// REVIEW: 为 target 中的所有存活角色增加 value 层虚弱。
+// 为 target 中的所有存活角色增加 value 层虚弱。
 // 遍历 target，跳过死亡角色，调用 applyWeak(value)。
 void weak(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {
@@ -74,7 +74,7 @@ void weak(Character&, const std::vector<Character*>& target, int value) {
     }
 }
 
-// REVIEW: 为 target 中的所有存活角色增加 value 层易伤。
+// 为 target 中的所有存活角色增加 value 层易伤。
 // 遍历 target，跳过死亡角色，调用 applyVulnerable(value)。
 void vulnerable(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {
@@ -85,7 +85,7 @@ void vulnerable(Character&, const std::vector<Character*>& target, int value) {
     }
 }
 
-// REVIEW: 将 target 中所有存活角色的中毒层数乘以 value。
+// 将 target 中所有存活角色的中毒层数乘以 value。
 // 遍历 target，跳过死亡角色，调用 multiplyPoison(value)。
 void multiply_poison(Character&, const std::vector<Character*>& target, int value) {
     for (Character* character : target) {

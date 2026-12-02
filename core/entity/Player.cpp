@@ -16,17 +16,17 @@ Player::Player(
 
 }
 
-// REVIEW: 将 value 累加至 currentEnergy，能量没有上限。
+// 将 value 累加至 currentEnergy，能量没有上限。
 void Player::applyEnergy(int value) {
     currentEnergy += value;
 }
 
-// REVIEW: 获取玩家当前的能量
+// 获取玩家当前的能量
 int Player::getEnergy() const {
     return currentEnergy;
 }
 
-// REVIEW: 将value累加到nextEnergyPenalty中
+// 将value累加到nextEnergyPenalty中
 void Player::applyEnergyPenalty(int value) {
     nextEnergyPenalty += value;
 }
@@ -46,7 +46,7 @@ void Player::discardCards(int value) {
 
 }
 
-// REVIEW: 获取当前回合攻击次数
+// 获取当前回合攻击次数
 int Player::getAttackTimes() const {
     return attackTimes;
 }
