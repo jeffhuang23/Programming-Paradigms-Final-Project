@@ -9,10 +9,8 @@ namespace game::core {
 // TODO: 根据 CardDefinition 构造运行时卡牌实例。
 // 1. 初始化 id、name、description、asset、cost 等基本属性。
 // 2. 将 type 和 cost_type 转换为对应的枚举类型。
-// 3. 遍历 definition.effects，构造对应的 Effect 对象，
-//    按原有顺序存入 effects。
-// 4. 若 definition.upgrade.effect_index 不为 -1，则保存升级信息，
-//    否则令 upgrade 为 std::nullopt。
+// 3. 遍历 definition.effects，构造对应的 Effect 对象，按原有顺序存入 effects。
+// 4. 若 definition.upgrade.effect_index 不为 -1，则根据升级信息构造 CardUpgrade 对象并存入 upgrade，否则令 upgrade 为 std::nullopt。
 // 5. 初始 upgraded 为 false。
 CardInstance::CardInstance(const CardDefinition& definition){
 
@@ -26,8 +24,8 @@ bool CardInstance::canUpgrade() const{
 
 // TODO: 对当前卡牌进行升级。
 // 1. 调用 canUpgrade()，若不满足升级条件则直接返回。
-// 2. 将 effects 中下标为 upgrade->effect_index 的 Effect 的 value 增加 upgrade->value_delta。
-// 3. 将 description 替换为 upgrade->upgrade_description。
+// 2. 将 effects 中下标为 upgrade->effectIndex 的 Effect 的value 增加 upgrade->valueDelta。
+// 3. 将 description 替换为 upgrade->upgradeDescription。
 // 4. 在 name 末尾添加 "+"。
 // 5. 将 upgraded 设置为 true，保留原有 upgrade 信息。
 void CardInstance::cardUpgrade(){

@@ -21,15 +21,7 @@ private:
     int statusChangeTime = 0;
 
 public:
-    Watcher(
-        int id,
-        std::string name,
-        std::string chineseName,
-        std::string asset,
-        int maxHP,
-        const std::vector<int>& cards,
-        const std::vector<int>& relics
-    ) : Player(id, name, chineseName, asset, maxHP, cards, relics) {
+    Watcher(const PlayerDefinition& definition, const GameDatabase& database) : Player(definition, database) {
     }
     WatcherStatus getStatus() const; // 获取观者当前状态
     virtual int applyDamage(double value) override; // 对观者重载applyDamage
