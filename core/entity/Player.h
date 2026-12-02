@@ -42,6 +42,8 @@ public:
     void randomCards(int count);          // 从卡牌奖励池中获取随机卡牌，加入永久牌组
     void upgradeSelectedCards(int count); // 升级玩家指定的count张牌
     void getCard(int cardId);
+    virtual void roundBegin();
+    virtual void initialBattle();
 };
 } // namespace game::core
 

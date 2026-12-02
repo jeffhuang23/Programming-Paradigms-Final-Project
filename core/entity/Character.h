@@ -51,6 +51,7 @@ public:
     virtual int getPoisonBonus() const; // 虚函数，获取角色施加中毒时的额外层数，默认返回0
     void applyPoison(int value); // 对当前角色施加value点中毒
     int getCurrentHP() const; // 获取角色当前血量
+    void clearBlock();
 };
 } // namespace game::core
 

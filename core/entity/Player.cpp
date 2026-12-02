@@ -1,6 +1,7 @@
 // Player.cpp
 
 #include "entity/Player.h"
+#include "utils/Random.h"
 
 namespace game::core {
 
@@ -89,4 +90,20 @@ void Player::upgradeSelectedCards(int count) {
 void Player::getCard(int cardId) {
 
 }
+
+// 初始化玩家的战斗状态。
+// 重置战斗属性及回合计数，清空临时牌堆，
+// 将永久牌组复制至抽牌堆并洗牌，洗牌使用
+void Player::initialBattle(){
+    
+}
+
+void Player::roundBegin(){
+    clearBlock();
+    attackTimes = 0;
+    currentEnergy = currentEnergy = std::max(0, 3 - nextEnergyPenalty);
+    nextEnergyPenalty = 0;
+    drawCards(5);
+}
+
 } // namespace game::core

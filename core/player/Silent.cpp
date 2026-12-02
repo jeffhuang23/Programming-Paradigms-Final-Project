@@ -13,4 +13,11 @@ int Silent::getPoisonBonus() const {
 void Silent::applyInfiniteBlade(int value) {
 
 }
+
+void Silent::roundBegin(){
+    Player::roundBegin();
+    for(int i=0; i<infiniteBlade; i++){
+        getCard(30);
+    }
+}
 } // namespace game::core

@@ -122,4 +122,9 @@ void Character::applyMaxHP(int value){
 int Character::getCurrentHP() const{
     return currentHP;
 }
+
+// 清除护盾
+void Character::clearBlock(){
+    block = 0;
+}
 } // namespace game::core
