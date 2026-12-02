@@ -1,100 +1,120 @@
 // Character.cpp
 
+#include <algorithm>
+#include <cmath>
+
 #include "entity/Character.h"
 
 namespace game::core {
-// TODO:  对角色施加攻击伤害。
+// REVIEW:  对角色施加攻击伤害。
 // 1. 若当前易伤层数大于0，则 value 乘以1.5。
 // 2. 将修正后的伤害向下取整，最低为0。
 // 3. 优先扣除护盾，剩余伤害通过 loseHP() 扣除生命值。
 // 4. 返回0，表示不需要生成闪电印记。
 int Character::applyDamage(double value){
-
+    if (vulnerable > 0) {
+        value *= 1.5;
+    }
+    int finalDamage = std::max(0, static_cast<int>(std::floor(value)));
+    if (block >= finalDamage) {
+        block -= finalDamage;
+    } else {
+        int remainingDamage = finalDamage - block;
+        block = 0;
+        loseHP(remainingDamage);
+    }
+    return 0;
 }
 
-// TODO:  为角色增加value点护盾
+// REVIEW:  为角色增加value点护盾
 void Character::applyBlock(int value){
-
+    block += value;
 }
 
-// TODO:  为存活角色恢复 value 点生命值。
+// REVIEW:  为存活角色恢复 value 点生命值。
 // 恢复后的 currentHP 不得超过 maxHP。
 void Character::applyHeal(int value){
-
+    if (!isAlive()) {
+        return;
+    }
+    currentHP = std::min(maxHP, currentHP + value);
 }
 
-// TODO:  直接扣除 value 点生命值，不经过护盾及伤害修正。注意校验 currentHP 非负。
+// REVIEW:  直接扣除 value 点生命值，不经过护盾及伤害修正。注意校验 currentHP 非负。
 void Character::loseHP(int value) {
-
+    currentHP = std::max(0, currentHP - value);
 }
 
-// TODO: 为角色增加value点力量
+// REVIEW: 为角色增加value点力量
 void Character::applyStrength(int value){
-
+    strength += value;
 }
 
-// TODO: 为角色增加value点虚弱
+// REVIEW: 为角色增加value点虚弱
 void Character::applyWeak(int value){
-
+    weak += value;
 }
 
-// TODO: 为角色增加value点易伤
+// REVIEW: 为角色增加value点易伤
 void Character::applyVulnerable(int value){
-
+    vulnerable += value;
 }
 
-// TODO: 当前中毒层数乘以value
+// REVIEW: 当前中毒层数乘以value
 void Character::multiplyPoison(int value){
-
+    poison *= value;
 }
 
-// TODO: 清除当前角色的中毒层数，并返回清零之前的中毒层数
+// REVIEW: 清除当前角色的中毒层数，并返回清零之前的中毒层数
 int Character::consumePoison(){
-
+    int previousPoison = poison;
+    poison = 0;
+    return previousPoison;
 }
 
-// TODO: 获取当前对象的中文名称
+// REVIEW: 获取当前对象的中文名称
 const std::string& Character::getName() const{
-
+    return chineseName;
 }
 
-// TODO: 获取当前对象的资源路径
+// REVIEW: 获取当前对象的资源路径
 const std::string& Character::getAsset() const{
-
+    return asset;
 }
 
-// TODO: 获取当前对象的力量值
+// REVIEW: 获取当前对象的力量值
 int Character::getStrength() const{
-
+    return strength;
 }
 
-// TODO: 获取当前对象的虚弱值
+// REVIEW: 获取当前对象的虚弱值
 int Character::getWeak() const{
-
+    return weak;
 }
 
-// TODO: 获取当前角色是否存活
+// REVIEW: 获取当前角色是否存活
 bool Character::isAlive() const{
-
+    return currentHP > 0;
 }   
 
-// TODO: 虚函数，获取角色施加中毒时的额外层数，默认返回0
+// REVIEW: 虚函数，获取角色施加中毒时的额外层数，默认返回0
 int Character::getPoisonBonus() const{
-
+    return 0;
 }
 
-// TODO: 对当前角色施加value点中毒
+// REVIEW: 对当前角色施加value点中毒
 void Character::applyPoison(int value){
-
+    poison += value;
 }
 
-// TODO: 获取角色最大血量
+// REVIEW: 获取角色最大血量
 int Character::getMaxHP() const{
-
+    return maxHP;
 }
 
-// TODO: 将 maxHP 和 currentHP 同时增加 value。
+// REVIEW: 将 maxHP 和 currentHP 同时增加 value。
 void Character::applyMaxHP(int value){
-
+    maxHP += value;
+    currentHP += value;
 }
 } // namespace game::core
