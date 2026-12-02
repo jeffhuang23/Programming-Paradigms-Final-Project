@@ -43,11 +43,12 @@ struct CardDefinition {
     std::vector<CardEffectDefinition> effects;
     CardUpgradeDefinition upgrade;
     std::string asset;
+    bool exhaust = false;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
     CardDefinition,
-    id, name, cost, cost_type, type, character, description, effects, upgrade, asset
+    id, name, cost, cost_type, type, character, description, effects, upgrade, asset, exhaust
 )
 } // namespace game::core
 #endif

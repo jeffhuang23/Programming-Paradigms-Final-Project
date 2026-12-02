@@ -16,10 +16,9 @@ enum class RelicTrigger {
     TURN_END_WITHOUT_ATTACK
 };
 
-class RelicEffect {
+struct RelicEffect {
     RelicTrigger trigger;
     Effect effect;
-    friend class Relic;
 };
 
 class RelicInstance {

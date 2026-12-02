@@ -7,7 +7,7 @@
 
 namespace game::core {
 // TODO: 根据 CardDefinition 构造运行时卡牌实例。
-// 1. 初始化 id、name、description、asset、cost 等基本属性。
+// 1. 初始化 id、name、description、asset、cost、exhaust 等基本属性。
 // 2. 将 type 和 cost_type 转换为对应的枚举类型。
 // 3. 遍历 definition.effects，构造对应的 Effect 对象，按原有顺序存入 effects。
 // 4. 若 definition.upgrade.effect_index 不为 -1，则根据升级信息构造 CardUpgrade 对象并存入 upgrade，否则令 upgrade 为 std::nullopt。
