@@ -42,7 +42,7 @@ void evoke_mark(Character& source, const std::vector<Character*>& target, int va
 
 }
 
-// REVIEW: 为 target 中的所有存活魔法师增加 value 层静电释放。
+// 为 target 中的所有存活魔法师增加 value 层静电释放。
 // 使用 dynamic_cast<Mage*>() 获取魔法师对象，
 // 转换成功后调用 applyStaticDischarge(value)。
 void static_discharge(Character&, const std::vector<Character*>& target, int value){

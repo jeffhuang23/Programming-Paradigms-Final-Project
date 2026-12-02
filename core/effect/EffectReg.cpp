@@ -10,7 +10,7 @@
 
 namespace game::core::effect {
 static const std::unordered_map<EffectType,  std::function<void(Character&, const std::vector<Character*>&, int)>> effectTable = {
-    {EffectType::DAMAGE, damage} ,// REVIEW：继续往后把34个函数填充完成，其中ALL_POISON也对应poison函数
+    {EffectType::DAMAGE, damage} ,// 继续往后把34个函数填充完成，其中ALL_POISON也对应poison函数
     {EffectType::BLOCK, block},
     {EffectType::HEAL, heal},
     {EffectType::STRENGTH, strength},
