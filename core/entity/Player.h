@@ -51,6 +51,7 @@ public:
     void consumeEnergy(int value);
     void addAttackTimes();
     virtual void roundEnd();
+    void discardCard(int cardIndex);
 };
 } // namespace game::core
 

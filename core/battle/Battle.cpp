@@ -55,7 +55,7 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
 // 5. 若为攻击牌，增加攻击次数，并判断是否触发遗物。
 // 6. 将打出的卡牌移入弃牌堆，消耗类卡牌除外。
 // 7. 更新敌人意图并判断战斗胜负。
-void Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
+void Battle::playCard(int playerIndex, int cardIndex, int targetIndex, int discardIndex){
 
 }
 
@@ -103,6 +103,18 @@ void Battle::enemyTurn(){
 // 3. 否则，若所有敌人均已死亡，将 result 设置为 WIN。
 // 4. 返回 result。
 BattleResult Battle::checkBattleResult(){
+
+}
+
+BattleResult Battle::getResult() const{
+    return result;
+}
+
+// TODO: 进行战斗结束结算。
+// 若为单机战斗且 result 为 WIN，
+// 触发存活玩家的 BATTLE_WIN 类遗物。
+// 本函数仅在战斗结束时调用一次。
+void Battle::finishBattle(){
 
 }
 }

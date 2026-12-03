@@ -148,4 +148,11 @@ void Player::roundEnd(){
 
 }
 
+// TODO: 将指定下标的手牌移入弃牌堆，
+// 并从手牌列表中移除该卡牌。
+// 下标合法性由上层调用者保证。
+void Player::discardCard(int cardIndex){
+
+}
+
 } // namespace game::core
