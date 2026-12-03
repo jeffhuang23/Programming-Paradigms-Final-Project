@@ -83,4 +83,26 @@ void Battle::endTurn(int playerIndex){
 void Battle::roundEnd(){
 
 }
+
+// TODO: 执行敌人行动阶段。
+// 1. 清除所有存活敌人的护盾。
+// 2. 按顺序遍历所有存活敌人。
+// 3. 获取当前敌人的行动效果列表及锁定目标。
+// 4. 依次调用 executeEffect() 执行各个效果。
+// 5. 若战斗结束，则直接返回。
+// 6. 调用 nextAction()，推进敌人的行动序列。
+// 注意：复制当前行动列表，避免狂暴机制导致引用失效。
+// 若行动期间进入狂暴状态，则不推进新的行动序列。
+void Battle::enemyTurn(){
+
+}
+
+// TODO: 检查并更新当前战斗结果。
+// 1. 若战斗已经结束，直接返回已有结果。
+// 2. 若所有玩家均已死亡，将 result 设置为 LOSE。
+// 3. 否则，若所有敌人均已死亡，将 result 设置为 WIN。
+// 4. 返回 result。
+BattleResult Battle::checkBattleResult(){
+
+}
 }
