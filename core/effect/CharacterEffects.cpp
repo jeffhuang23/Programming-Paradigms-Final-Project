@@ -14,8 +14,7 @@ namespace game::core::effect {
 //    使用 dynamic_cast<Watcher*>(&source) 判断职业。
 // 4. 使用 double 保存伤害计算结果，不提前取整。
 // 5. 遍历 target，跳过死亡角色，调用 applyDamage()。
-// 6. 获取 applyDamage() 的返回值，若大于0，则以受击者为
-//    source，调用 generate_lightning() 生成对应数量的闪电印记。
+// 静电释放由 Battle 在每次效果执行后统一结算。
 // 受击方的伤害修正及实际伤害结算由 applyDamage() 负责。
 void damage(Character& source, const std::vector<Character*>& target, int value) {
 

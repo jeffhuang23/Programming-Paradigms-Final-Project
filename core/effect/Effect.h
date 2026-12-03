@@ -29,6 +29,10 @@ public:
     Effect(const EnemyEffectDefinition& definition);
     Effect(const EventOptionEffectDefinition& definition);
     void addValue(int value);
+    void execute(Character& source, const std::vector<Character*>& targets) const;
+    EffectType getType() const;
+    TargetType getTargets() const;
+    RepeatType getRepeat() const;
 };
 
 } // namespace game::core

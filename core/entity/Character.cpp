@@ -10,8 +10,7 @@ namespace game::core {
 // 1. 若当前易伤层数大于0，则 value 乘以1.5。
 // 2. 将修正后的伤害向下取整，最低为0。
 // 3. 优先扣除护盾，剩余伤害通过 loseHP() 扣除生命值。
-// 4. 返回0，表示不需要生成闪电印记。
-int Character::applyDamage(double value){
+void Character::applyDamage(double value){
     if (vulnerable > 0) {
         value *= 1.5;
     }
@@ -23,7 +22,6 @@ int Character::applyDamage(double value){
         block = 0;
         loseHP(remainingDamage);
     }
-    return 0;
 }
 
 // 为角色增加value点护盾
@@ -121,5 +119,30 @@ void Character::applyMaxHP(int value){
 // 获取角色当前血量
 int Character::getCurrentHP() const{
     return currentHP;
+}
+
+// 清除护盾
+void Character::clearBlock(){
+    block = 0;
+}
+
+// TODO: 清零 strength、weak、poison、vulnerable 和 block。
+// 保留当前生命值及最大生命值。
+void Character::resetBattleStatus(){
+
+}
+
+// TODO: 将虚弱和易伤层数分别减少1，最低为0。
+void Character::decayStatus(){
+
+}
+
+// TODO: 结算当前角色的中毒效果。
+// 1. 若角色存活且中毒层数大于0，
+//    调用 loseHP() 扣除等同于当前中毒层数的生命值。
+// 2. 将中毒层数减少1。
+// 中毒伤害无视护盾及其他伤害修正。
+void Character::settlePoison(){
+
 }
 } // namespace game::core

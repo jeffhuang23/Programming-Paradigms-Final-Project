@@ -10,13 +10,13 @@ WatcherStatus Watcher::getStatus() const{
 
 // 重写观者的攻击伤害结算函数。
 // 若当前处于愤怒姿态，则 value 乘以2。
-// 调用 Character::applyDamage(value)，并返回其结果。
-int Watcher::applyDamage(double value){
+// 调用 Character::applyDamage(value) 完成伤害结算。
+void Watcher::applyDamage(double value){
     if(currentStatus == WatcherStatus::ANGRY)
     {
         value *= 2;
     }
-    return Character::applyDamage(value);
+    Character::applyDamage(value);
 } 
 
 // 将观者的当前姿态切换为 status。
@@ -40,5 +40,11 @@ void Watcher::changeStatus(WatcherStatus status){
 // 获取观者切换次数
 int Watcher::getStatusChangeTime() const{
     return statusChangeTime;
+}
+
+// TODO: 调用 Player::initialBattle()，
+// 将姿态直接重置为 NEUTRAL，清零姿态切换次数。
+void Watcher::initialBattle(){
+
 }
 }

@@ -34,14 +34,18 @@ std::optional<MarkType> Mage::popMark(){
 
 // 重写魔法师的攻击伤害结算函数。
 // 1. 调用 Character::applyDamage(value) 完成伤害结算。
-// 2. 若角色仍然存活，则返回 staticDischarge，否则返回0。
-int Mage::applyDamage(double value){
+// 2. 若受到正数攻击伤害且角色仍然存活，累加待生成的闪电印记数量。
+// 即使伤害被护盾完全抵消，也触发静电释放。
+void Mage::applyDamage(double value){
     Character::applyDamage(value);
-    if(Character::isAlive())
-    {
-        return staticDischarge;
+    if(isAlive() && value > 0){
+        pendingLightning += staticDischarge;
     }
-    return 0;
+}
+
+// TODO: 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
+int Mage::consumePendingLightning(){
+
 }
 
 // 将 value 累加至 staticDischarge，表示本回合每次受到攻击时生成的闪电印记数量。
@@ -52,5 +56,17 @@ void Mage::applyStaticDischarge(int value){
 // 获取当前成员的印记列表
 const std::deque<MarkType>& Mage::getMarks() const{
     return marks;
+}
+
+// TODO: 调用 Player::initialBattle()，
+// 清空元素印记，清零静电释放层数及 pendingLightning。
+void Mage::initialBattle(){
+
+}
+
+// TODO: 调用 Player::roundEnd()，
+// 清零本回合的静电释放层数。
+void Mage::roundEnd(){
+
 }
 } // namespace game::core

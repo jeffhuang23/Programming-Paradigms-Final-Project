@@ -7,15 +7,9 @@
 #include <vector>
 
 #include "entity/Player.h"
+#include "utils/Random.h"
 
 namespace game::core {
-namespace {
-std::mt19937& getRng() {
-    static std::mt19937 rng(std::random_device{}());
-    return rng;
-}
-} // namespace
-
 // 根据 PlayerDefinition 初始化玩家。
 // 1. 使用参数列表初始化基类及部分成员
 // 2. 根据 starting_deck 中的 card_id 和 count，查询卡牌定义并构造对应数量的 CardInstance，加入 masterDeck。
@@ -63,7 +57,7 @@ void Player::drawCards(int value) {
             if (discardPile.empty()) {
                 break;
             }
-            std::shuffle(discardPile.begin(), discardPile.end(), getRng());
+            std::shuffle(discardPile.begin(), discardPile.end(), random::engine);
             for (CardInstance& card : discardPile) {
                 drawPile.push_back(std::move(card));
             }
@@ -79,15 +73,12 @@ void Player::drawCards(int value) {
     }
 }
 
-// FIXME: 当前直接弃置手牌末尾的卡牌，需适配 feat/battle 的 pendingDiscardCount 主动弃牌机制。
-// 令玩家选择 value 张手牌，将其移入弃牌堆。
-// 若手牌数量不足 value，则弃置全部手牌。
+// TODO: 设置玩家需要主动弃置的手牌数量。
+// 若手牌数量不足或等于 value，则直接弃置全部手牌，pendingDiscardCount 为0。
+// 否则将 pendingDiscardCount 设置为 value，等待玩家选择。
+// 本函数不阻塞等待玩家输入。
 void Player::discardCards(int value) {
-    int discardCount = std::min(value, static_cast<int>(hand.size()));
-    for (int i = 0; i < discardCount; ++i) {
-        discardPile.push_back(std::move(hand.back()));
-        hand.pop_back();
-    }
+
 }
 
 // 获取当前回合攻击次数
@@ -100,7 +91,7 @@ int Player::getAttackTimes() const {
 // 若可选遗物数量不足，则获取全部剩余遗物。
 void Player::randomRelics(int value) {
     std::vector<int> commonRelicPool = {5, 6, 7};
-    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), getRng());
+    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), random::engine);
     int acquireCount = std::min(value, static_cast<int>(commonRelicPool.size()));
     for (int i = 0; i < acquireCount; ++i) {
         relics.emplace_back(database.getRelicDefinition(commonRelicPool[i]));
@@ -128,7 +119,7 @@ void Player::upgradeRandomCards(int value) {
             candidates.push_back(&card);
         }
     }
-    std::shuffle(candidates.begin(), candidates.end(), getRng());
+    std::shuffle(candidates.begin(), candidates.end(), random::engine);
     int upgradeCount = std::min(value, static_cast<int>(candidates.size()));
     for (int i = 0; i < upgradeCount; ++i) {
         candidates[i]->cardUpgrade();
@@ -143,7 +134,7 @@ void Player::randomCards(int count) {
     }
     std::uniform_int_distribution<std::size_t> dist(0, rewardPool.size() - 1);
     for (int i = 0; i < count; ++i) {
-        int cardId = rewardPool[dist(getRng())];
+        int cardId = rewardPool[dist(random::engine)];
         masterDeck.emplace_back(database.getCardDefinition(cardId));
     }
 }
@@ -175,4 +166,73 @@ void Player::getCard(int cardId) {
         discardPile.push_back(std::move(newCard));
     }
 }
+
+// TODO: 初始化玩家的战斗状态。
+// 1. 调用 resetBattleStatus() 重置基础战斗属性。
+// 2. 清空手牌和弃牌堆。
+// 3. 将永久牌组复制至抽牌堆，使用 random::engine 洗牌。
+// 4. 清零攻击次数、能量惩罚及 pendingDiscardCount。
+void Player::initialBattle(){
+
+}
+
+void Player::roundBegin(){
+    clearBlock();
+    attackTimes = 0;
+    currentEnergy = std::max(0, 3 - nextEnergyPenalty);
+    nextEnergyPenalty = 0;
+    drawCards(5);
+}
+
+// 获取玩家持有的遗物列表。
+const std::vector<RelicInstance>& Player::getRelics() const{
+    return relics;
+}
+
+// TODO: 获取当前手牌列表。
+const std::vector<CardInstance>& Player::getHand() const{
+
+}
+
+// TODO: 从手牌中取出指定下标的卡牌，
+// 将其从手牌中移除，并返回该卡牌实例。
+CardInstance Player::takeCard(int cardIndex){
+
+}
+
+// TODO: 将已经打出的卡牌加入弃牌堆。
+void Player::discardPlayedCard(CardInstance card){
+
+}
+
+// TODO: 扣除 value 点当前能量。
+// 能量是否充足由 Battle 提前判断。
+void Player::consumeEnergy(int value){
+
+}
+
+// TODO: 将本回合攻击次数增加1。
+void Player::addAttackTimes(){
+
+}
+
+// TODO: 结算玩家回合结束时的自身状态。
+// 将剩余手牌全部移入弃牌堆，并清空手牌。
+void Player::roundEnd(){
+
+}
+
+// TODO: 弃置指定下标的手牌。
+// 1. 复用 takeCard() 和 discardPlayedCard() 完成弃牌。
+// 2. 将 pendingDiscardCount 减少1。
+// 下标及待弃牌数量的合法性由 Battle 保证。
+void Player::discardCard(int cardIndex){
+
+}
+
+// 获取当前等待玩家主动弃置的手牌数量。
+int Player::getPendingDiscardCount() const{
+    return pendingDiscardCount;
+}
+
 } // namespace game::core

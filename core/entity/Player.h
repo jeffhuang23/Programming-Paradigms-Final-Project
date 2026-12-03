@@ -14,15 +14,16 @@ namespace game::core {
 class Player : public Character {
 private:
     const GameDatabase& database;
-    int currentEnergy = 3;     // 当前能量
-    int nextEnergyPenalty = 0; // 下一轮能量惩罚
+    int currentEnergy = 3;                 // 当前能量
+    int nextEnergyPenalty = 0;             // 下一轮能量惩罚
     std::vector<CardInstance> masterDeck;  // 永久牌组
     std::vector<CardInstance> drawPile;    // 抽牌堆
     std::vector<CardInstance> hand;        // 手牌
     std::vector<CardInstance> discardPile; // 弃牌堆
     std::vector<RelicInstance> relics;     // 遗物列表
-    std::vector<int> rewardPool;            // 职业卡牌奖励池
+    std::vector<int> rewardPool;           // 职业卡牌奖励池
     int attackTimes = 0;                   // 本回合攻击次数
+    int pendingDiscardCount = 0;           // 等待玩家选择弃置的手牌数量
 protected:
     Player(
         const PlayerDefinition& definition,
@@ -42,6 +43,17 @@ public:
     void randomCards(int count);          // 从卡牌奖励池中获取随机卡牌，加入永久牌组
     void upgradeSelectedCards(int count); // 升级玩家指定的count张牌
     void getCard(int cardId);
+    virtual void roundBegin();
+    virtual void initialBattle();
+    const std::vector<RelicInstance>& getRelics() const;
+    const std::vector<CardInstance>& getHand() const;
+    CardInstance takeCard(int cardIndex);
+    void discardPlayedCard(CardInstance card);
+    void consumeEnergy(int value);
+    void addAttackTimes();
+    virtual void roundEnd();
+    void discardCard(int cardIndex);
+    int getPendingDiscardCount() const;
 };
 } // namespace game::core
 

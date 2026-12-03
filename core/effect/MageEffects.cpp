@@ -11,6 +11,7 @@ namespace game::core::effect {
 
 // TODO: 触发指定元素印记的一次释放效果。
 // 1. LIGHTNING：对随机存活敌人造成8点伤害。
+//    每次释放时重新筛选存活目标，若无存活敌人则跳过伤害。
 // 2. FROST：为 source 增加5点护盾。
 static void releaseMark(Character& source, const std::vector<Character*>& target, MarkType markType){
 
@@ -68,7 +69,7 @@ static void triggerMark(Character& source, const std::vector<Character*>& target
 // 1. 使用 dynamic_cast<Mage*>(&source) 获取魔法师对象。
 // 2. 调用 getMarks() 获取当前印记队列。
 // 3. 重复 value 次遍历印记队列，调用 triggerMark()。
-// 每次闪电印记触发时独立选择随机存活敌人，不移除任何印记。
+// 每次闪电印记触发时独立选择随机存活敌人，若无存活敌人则跳过伤害，不移除任何印记。
 void trigger_all_marks(Character& source, const std::vector<Character*>& target, int value){
 
 }

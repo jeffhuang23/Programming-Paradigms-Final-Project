@@ -10,4 +10,9 @@ namespace game::core {
 RelicInstance::RelicInstance(const RelicDefinition& definition){
 
 }
+
+// 获取遗物的效果列表。
+const std::vector<RelicEffect>& RelicInstance::getEffects() const{
+    return effects;
+}
 }

@@ -41,5 +41,8 @@ target_sources(game_core PRIVATE
     relic/Relic.cpp
     enemy/Enemy.h
     enemy/Enemy.cpp
+    battle/Battle.h
+    battle/Battle.cpp
+    utils/Random.h
 )
 add_library(game::core ALIAS game_core)

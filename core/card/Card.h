@@ -3,7 +3,7 @@
 #ifndef CARD
 #define CARD
 
-#include<string>
+#include <string>
 #include <optional>
 #include <vector>
 
@@ -11,24 +11,24 @@
 #include "data/CardDefinition.h"
 
 namespace game::core {
-enum class CardType{
+enum class CardType {
     ATTACK,
     SKILL
 };
 
-enum class CostType{
+enum class CostType {
     FIXED,
     ALL_ENERGY
 };
 
-class CardUpgrade{
-    int effectIndex=0;
-    int valueDelta=0;
+class CardUpgrade {
+    int effectIndex = 0;
+    int valueDelta = 0;
     std::string upgradeDescription;
     friend class CardInstance;
 };
 
-class CardInstance{
+class CardInstance {
 private:
     int id = 0;
     std::string name;
@@ -41,11 +41,17 @@ private:
     std::vector<Effect> effects;
     std::optional<CardUpgrade> upgrade;
     bool upgraded = false;
+
 public:
     CardInstance(const CardDefinition& definition);
     bool canUpgrade() const;
     void cardUpgrade();
+    int getCost() const;
+    CostType getCostType() const;
+    CardType getCardType() const;
+    const std::vector<Effect>& getEffects() const;
+    bool shouldExhaust() const;
 };
-}
+} // namespace game::core
 
 #endif
