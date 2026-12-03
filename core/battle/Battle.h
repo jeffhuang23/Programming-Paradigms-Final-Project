@@ -24,6 +24,7 @@ private:
     void roundBegin();
     void triggerRelics(Player& player, RelicTrigger trigger, int targetIndex = -1);
     void executeEffect(Character& source, const Effect& effect, int targetIndex = -1, int energySpent = 0);
+    void resolveReactions();
     void enemyTurn();
     void roundEnd();
     BattleResult checkBattleResult();

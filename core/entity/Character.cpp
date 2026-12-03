@@ -10,8 +10,7 @@ namespace game::core {
 // 1. 若当前易伤层数大于0，则 value 乘以1.5。
 // 2. 将修正后的伤害向下取整，最低为0。
 // 3. 优先扣除护盾，剩余伤害通过 loseHP() 扣除生命值。
-// 4. 返回0，表示不需要生成闪电印记。
-int Character::applyDamage(double value){
+void Character::applyDamage(double value){
     if (vulnerable > 0) {
         value *= 1.5;
     }
@@ -23,7 +22,6 @@ int Character::applyDamage(double value){
         block = 0;
         loseHP(remainingDamage);
     }
-    return 0;
 }
 
 // 为角色增加value点护盾

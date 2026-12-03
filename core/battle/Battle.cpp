@@ -2,6 +2,8 @@
 
 #include "battle/Battle.h"
 #include "entity/Player.h"
+#include "effect/EffectFunctions.h"
+#include "player/Mage.h"
 #include "relic/Relic.h"
 
 namespace game::core {
@@ -41,10 +43,33 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
 // TODO: 执行指定效果。
 // 1. 根据 RepeatType 确定执行次数。
 // 2. 根据 TargetType 和 source 确定效果目标。
-// 3. 调用 effect.execute() 执行效果。
+// 3. 调用 effect.execute() 执行一次效果。
+// 4. 调用 resolveReactions()，再判断战斗是否结束；若战斗结束或 source 死亡，停止后续重复执行。
+// 每次重复执行之间均需完成反应结算。
 // 随机目标类效果每次重复执行时重新选取存活目标。
 void Battle::executeEffect(Character& source, const Effect& effect, int targetIndex, int energySpent){
 
+}
+
+// 处理本次效果引发的静电释放，按玩家顺序结算。
+void Battle::resolveReactions(){
+    for(Player* player : players){
+        Mage* mage = dynamic_cast<Mage*>(player);
+        if(mage == nullptr){
+            continue;
+        }
+        int value = mage->consumePendingLightning();
+        if(!mage->isAlive() || value <= 0){
+            continue;
+        }
+        std::vector<Character*> targets;
+        for(Enemy& enemy : enemies){
+            if(enemy.isAlive()){
+                targets.push_back(&enemy);
+            }
+        }
+        effect::generate_lightning(*mage, targets, value);
+    }
 }
 
 // TODO: 玩家打出卡牌。
@@ -99,7 +124,7 @@ void Battle::roundEnd(){
 // 1. 清除所有存活敌人的护盾。
 // 2. 按顺序遍历所有存活敌人。
 // 3. 获取当前敌人的行动效果列表及锁定目标。
-// 4. 依次调用 executeEffect() 执行各个效果。
+// 4. 依次调用 executeEffect() 执行各个效果，若当前敌人死亡则停止该敌人的后续行动。
 // 5. 若战斗结束，则直接返回。
 // 6. 调用 nextAction()，推进敌人的行动序列。
 // 注意：复制当前行动列表，避免狂暴机制导致引用失效。

@@ -32,7 +32,7 @@ protected:
 
 public:
     virtual ~Character() = default;        // 定义默认虚析构函数
-    virtual int applyDamage(double value); //  虚函数，用于对角色施加伤害，在特定玩家角色会对其进行重载
+    virtual void applyDamage(double value); //  虚函数，用于对角色施加伤害，在特定玩家角色会对其进行重载
     void applyBlock(int value);            // 为角色增加护盾
     void applyHeal(int value);             // 为角色增加血量
     void applyStrength(int value);         // 为角色增加力量

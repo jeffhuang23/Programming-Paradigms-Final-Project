@@ -11,6 +11,7 @@ namespace game::core::effect {
 
 // TODO: 触发指定元素印记的一次释放效果。
 // 1. LIGHTNING：对随机存活敌人造成8点伤害。
+//    每次释放时重新筛选存活目标，若无存活敌人则跳过伤害。
 // 2. FROST：为 source 增加5点护盾。
 static void releaseMark(Character& source, const std::vector<Character*>& target, MarkType markType){
 
