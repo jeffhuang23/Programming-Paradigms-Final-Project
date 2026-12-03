@@ -6,8 +6,6 @@
 #include <utility>
 #include <vector>
 
-#include <algorithm>
-
 #include "entity/Player.h"
 #include "utils/Random.h"
 
@@ -87,11 +85,7 @@ void Player::drawCards(int value) {
 // 否则将 pendingDiscardCount 设置为 value，等待玩家选择。
 // 本函数不阻塞等待玩家输入。
 void Player::discardCards(int value) {
-    int discardCount = std::min(value, static_cast<int>(hand.size()));
-    for (int i = 0; i < discardCount; ++i) {
-        discardPile.push_back(std::move(hand.back()));
-        hand.pop_back();
-    }
+
 }
 
 // 获取当前回合攻击次数
