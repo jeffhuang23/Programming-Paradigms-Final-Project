@@ -43,9 +43,11 @@ void Mage::applyDamage(double value){
     }
 }
 
-// TODO: 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
+// REVIEW: 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
 int Mage::consumePendingLightning(){
-
+    int oldPendingLightning = pendingLightning;
+    pendingLightning = 0;
+    return oldPendingLightning;
 }
 
 // 将 value 累加至 staticDischarge，表示本回合每次受到攻击时生成的闪电印记数量。
@@ -58,15 +60,19 @@ const std::deque<MarkType>& Mage::getMarks() const{
     return marks;
 }
 
-// TODO: 调用 Player::initialBattle()，
+// REVIEW: 调用 Player::initialBattle()，
 // 清空元素印记，清零静电释放层数及 pendingLightning。
 void Mage::initialBattle(){
-
+    Player::initialBattle();
+    marks.clear();
+    staticDischarge = 0;
+    pendingLightning = 0;
 }
 
-// TODO: 调用 Player::roundEnd()，
+// REVIEW: 调用 Player::roundEnd()，
 // 清零本回合的静电释放层数。
 void Mage::roundEnd(){
-
+    Player::roundEnd();
+    staticDischarge = 0;
 }
 } // namespace game::core

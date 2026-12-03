@@ -134,27 +134,27 @@ void Effect::addValue(int value){
     this->value += value;
 }
 
-// TODO: 使用 handler 执行一次当前效果。
+// RECIEW: 使用 handler 执行一次当前效果。
 void Effect::execute(
     Character& source,
     const std::vector<Character*>& targets
 ) const{
-
+    handler(source, targets, value);
 }
 
-// TODO: 获取效果类型。
+// REVIEW: 获取效果类型。
 EffectType Effect::getType() const{
-
+    return type;
 }
 
-// TODO: 获取效果目标类型。
+// REVIEW: 获取效果目标类型。
 TargetType Effect::getTargets() const{
-
+    return targets;
 }
 
-// TODO: 获取效果重复类型。
+// REVIEW: 获取效果重复类型。
 RepeatType Effect::getRepeat() const{
-
+    return repeat;
 }
 
 int Effect::getValue() const {

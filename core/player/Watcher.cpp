@@ -42,9 +42,11 @@ int Watcher::getStatusChangeTime() const{
     return statusChangeTime;
 }
 
-// TODO: 调用 Player::initialBattle()，
+// REVIEW: 调用 Player::initialBattle()，
 // 将姿态直接重置为 NEUTRAL，清零姿态切换次数。
 void Watcher::initialBattle(){
-
+    Player::initialBattle();
+    currentStatus = WatcherStatus::NEUTRAL;
+    statusChangeTime = 0;
 }
 }
