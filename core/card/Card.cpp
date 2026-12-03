@@ -6,7 +6,7 @@
 #include "data/CardDefinition.h"
 
 namespace game::core {
-// REVIEW: 根据 CardDefinition 构造运行时卡牌实例。
+// 根据 CardDefinition 构造运行时卡牌实例。
 // 1. 初始化 id、name、description、asset、cost、exhaust 等基本属性。
 // 2. 将 type 和 cost_type 转换为对应的枚举类型。
 // 3. 遍历 definition.effects，构造对应的 Effect 对象，按原有顺序存入 effects。
@@ -36,13 +36,13 @@ CardInstance::CardInstance(const CardDefinition& definition)
     }
 }
 
-// REVIEW: 判断当前卡牌是否可以升级。
+// 判断当前卡牌是否可以升级。
 // 当 upgrade 存在且 upgraded 为 false 时返回 true，否则返回 false。
 bool CardInstance::canUpgrade() const{
     return upgrade.has_value() && !upgraded;
 }
 
-// REVIEW: 对当前卡牌进行升级。
+// 对当前卡牌进行升级。
 // 1. 调用 canUpgrade()，若不满足升级条件则直接返回。
 // 2. 将 effects 中下标为 upgrade->effectIndex 的 Effect 的value 增加 upgrade->valueDelta。
 // 3. 将 description 替换为 upgrade->upgradeDescription。

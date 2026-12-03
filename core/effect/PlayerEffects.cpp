@@ -37,7 +37,7 @@ void reduce_energy(Character&, const std::vector<Character*>& target, int value)
     }
 }
 
-// REVIEW: 为 target 中的所有存活玩家抽取 value 张卡牌。
+// 为 target 中的所有存活玩家抽取 value 张卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 drawCards(value)。
 void draw(Character&, const std::vector<Character*>& target, int value){
@@ -52,7 +52,7 @@ void draw(Character&, const std::vector<Character*>& target, int value){
     }
 }
 
-// REVIEW: 令 target 中的所有存活玩家弃置 value 张手牌。
+// 令 target 中的所有存活玩家弃置 value 张手牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 discardCards(value)。
 void discard(Character&, const std::vector<Character*>& target, int value){
@@ -67,7 +67,7 @@ void discard(Character&, const std::vector<Character*>& target, int value){
     }
 }
 
-// REVIEW: 为 target 中的所有存活玩家生成一张 ID 为 value 的卡牌。
+// 为 target 中的所有存活玩家生成一张 ID 为 value 的卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 getCard(value)。
 void get_card(Character&, const std::vector<Character*>& target, int value){
