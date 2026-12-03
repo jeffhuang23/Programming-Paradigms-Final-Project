@@ -15,4 +15,8 @@ RelicInstance::RelicInstance(const RelicDefinition& definition){
 const std::vector<RelicEffect>& RelicInstance::getEffects() const{
     return effects;
 }
+
+int RelicInstance::getId() const{
+    return id;
+}
 }

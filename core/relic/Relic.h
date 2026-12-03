@@ -32,6 +32,7 @@ private:
 public:
     RelicInstance(const RelicDefinition& definition);
     const std::vector<RelicEffect>& getEffects() const;
+    int getId() const;
 };
 }
 #endif
