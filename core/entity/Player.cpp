@@ -1,13 +1,25 @@
 // Player.cpp
 
 #include <algorithm>
+#include <cstddef>
+#include <random>
+#include <utility>
+#include <vector>
+
+#include <algorithm>
 
 #include "entity/Player.h"
 #include "utils/Random.h"
 
 namespace game::core {
+namespace {
+std::mt19937& getRng() {
+    static std::mt19937 rng(std::random_device{}());
+    return rng;
+}
+} // namespace
 
-// TODO: 根据 PlayerDefinition 初始化玩家。
+// 根据 PlayerDefinition 初始化玩家。
 // 1. 使用参数列表初始化基类及部分成员
 // 2. 根据 starting_deck 中的 card_id 和 count，查询卡牌定义并构造对应数量的 CardInstance，加入 masterDeck。
 // 3. 根据 initial_relic 查询遗物定义，构造 RelicInstance。
@@ -15,8 +27,17 @@ namespace game::core {
 Player::Player(
     const PlayerDefinition& definition,
     const GameDatabase& database
-){
-
+) : Character(definition.id, definition.name, definition.chinese_name, definition.asset, definition.max_hp),
+    database(database),
+    currentEnergy(definition.base_energy),
+    rewardPool(definition.reward_pool) {
+    for (const PlayerStartingDeckDefinition& deckEntry : definition.starting_deck) {
+        const CardDefinition& cardDef = database.getCardDefinition(deckEntry.card_id);
+        for (int i = 0; i < deckEntry.count; ++i) {
+            masterDeck.emplace_back(cardDef);
+        }
+    }
+    relics.emplace_back(database.getRelicDefinition(definition.initial_relic));
 }
 
 // 将 value 累加至 currentEnergy，能量没有上限。
@@ -34,13 +55,31 @@ void Player::applyEnergyPenalty(int value) {
     nextEnergyPenalty += value;
 }
 
-// TODO: 从抽牌堆中抽取 value 张卡牌。
+// 从抽牌堆中抽取 value 张卡牌。
 // 1. 从抽牌堆中取出卡牌并加入手牌。
 // 2. 若抽牌堆为空，则将弃牌堆洗牌后转入抽牌堆。
 // 3. 若抽牌堆与弃牌堆均为空，则停止抽牌。
 // 4. 手牌上限为10张，超出上限的卡牌进入弃牌堆。
 void Player::drawCards(int value) {
-
+    for (int i = 0; i < value; ++i) {
+        if (drawPile.empty()) {
+            if (discardPile.empty()) {
+                break;
+            }
+            std::shuffle(discardPile.begin(), discardPile.end(), getRng());
+            for (CardInstance& card : discardPile) {
+                drawPile.push_back(std::move(card));
+            }
+            discardPile.clear();
+        }
+        CardInstance drawnCard = std::move(drawPile.back());
+        drawPile.pop_back();
+        if (hand.size() < 10) {
+            hand.push_back(std::move(drawnCard));
+        } else {
+            discardPile.push_back(std::move(drawnCard));
+        }
+    }
 }
 
 // TODO: 设置玩家需要主动弃置的手牌数量。
@@ -48,7 +87,11 @@ void Player::drawCards(int value) {
 // 否则将 pendingDiscardCount 设置为 value，等待玩家选择。
 // 本函数不阻塞等待玩家输入。
 void Player::discardCards(int value) {
-
+    int discardCount = std::min(value, static_cast<int>(hand.size()));
+    for (int i = 0; i < discardCount; ++i) {
+        discardPile.push_back(std::move(hand.back()));
+        hand.pop_back();
+    }
 }
 
 // 获取当前回合攻击次数
@@ -56,43 +99,85 @@ int Player::getAttackTimes() const {
     return attackTimes;
 }
 
-// TODO: 从通用遗物池中随机获取 value 个尚未拥有的遗物。
+// FIXME: 候选池未排除已持有的遗物，多次获取时可能重复。待补充 RelicInstance 的 ID 查询接口后修复。
+// 从通用遗物池中随机获取 value 个尚未拥有的遗物。
 // 若可选遗物数量不足，则获取全部剩余遗物。
 void Player::randomRelics(int value) {
-
+    std::vector<int> commonRelicPool = {5, 6, 7};
+    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), getRng());
+    int acquireCount = std::min(value, static_cast<int>(commonRelicPool.size()));
+    for (int i = 0; i < acquireCount; ++i) {
+        relics.emplace_back(database.getRelicDefinition(commonRelicPool[i]));
+    }
 }
 
-// TODO: 令玩家选择永久牌组中的 value 张卡牌并移除。
+// FIXME: 当前直接移除牌组末尾卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 令玩家选择永久牌组中的 value 张卡牌并移除。
 // 玩家选择卡牌的交互方式待确定。
 void Player::removeCards(int value) {
-
+    int removeCount = std::min(value, static_cast<int>(masterDeck.size()));
+    for (int i = 0; i < removeCount; ++i) {
+        masterDeck.pop_back();
+    }
 }
 
-// TODO: 从永久牌组中随机选择 value 张卡牌进行升级。
+// 从永久牌组中随机选择 value 张卡牌进行升级。
 // 1. 排除已经升级或不支持升级的卡牌。
 // 2. 不重复选择同一卡牌实例。
 // 3. 若符合条件的卡牌不足，则升级全部符合条件的卡牌。
 void Player::upgradeRandomCards(int value) {
-
+    std::vector<CardInstance*> candidates;
+    for (CardInstance& card : masterDeck) {
+        if (card.canUpgrade()) {
+            candidates.push_back(&card);
+        }
+    }
+    std::shuffle(candidates.begin(), candidates.end(), getRng());
+    int upgradeCount = std::min(value, static_cast<int>(candidates.size()));
+    for (int i = 0; i < upgradeCount; ++i) {
+        candidates[i]->cardUpgrade();
+    }
 }
 
-// TODO: 从当前职业的卡牌奖励池中随机获取 count 张卡牌，
+// 从当前职业的卡牌奖励池中随机获取 count 张卡牌，
 // 实例化后加入永久牌组。
 void Player::randomCards(int count) {
-
+    if (rewardPool.empty()) {
+        return;
+    }
+    std::uniform_int_distribution<std::size_t> dist(0, rewardPool.size() - 1);
+    for (int i = 0; i < count; ++i) {
+        int cardId = rewardPool[dist(getRng())];
+        masterDeck.emplace_back(database.getCardDefinition(cardId));
+    }
 }
 
-// TODO: 令玩家从永久牌组中选择 count 张卡牌进行升级。
+// FIXME: 当前按牌组顺序升级可升级卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 令玩家从永久牌组中选择 count 张卡牌进行升级。
 // 排除已经升级或不支持升级的卡牌。
 void Player::upgradeSelectedCards(int count) {
-
+    int upgradedCount = 0;
+    for (CardInstance& card : masterDeck) {
+        if (upgradedCount >= count) {
+            break;
+        }
+        if (card.canUpgrade()) {
+            card.cardUpgrade();
+            ++upgradedCount;
+        }
+    }
 }
 
-// TODO: 根据 cardId 获取卡牌定义并实例化卡牌。
+// 根据 cardId 获取卡牌定义并实例化卡牌。
 // 将生成的卡牌加入手牌，若手牌已满则加入弃牌堆。
 // 生成的卡牌不加入永久牌组。
 void Player::getCard(int cardId) {
-
+    CardInstance newCard(database.getCardDefinition(cardId));
+    if (hand.size() < 10) {
+        hand.push_back(std::move(newCard));
+    } else {
+        discardPile.push_back(std::move(newCard));
+    }
 }
 
 // TODO: 初始化玩家的战斗状态。
