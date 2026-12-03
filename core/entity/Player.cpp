@@ -10,13 +10,6 @@
 #include "utils/Random.h"
 
 namespace game::core {
-namespace {
-std::mt19937& getRng() {
-    static std::mt19937 rng(std::random_device{}());
-    return rng;
-}
-} // namespace
-
 // 根据 PlayerDefinition 初始化玩家。
 // 1. 使用参数列表初始化基类及部分成员
 // 2. 根据 starting_deck 中的 card_id 和 count，查询卡牌定义并构造对应数量的 CardInstance，加入 masterDeck。
@@ -64,7 +57,7 @@ void Player::drawCards(int value) {
             if (discardPile.empty()) {
                 break;
             }
-            std::shuffle(discardPile.begin(), discardPile.end(), getRng());
+            std::shuffle(discardPile.begin(), discardPile.end(), random::engine);
             for (CardInstance& card : discardPile) {
                 drawPile.push_back(std::move(card));
             }
@@ -98,7 +91,7 @@ int Player::getAttackTimes() const {
 // 若可选遗物数量不足，则获取全部剩余遗物。
 void Player::randomRelics(int value) {
     std::vector<int> commonRelicPool = {5, 6, 7};
-    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), getRng());
+    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), random::engine);
     int acquireCount = std::min(value, static_cast<int>(commonRelicPool.size()));
     for (int i = 0; i < acquireCount; ++i) {
         relics.emplace_back(database.getRelicDefinition(commonRelicPool[i]));
@@ -126,7 +119,7 @@ void Player::upgradeRandomCards(int value) {
             candidates.push_back(&card);
         }
     }
-    std::shuffle(candidates.begin(), candidates.end(), getRng());
+    std::shuffle(candidates.begin(), candidates.end(), random::engine);
     int upgradeCount = std::min(value, static_cast<int>(candidates.size()));
     for (int i = 0; i < upgradeCount; ++i) {
         candidates[i]->cardUpgrade();
@@ -141,7 +134,7 @@ void Player::randomCards(int count) {
     }
     std::uniform_int_distribution<std::size_t> dist(0, rewardPool.size() - 1);
     for (int i = 0; i < count; ++i) {
-        int cardId = rewardPool[dist(getRng())];
+        int cardId = rewardPool[dist(random::engine)];
         masterDeck.emplace_back(database.getCardDefinition(cardId));
     }
 }
