@@ -2,11 +2,12 @@
 
 #include <vector>
 #include <deque>
-#include <cstdlib>
+#include <random>
 
 #include "effect/EffectFunctions.h"
 #include "entity/Character.h"
 #include "player/Mage.h"
+#include "utils/Random.h"
 
 namespace game::core::effect {
 
@@ -29,8 +30,9 @@ static void releaseMark(Character& source, const std::vector<Character*>& target
         {
             return;
         }
-        // FIXME: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
-        auto index = std::rand() % aliveTargets.size();
+        // REVIEW: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
+        std::uniform_int_distribution<int> distribution(0, static_cast<int>(aliveTargets.size()) - 1);
+        int index = distribution(random::engine);
         aliveTargets[index]->applyDamage(8);
     }
     else if(markType == MarkType::FROST)
@@ -135,8 +137,9 @@ static void triggerMark(Character& source, const std::vector<Character*>& target
         {
             return;
         }
-        // FIXME: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
-        auto index = std::rand() % aliveTargets.size();
+        // REVIEW: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
+        std::uniform_int_distribution<int> distribution(0, static_cast<int>(aliveTargets.size()) - 1);
+        int index = distribution(random::engine);
         aliveTargets[index]->applyDamage(3);
     }
     else if(type == MarkType::FROST)
