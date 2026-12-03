@@ -4,10 +4,11 @@
 
 #include "effect/EffectFunctions.h"
 #include "entity/Character.h"
+#include "player/Watcher.h"
 
 namespace game::core::effect {
 
-// TODO: 对 target 中的所有存活角色造成攻击伤害。
+// REVIEW: 对 target 中的所有存活角色造成攻击伤害。
 // 1. 基础伤害 value 加上 source 的力量值。
 // 2. 若 source 处于虚弱状态，伤害乘以0.75。
 // 3. 若 source 为观者且处于愤怒姿态，伤害乘以2。
@@ -17,7 +18,24 @@ namespace game::core::effect {
 // 静电释放由 Battle 在每次效果执行后统一结算。
 // 受击方的伤害修正及实际伤害结算由 applyDamage() 负责。
 void damage(Character& source, const std::vector<Character*>& target, int value) {
-
+    double totalDamage = static_cast<double>(value) + source.getStrength();
+    if(source.getWeak() > 0)
+    {
+        totalDamage *= 0.75;
+    }
+    Watcher* watcher = dynamic_cast<Watcher*>(&source);
+    if(watcher != nullptr && (watcher->getStatus() == WatcherStatus::ANGRY))
+    {
+        totalDamage *= 2;
+    }
+    for(Character* character : target)
+    {
+        if(character == nullptr || !character->isAlive())
+        {
+            continue;
+        }
+        character->applyDamage(totalDamage);
+    }
 }
 // 为 target 中的所有存活角色增加 value 点护盾。
 // 遍历 target，跳过死亡角色，调用 applyBlock(value)。
@@ -95,13 +113,22 @@ void multiply_poison(Character&, const std::vector<Character*>& target, int valu
     }
 }
 
-// TODO: 消耗目标的全部中毒层数并造成攻击伤害。
+// REVIEW: 消耗目标的全部中毒层数并造成攻击伤害。
 // 1. 遍历 target，跳过死亡角色。
 // 2. 调用目标的 consumePoison() 清除并获取原有中毒层数。
 // 3. 基础伤害为原有中毒层数乘以 value。
 // 4. 复用 damage() 对当前目标造成攻击伤害。
 void consume_poison_damage(Character& source, const std::vector<Character*>& target, int value) {
-
+    for(Character* character : target)
+    {
+        if(character == nullptr || !character->isAlive())
+        {
+            continue;
+        }
+        int poison = character->consumePoison();
+        std::vector<Character*> singleTarget{character};
+        damage(source, singleTarget, value * poison);
+    }
 }
 
 } // namespace game::core::effect
