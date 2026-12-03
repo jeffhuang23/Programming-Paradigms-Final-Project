@@ -1,0 +1,54 @@
+// Adventure.h
+
+#ifndef ADVENTURE
+#define ADVENTURE
+
+#include "adventure/Encounter.h"
+#include "adventure/Event.h"
+#include "adventure/MapNode.h"
+#include "battle/Battle.h"
+#include "data/GameDatabase.h"
+#include "entity/Player.h"
+#include <memory>
+#include <optional>
+#include <vector>
+namespace game::core {
+enum class AdventureState{
+    MAP,
+    BATTLE,
+    EVENT,
+    REWARD,
+    WIN,
+    LOSE
+};
+
+class Adventure{
+private:
+    const GameDatabase& database;
+    std::unique_ptr<Player> player;
+    std::vector<MapNode> map;
+    int currentNodeID = -1;
+    std::optional<Battle> battle;
+    std::optional<Event> event;
+    EncounterType encounterType = EncounterType::NORMAL;
+    std::vector<int> rewardCards;
+    AdventureState state = AdventureState::MAP;
+    void startBattle(int encounterID);
+    void startEvent(int eventID);
+    void checkBattleResult();
+
+public:
+    Adventure(const GameDatabase& database, int playerID);
+    std::vector<int> getAvailableNodes() const;
+    void selectNode(int nodeID);
+    bool playCard(int cardIndex, int targetIndex = -1);
+    bool discardCard(int cardIndex);
+    bool endTurn();
+    void selectOption(int optionIndex);
+    void selectReward(int index);
+    AdventureState getState() const;
+    void skipReward();
+};
+}
+
+#endif

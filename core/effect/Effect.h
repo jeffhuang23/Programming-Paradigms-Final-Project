@@ -33,6 +33,7 @@ public:
     EffectType getType() const;
     TargetType getTargets() const;
     RepeatType getRepeat() const;
+    int getValue() const;
 };
 
 } // namespace game::core

@@ -64,4 +64,8 @@ TargetType Effect::getTargets() const{
 RepeatType Effect::getRepeat() const{
 
 }
+
+int Effect::getValue() const {
+    return value;
+}
 }

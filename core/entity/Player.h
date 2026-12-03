@@ -54,6 +54,8 @@ public:
     virtual void roundEnd();
     void discardCard(int cardIndex);
     int getPendingDiscardCount() const;
+    std::vector<int> randomRewardCards(int count) const;
+    void addCard(int cardId);
 };
 } // namespace game::core
 

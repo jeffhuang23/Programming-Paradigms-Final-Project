@@ -34,6 +34,7 @@ public:
     const MapDefinition& getMapDefinition(int id) const;
     const PlayerDefinition& getPlayerDefinition(int id) const;
     const RelicDefinition& getRelicDefinition(int id) const;
+    const std::unordered_map<int, MapDefinition>& getMapDefinitions() const;
 };
 }
 

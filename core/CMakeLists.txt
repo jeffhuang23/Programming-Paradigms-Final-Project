@@ -44,5 +44,13 @@ target_sources(game_core PRIVATE
     battle/Battle.h
     battle/Battle.cpp
     utils/Random.h
+    adventure/Encounter.h
+    adventure/Encounter.cpp
+    adventure/Event.h
+    adventure/Event.cpp
+    adventure/MapNode.h
+    adventure/MapNode.cpp
+    adventure/Adventure.h
+    adventure/Adventure.cpp
 )
 add_library(game::core ALIAS game_core)
