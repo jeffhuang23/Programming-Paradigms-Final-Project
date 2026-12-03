@@ -49,18 +49,29 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
 
 // TODO: 玩家打出卡牌。
 // 1. 检查当前战斗状态、玩家状态、手牌、能量及目标是否合法。
+//    若该玩家尚未完成主动弃牌，则拒绝本次操作。
 // 2. 根据卡牌费用类型计算实际消耗的能量。
 // 3. 扣除能量，并从手牌中取出当前卡牌。
 // 4. 按顺序调用 executeEffect() 执行卡牌效果。
 // 5. 若为攻击牌，增加攻击次数，并判断是否触发遗物。
 // 6. 将打出的卡牌移入弃牌堆，消耗类卡牌除外。
 // 7. 更新敌人意图并判断战斗胜负。
-void Battle::playCard(int playerIndex, int cardIndex, int targetIndex, int discardIndex){
+void Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
+
+}
+
+// TODO: 执行玩家主动弃牌操作。
+// 1. 检查战斗仍在进行、玩家存活且未结束回合，玩家及手牌下标合法。
+// 2. 检查该玩家的 getPendingDiscardCount() 是否大于0。
+// 3. 调用 Player::discardCard(cardIndex)。
+// 仅限制需要弃牌的玩家，不影响其他玩家的操作。
+void Battle::discardCard(int playerIndex, int cardIndex){
 
 }
 
 // TODO: 结束指定玩家的当前回合。
 // 1. 检查当前战斗状态及玩家状态是否合法。
+//    若该玩家尚未完成主动弃牌，则拒绝本次操作。
 // 2. 触发该玩家的职业专属回合结束效果。
 // 3. 调用 decayStatus() 衰减虚弱和易伤。
 // 4. 将该玩家的回合结束标记设为 true。

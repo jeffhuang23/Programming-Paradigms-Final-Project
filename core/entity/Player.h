@@ -23,6 +23,7 @@ private:
     std::vector<RelicInstance> relics;     // 遗物列表
     std::vector<int> rewardPool;           // 职业卡牌奖励池
     int attackTimes = 0;                   // 本回合攻击次数
+    int pendingDiscardCount = 0;           // 等待玩家选择弃置的手牌数量
 protected:
     Player(
         const PlayerDefinition& definition,
@@ -52,6 +53,7 @@ public:
     void addAttackTimes();
     virtual void roundEnd();
     void discardCard(int cardIndex);
+    int getPendingDiscardCount() const;
 };
 } // namespace game::core
 

@@ -43,8 +43,10 @@ void Player::drawCards(int value) {
 
 }
 
-// TODO: 令玩家选择 value 张手牌，将其移入弃牌堆。
-// 若手牌数量不足 value，则弃置全部手牌。
+// TODO: 设置玩家需要主动弃置的手牌数量。
+// 若手牌数量不足或等于 value，则直接弃置全部手牌，pendingDiscardCount 为0。
+// 否则将 pendingDiscardCount 设置为 value，等待玩家选择。
+// 本函数不阻塞等待玩家输入。
 void Player::discardCards(int value) {
 
 }
@@ -97,7 +99,7 @@ void Player::getCard(int cardId) {
 // 1. 调用 resetBattleStatus() 重置基础战斗属性。
 // 2. 清空手牌和弃牌堆。
 // 3. 将永久牌组复制至抽牌堆，使用 random::engine 洗牌。
-// 4. 清零攻击次数和能量惩罚。
+// 4. 清零攻击次数、能量惩罚及 pendingDiscardCount。
 void Player::initialBattle(){
 
 }
@@ -148,11 +150,17 @@ void Player::roundEnd(){
 
 }
 
-// TODO: 将指定下标的手牌移入弃牌堆，
-// 并从手牌列表中移除该卡牌。
-// 下标合法性由上层调用者保证。
+// TODO: 弃置指定下标的手牌。
+// 1. 复用 takeCard() 和 discardPlayedCard() 完成弃牌。
+// 2. 将 pendingDiscardCount 减少1。
+// 下标及待弃牌数量的合法性由 Battle 保证。
 void Player::discardCard(int cardIndex){
 
+}
+
+// 获取当前等待玩家主动弃置的手牌数量。
+int Player::getPendingDiscardCount() const{
+    return pendingDiscardCount;
 }
 
 } // namespace game::core

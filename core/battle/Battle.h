@@ -32,7 +32,8 @@ private:
 public:
     Battle(const std::vector<Player*>& players, const std::vector<Enemy>& enemies);
     void startBattle();
-    void playCard(int playerIndex, int cardIndex, int targetIndex = -1, int discardIndex = -1);
+    void playCard(int playerIndex, int cardIndex, int targetIndex = -1);
+    void discardCard(int playerIndex, int cardIndex);
     void endTurn(int playerIndex);
     BattleResult getResult() const;
 };
