@@ -29,6 +29,7 @@ public:
     void applyStaticDischarge(int value);                    // 记录闪电凝结的数量
     const std::deque<MarkType>& getMarks() const;            // 获取当前成员的印记列表
     virtual void initialBattle() override;
+    virtual void roundEnd() override;
 };
 } // namespace game::core
 #endif

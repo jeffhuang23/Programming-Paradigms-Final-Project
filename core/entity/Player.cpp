@@ -142,4 +142,10 @@ void Player::addAttackTimes(){
 
 }
 
+// TODO: 结算玩家回合结束时的自身状态。
+// 将剩余手牌全部移入弃牌堆，并清空手牌。
+void Player::roundEnd(){
+
+}
+
 } // namespace game::core

@@ -16,6 +16,8 @@ private:
     void roundBegin();
     void triggerRelics(Player& player, RelicTrigger trigger, int targetIndex = -1);
     void executeEffect(Character& source, const Effect& effect, int targetIndex = -1, int energySpent = 0);
+    void enemyTurn();
+    void roundEnd();
 
 public:
     Battle(const std::vector<Player*>& players, const std::vector<Enemy>& enemies);

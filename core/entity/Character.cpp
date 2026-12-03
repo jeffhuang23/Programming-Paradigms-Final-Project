@@ -133,4 +133,18 @@ void Character::clearBlock(){
 void Character::resetBattleStatus(){
 
 }
+
+// TODO: 将虚弱和易伤层数分别减少1，最低为0。
+void Character::decayStatus(){
+
+}
+
+// TODO: 结算当前角色的中毒效果。
+// 1. 若角色存活且中毒层数大于0，
+//    调用 loseHP() 扣除等同于当前中毒层数的生命值。
+// 2. 将中毒层数减少1。
+// 中毒伤害无视护盾及其他伤害修正。
+void Character::settlePoison(){
+
+}
 } // namespace game::core

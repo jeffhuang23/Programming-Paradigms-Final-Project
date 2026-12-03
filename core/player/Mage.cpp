@@ -59,4 +59,10 @@ const std::deque<MarkType>& Mage::getMarks() const{
 void Mage::initialBattle(){
 
 }
+
+// TODO: 调用 Player::roundEnd()，
+// 清零本回合的静电释放层数。
+void Mage::roundEnd(){
+
+}
 } // namespace game::core

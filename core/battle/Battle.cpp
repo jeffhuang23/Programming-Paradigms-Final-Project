@@ -58,4 +58,29 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
 void Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
 
 }
+
+// TODO: 结束指定玩家的当前回合。
+// 1. 检查当前战斗状态及玩家状态是否合法。
+// 2. 触发该玩家的职业专属回合结束效果。
+// 3. 调用 decayStatus() 衰减虚弱和易伤。
+// 4. 将该玩家的回合结束标记设为 true。
+// 5. 判断战斗是否结束，若结束则返回。
+// 6. 若仍有存活玩家未结束回合，则直接返回。
+// 7. 调用 enemyTurn()，判断战斗是否结束。
+// 8. 调用 roundEnd()，判断战斗是否结束。
+// 9. 调用 roundBegin()，准备下一回合。
+void Battle::endTurn(int playerIndex){
+
+}
+
+// TODO: 执行回合结算。
+// 1. 遍历所有存活玩家，若本回合攻击次数为0，
+//    触发 TURN_END_WITHOUT_ATTACK 类遗物。
+// 2. 按顺序结算所有存活玩家和敌人的中毒效果。
+// 3. 将所有存活敌人的虚弱、易伤层数衰减。
+// 4. 调用所有存活玩家的 roundEnd()。
+// 根据战斗胜负判定规则及时终止后续结算。
+void Battle::roundEnd(){
+
+}
 }

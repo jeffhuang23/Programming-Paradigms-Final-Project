@@ -3,11 +3,23 @@
 #include <fstream>
 
 #include <nlohmann/json.hpp>
+#include <string>
+#include <unordered_map>
 
 #include "data/GameDatabase.h"
 
 namespace game::core {
-// FIXME: 将局部泛型 Lambda 改为文件内的普通函数模板，直接推导 Definition 类型，简化构造函数。
+
+template<typename DefinitionType>
+static void loadData(std::string path, std::string key, std::unordered_map<int, DefinitionType>& definitions){
+    std::ifstream file(path);
+    nlohmann::json data;
+    file >> data;
+    for(auto item: data.at(key)){
+        definitions[item.at("id").get<int>()] = item.get<DefinitionType>();
+    }
+}
+
 // 加载游戏所需的全部静态数据。
 // 1. 使用 std::ifstream 读取 assets/data 中的七个 JSON 文件。
 // 2. 使用 nlohmann::json 解析各文件，获取对应的数据数组。
@@ -15,18 +27,6 @@ namespace game::core {
 // 4. 以各 Definition 对象的 id 为键，将对象存入对应的 unordered_map。
 // 具体加载过程可以提取为模板辅助函数，避免重复代码。
 GameDatabase::GameDatabase(){
-    auto loadData = [](const char* path, const char* key, auto& definitions)
-    {
-        using Definition = typename std::decay_t<decltype(definitions)>::mapped_type;
-        std::ifstream file(path);
-        nlohmann::json data;
-        file >> data;
-        for(const auto& item : data.at(key))
-        {
-            Definition definition = item.get<Definition>();
-            definitions.emplace(definition.id, definition);
-        }
-    };
     loadData("assets/data/cards.json", "cards", cards);
     loadData("assets/data/encounters.json", "encounters", encounters);
     loadData("assets/data/enemy.json", "enemies", enemies);
