@@ -8,7 +8,7 @@
 
 namespace game::core::effect {
 
-// REVIEW: 对 target 中的所有存活角色造成攻击伤害。
+// 对 target 中的所有存活角色造成攻击伤害。
 // 1. 基础伤害 value 加上 source 的力量值。
 // 2. 若 source 处于虚弱状态，伤害乘以0.75。
 // 3. 若 source 为观者且处于愤怒姿态，伤害乘以2。
@@ -113,7 +113,7 @@ void multiply_poison(Character&, const std::vector<Character*>& target, int valu
     }
 }
 
-// REVIEW: 消耗目标的全部中毒层数并造成攻击伤害。
+// 消耗目标的全部中毒层数并造成攻击伤害。
 // 1. 遍历 target，跳过死亡角色。
 // 2. 调用目标的 consumePoison() 清除并获取原有中毒层数。
 // 3. 基础伤害为原有中毒层数乘以 value。
