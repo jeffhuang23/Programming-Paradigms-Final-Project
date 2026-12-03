@@ -7,7 +7,7 @@
 #include "entity/Player.h"
 
 namespace game::core::effect {
-// REVIEW: 为 target 中的所有存活玩家随机获取 value 个遗物。
+// 为 target 中的所有存活玩家随机获取 value 个遗物。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 randomRelics(value)。
 void random_relic(Character&, const std::vector<Character*>& target, int value) {
@@ -22,7 +22,7 @@ void random_relic(Character&, const std::vector<Character*>& target, int value) 
     }
 }
 
-// REVIEW: 从 target 中所有存活玩家的永久牌组中移除 value 张卡牌。
+// 从 target 中所有存活玩家的永久牌组中移除 value 张卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 removeCards(value)。
 void remove_cards(Character&, const std::vector<Character*>& target, int value) {
@@ -50,7 +50,7 @@ void heal_proportion(Character&, const std::vector<Character*>& target, int valu
     }
 }
 
-// REVIEW: 随机升级 target 中所有存活玩家永久牌组中的 value 张卡牌。
+// 随机升级 target 中所有存活玩家永久牌组中的 value 张卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 upgradeRandomCards(value)。
 void upgrade_random_card(Character&, const std::vector<Character*>& target, int value) {
@@ -76,7 +76,7 @@ void add_max_hp(Character&, const std::vector<Character*>& target, int value) {
     }
 }
 
-// REVIEW: 为 target 中的所有存活玩家随机获取 value 张卡牌。
+// 为 target 中的所有存活玩家随机获取 value 张卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 randomCards(value)。
 void random_cards(Character&, const std::vector<Character*>& target, int value) {
@@ -91,7 +91,7 @@ void random_cards(Character&, const std::vector<Character*>& target, int value) 
     }
 }
 
-// REVIEW: 令 target 中的所有存活玩家选择并升级 value 张卡牌。
+// 令 target 中的所有存活玩家选择并升级 value 张卡牌。
 // 使用 dynamic_cast<Player*>() 获取玩家对象，
 // 转换成功后调用 upgradeSelectedCards(value)。
 void upgrade_selected_card(Character&, const std::vector<Character*>& target, int value) {

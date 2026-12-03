@@ -16,7 +16,7 @@ std::mt19937& getRng() {
 }
 } // namespace
 
-// REVIEW: 根据 PlayerDefinition 初始化玩家。
+// 根据 PlayerDefinition 初始化玩家。
 // 1. 使用参数列表初始化基类及部分成员
 // 2. 根据 starting_deck 中的 card_id 和 count，查询卡牌定义并构造对应数量的 CardInstance，加入 masterDeck。
 // 3. 根据 initial_relic 查询遗物定义，构造 RelicInstance。
@@ -52,7 +52,7 @@ void Player::applyEnergyPenalty(int value) {
     nextEnergyPenalty += value;
 }
 
-// REVIEW: 从抽牌堆中抽取 value 张卡牌。
+// 从抽牌堆中抽取 value 张卡牌。
 // 1. 从抽牌堆中取出卡牌并加入手牌。
 // 2. 若抽牌堆为空，则将弃牌堆洗牌后转入抽牌堆。
 // 3. 若抽牌堆与弃牌堆均为空，则停止抽牌。
@@ -79,7 +79,8 @@ void Player::drawCards(int value) {
     }
 }
 
-// REVIEW: 令玩家选择 value 张手牌，将其移入弃牌堆。
+// FIXME: 当前直接弃置手牌末尾的卡牌，需适配 feat/battle 的 pendingDiscardCount 主动弃牌机制。
+// 令玩家选择 value 张手牌，将其移入弃牌堆。
 // 若手牌数量不足 value，则弃置全部手牌。
 void Player::discardCards(int value) {
     int discardCount = std::min(value, static_cast<int>(hand.size()));
@@ -94,7 +95,8 @@ int Player::getAttackTimes() const {
     return attackTimes;
 }
 
-// REVIEW: 从通用遗物池中随机获取 value 个尚未拥有的遗物。
+// FIXME: 候选池未排除已持有的遗物，多次获取时可能重复。待补充 RelicInstance 的 ID 查询接口后修复。
+// 从通用遗物池中随机获取 value 个尚未拥有的遗物。
 // 若可选遗物数量不足，则获取全部剩余遗物。
 void Player::randomRelics(int value) {
     std::vector<int> commonRelicPool = {5, 6, 7};
@@ -105,7 +107,8 @@ void Player::randomRelics(int value) {
     }
 }
 
-// REVIEW: 令玩家选择永久牌组中的 value 张卡牌并移除。
+// FIXME: 当前直接移除牌组末尾卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 令玩家选择永久牌组中的 value 张卡牌并移除。
 // 玩家选择卡牌的交互方式待确定。
 void Player::removeCards(int value) {
     int removeCount = std::min(value, static_cast<int>(masterDeck.size()));
@@ -114,7 +117,7 @@ void Player::removeCards(int value) {
     }
 }
 
-// REVIEW: 从永久牌组中随机选择 value 张卡牌进行升级。
+// 从永久牌组中随机选择 value 张卡牌进行升级。
 // 1. 排除已经升级或不支持升级的卡牌。
 // 2. 不重复选择同一卡牌实例。
 // 3. 若符合条件的卡牌不足，则升级全部符合条件的卡牌。
@@ -132,7 +135,7 @@ void Player::upgradeRandomCards(int value) {
     }
 }
 
-// REVIEW: 从当前职业的卡牌奖励池中随机获取 count 张卡牌，
+// 从当前职业的卡牌奖励池中随机获取 count 张卡牌，
 // 实例化后加入永久牌组。
 void Player::randomCards(int count) {
     if (rewardPool.empty()) {
@@ -145,7 +148,8 @@ void Player::randomCards(int count) {
     }
 }
 
-// REVIEW: 令玩家从永久牌组中选择 count 张卡牌进行升级。
+// FIXME: 当前按牌组顺序升级可升级卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 令玩家从永久牌组中选择 count 张卡牌进行升级。
 // 排除已经升级或不支持升级的卡牌。
 void Player::upgradeSelectedCards(int count) {
     int upgradedCount = 0;
@@ -160,7 +164,7 @@ void Player::upgradeSelectedCards(int count) {
     }
 }
 
-// REVIEW: 根据 cardId 获取卡牌定义并实例化卡牌。
+// 根据 cardId 获取卡牌定义并实例化卡牌。
 // 将生成的卡牌加入手牌，若手牌已满则加入弃牌堆。
 // 生成的卡牌不加入永久牌组。
 void Player::getCard(int cardId) {
