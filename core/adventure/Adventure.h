@@ -36,7 +36,6 @@ private:
     void startBattle(int encounterID);
     void startEvent(int eventID);
     void checkBattleResult();
-    void skipReward();
 
 public:
     Adventure(const GameDatabase& database, int playerID);
@@ -48,6 +47,7 @@ public:
     void selectOption(int optionIndex);
     void selectReward(int index);
     AdventureState getState() const;
+    void skipReward();
 };
 }
 
