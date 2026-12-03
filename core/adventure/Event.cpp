@@ -25,9 +25,8 @@ Event::Event(const EventDefinition& definition) {
 
 }
 
-// TODO: 调用 options[optionIndex] 的 execute()。
 void Event::selectOption(Player& player, int optionIndex) const {
-
+    options[optionIndex].execute(player);
 }
 
 } // namespace game::core

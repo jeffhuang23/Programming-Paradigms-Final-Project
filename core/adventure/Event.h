@@ -25,7 +25,7 @@ private:
     std::string description;
     std::vector<EventOption> options;
 public:
-    Event(const EventOption& definition);
+    Event(const EventDefinition& definition);
     void selectOption(Player& player, int index) const;
 };
 }
