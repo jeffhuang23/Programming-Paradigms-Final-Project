@@ -30,7 +30,7 @@ static void releaseMark(Character& source, const std::vector<Character*>& target
         {
             return;
         }
-        // REVIEW: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
+        // 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
         std::uniform_int_distribution<int> distribution(0, static_cast<int>(aliveTargets.size()) - 1);
         int index = distribution(random::engine);
         aliveTargets[index]->applyDamage(8);
@@ -137,7 +137,7 @@ static void triggerMark(Character& source, const std::vector<Character*>& target
         {
             return;
         }
-        // REVIEW: 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
+        // 统一使用 random::engine 和 std::uniform_int_distribution 选择随机目标。
         std::uniform_int_distribution<int> distribution(0, static_cast<int>(aliveTargets.size()) - 1);
         int index = distribution(random::engine);
         aliveTargets[index]->applyDamage(3);

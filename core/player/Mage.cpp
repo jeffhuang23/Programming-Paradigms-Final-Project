@@ -43,7 +43,7 @@ void Mage::applyDamage(double value){
     }
 }
 
-// REVIEW: 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
+// 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
 int Mage::consumePendingLightning(){
     int oldPendingLightning = pendingLightning;
     pendingLightning = 0;
@@ -60,7 +60,7 @@ const std::deque<MarkType>& Mage::getMarks() const{
     return marks;
 }
 
-// REVIEW: 调用 Player::initialBattle()，
+// 调用 Player::initialBattle()，
 // 清空元素印记，清零静电释放层数及 pendingLightning。
 void Mage::initialBattle(){
     Player::initialBattle();
@@ -69,7 +69,7 @@ void Mage::initialBattle(){
     pendingLightning = 0;
 }
 
-// REVIEW: 调用 Player::roundEnd()，
+// 调用 Player::roundEnd()，
 // 清零本回合的静电释放层数。
 void Mage::roundEnd(){
     Player::roundEnd();

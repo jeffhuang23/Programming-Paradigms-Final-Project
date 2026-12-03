@@ -21,7 +21,7 @@ void Silent::roundBegin(){
     }
 }
 
-// TODO: 调用 Player::initialBattle()，
+// 调用 Player::initialBattle()，
 // 清零无限刀刃的层数。
 void Silent::initialBattle(){
     Player::initialBattle();

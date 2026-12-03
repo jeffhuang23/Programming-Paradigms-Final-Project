@@ -134,7 +134,7 @@ void Effect::addValue(int value){
     this->value += value;
 }
 
-// RECIEW: 使用 handler 执行一次当前效果。
+// 使用 handler 执行一次当前效果。
 void Effect::execute(
     Character& source,
     const std::vector<Character*>& targets
@@ -142,17 +142,17 @@ void Effect::execute(
     handler(source, targets, value);
 }
 
-// REVIEW: 获取效果类型。
+// 获取效果类型。
 EffectType Effect::getType() const{
     return type;
 }
 
-// REVIEW: 获取效果目标类型。
+// 获取效果目标类型。
 TargetType Effect::getTargets() const{
     return targets;
 }
 
-// REVIEW: 获取效果重复类型。
+// 获取效果重复类型。
 RepeatType Effect::getRepeat() const{
     return repeat;
 }
