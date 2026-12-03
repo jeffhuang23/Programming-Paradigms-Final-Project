@@ -13,7 +13,7 @@
 #include "effect/EffectReg.h"
 
 namespace game::core {
-// REVIEW: 辅助构造函数
+// 辅助构造函数
 Effect::Effect(EffectType type, int value, RepeatType repeat, TargetType targets){
     this->type = type;
     this->value = value;
@@ -22,7 +22,7 @@ Effect::Effect(EffectType type, int value, RepeatType repeat, TargetType targets
     this->handler = effect::getHandler(type);
 }
 
-// REVIEW： 通过 CardEffectDefinition 构造
+// 通过 CardEffectDefinition 构造
 // 将字符串类型的字段转换为对应的枚举类型。
 Effect::Effect(const CardEffectDefinition& definition){
     static const std::unordered_map<std::string, EffectType> effectTypes = {
@@ -83,7 +83,7 @@ Effect::Effect(const CardEffectDefinition& definition){
     );
 }
 
-// REVIEW： 通过 RelicEffectDefinition 构造
+// 通过 RelicEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，trigger 不在本类中处理。
 Effect::Effect(const RelicEffectDefinition& definition){
     *this = Effect (CardEffectDefinition{
@@ -94,7 +94,7 @@ Effect::Effect(const RelicEffectDefinition& definition){
     });
 }
 
-// REVIEW： 通过 EnemyEffectDefinition 构造
+// 通过 EnemyEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，根据效果类型确定 targets。
 Effect::Effect(const EnemyEffectDefinition& definition){
     std::string target;
@@ -118,7 +118,7 @@ Effect::Effect(const EnemyEffectDefinition& definition){
     });
 }
 
-// REVIEW： 通过 EventOptionEffectDefinition 构造
+// 通过 EventOptionEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，targets 默认为 SELF。
 Effect::Effect(const EventOptionEffectDefinition& definition){
     *this = Effect (CardEffectDefinition{
@@ -129,7 +129,7 @@ Effect::Effect(const EventOptionEffectDefinition& definition){
     });
 }
 
-// REVIEW: 升级效果，将value加到this->value中
+// 升级效果，将value加到this->value中
 void Effect::addValue(int value){
     this->value += value;
 }

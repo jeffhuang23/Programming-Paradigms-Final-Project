@@ -8,7 +8,7 @@
 #include "data/EnemyDefinition.h"
 
 namespace game::core {
-// REVIEW: 根据 EnemyDefinition 构造敌人实例。
+// 根据 EnemyDefinition 构造敌人实例。
 // 1. 将普通行动列表中的各组效果转换为 Effect，按顺序存入 actions。
 // 2. 若存在狂暴机制，则初始化 threshold 和 enrage。
 // 3. 初始行动下标为0，狂暴状态为 false。
@@ -48,7 +48,7 @@ Enemy::Enemy(const EnemyDefinition& definition, bool multiplayer)
         enraged = false;
 }
 
-// REVIEW: 调用 Character::loseHP() 扣除生命值。
+// 调用 Character::loseHP() 扣除生命值。
 // 若敌人存活、尚未狂暴且存在狂暴行动列表，
 // 当前生命值不超过最大生命值的 threshold 比例时：
 // 1. 使用 enrage 替换 actions。
@@ -65,12 +65,12 @@ void Enemy::loseHP(int value){
     }
 }
 
-// REVIEW: 根据 nextActionIndex 返回当前行动对应的效果列表。
+// 根据 nextActionIndex 返回当前行动对应的效果列表。
 const std::vector<Effect>& Enemy::getCurrentAction() const{
     return actions.at(nextActionIndex);
 }
 
-// REVIEW: 将 nextActionIndex 推进至下一项行动，
+// 将 nextActionIndex 推进至下一项行动，
 // 到达行动列表末尾后从头开始循环。
 void Enemy::nextAction(){
     if(actions.empty())
@@ -84,7 +84,7 @@ void Enemy::nextAction(){
     }
 }
 
-// REVIEW: 返回当前敌人是否处于狂暴状态。
+// 返回当前敌人是否处于狂暴状态。
 bool Enemy::isEnraged() const{
     return enraged;
 }
