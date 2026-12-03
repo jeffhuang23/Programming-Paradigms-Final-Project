@@ -235,4 +235,16 @@ int Player::getPendingDiscardCount() const{
     return pendingDiscardCount;
 }
 
+
+// TODO: 复制 rewardPool，使用 random::engine 洗牌，
+// 取出前 count 张卡牌的 ID 并返回，不修改原奖励池。
+std::vector<int> Player::randomRewardCards(int count) const {
+
+}
+
+// TODO: 通过 database 获取卡牌定义，
+// 构造 CardInstance 并加入 masterDeck。
+void Player::addCard(int cardId) {
+
+}
 } // namespace game::core

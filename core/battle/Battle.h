@@ -1,5 +1,5 @@
-#ifndef BATTLE
-#define BATTLE
+#ifndef BATTLE_H
+#define BATTLE_H
 
 #include <vector>
 

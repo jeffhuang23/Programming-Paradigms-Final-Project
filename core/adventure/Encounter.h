@@ -1,7 +1,7 @@
 // Encounter.h
 
-#ifndef ENCOUNTER
-#define ENCOUNTER
+#ifndef ENCOUNTER_H
+#define ENCOUNTER_H
 
 #include "data/EncounterDefinition.h"
 #include <vector>

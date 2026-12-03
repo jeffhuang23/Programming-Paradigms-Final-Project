@@ -70,4 +70,8 @@ const PlayerDefinition& GameDatabase::getPlayerDefinition(int id) const{
 const RelicDefinition& GameDatabase::getRelicDefinition(int id) const{
     return relics.at(id);
 }
+
+const std::unordered_map<int, MapDefinition>& GameDatabase::getMapDefinitions() const {
+    return maps;
+}
 }

@@ -50,5 +50,7 @@ target_sources(game_core PRIVATE
     adventure/Event.cpp
     adventure/MapNode.h
     adventure/MapNode.cpp
+    adventure/Adventure.h
+    adventure/Adventure.cpp
 )
 add_library(game::core ALIAS game_core)

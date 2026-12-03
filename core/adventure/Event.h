@@ -1,7 +1,7 @@
 // Event.h
 
-#ifndef EVENT
-#define EVENT
+#ifndef EVENT_H
+#define EVENT_H
 
 #include "data/EventDefinition.h"
 #include "effect/Effect.h"
