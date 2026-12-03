@@ -43,11 +43,9 @@ void Mage::applyDamage(double value){
     }
 }
 
-// 获取待生成的闪电印记数量，并清零。
+// TODO: 获取 pendingLightning 的当前值，将其清零并返回清零前的值。
 int Mage::consumePendingLightning(){
-    int value = pendingLightning;
-    pendingLightning = 0;
-    return value;
+
 }
 
 // 将 value 累加至 staticDischarge，表示本回合每次受到攻击时生成的闪电印记数量。

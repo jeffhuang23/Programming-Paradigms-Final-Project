@@ -1,7 +1,7 @@
 add_library(game_core STATIC)
 
 target_include_directories(game_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(game_core PUBLIC nlohmann_json::nlohmann_json spdlog::spdlog)
+target_link_libraries(game_core PUBLIC nlohmann_json::nlohmann_json)
 target_sources(game_core PRIVATE
     data/EnemyDefinition.h
     data/PlayerDefinition.h
@@ -44,6 +44,5 @@ target_sources(game_core PRIVATE
     battle/Battle.h
     battle/Battle.cpp
     utils/Random.h
-    utils/Logger.h
 )
 add_library(game::core ALIAS game_core)

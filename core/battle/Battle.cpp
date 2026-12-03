@@ -9,7 +9,6 @@
 #include "player/Mage.h"
 #include "relic/Relic.h"
 #include "utils/Random.h"
-#include "utils/Logger.h"
 
 namespace game::core {
 // 初始化玩家列表、敌人列表及回合标记。
@@ -24,31 +23,17 @@ Battle::Battle(const std::vector<Player*>& players, const std::vector<Enemy>& en
 // 2. 调用所有存活玩家的 roundBegin()。
 // 3. 将 enemyTargetIndices 全部重置为 -1，调用 refreshEnemyTargets() 锁定本回合目标。
 // 敌人的行动内容由 getCurrentAction() 提供，无需额外存储副本。
-// 使用 spdlog::debug() 记录回合开始。
 void Battle::roundBegin(){
 
 }
 
-// 更新敌人锁定的目标，仅在当前目标不存在或死亡时重新选择。
+// TODO: 更新敌人锁定的目标。
+// 1. 获取所有存活玩家的下标。
+// 2. 遍历敌人，若敌人死亡或无存活玩家，将对应目标设为 -1。
+// 3. 若当前锁定目标仍然存活，保留原目标；否则使用 random::engine 随机选择一个存活玩家。
+// enemyTargetIndices 与 enemies 一一对应，不重新生成敌人的行动内容。
 void Battle::refreshEnemyTargets(){
-    std::vector<int> livingPlayers;
-    for(int i = 0; i < static_cast<int>(players.size()); ++i){
-        if(players[i]->isAlive()){
-            livingPlayers.push_back(i);
-        }
-    }
-    for(int i = 0; i < static_cast<int>(enemies.size()); ++i){
-        int& target = enemyTargetIndices[i];
-        if(!enemies[i].isAlive() || livingPlayers.empty()){
-            target = -1;
-            continue;
-        }
-        if(target >= 0 && target < static_cast<int>(players.size()) && players[target]->isAlive()){
-            continue;
-        }
-        std::uniform_int_distribution<int> distribution(0, static_cast<int>(livingPlayers.size()) - 1);
-        target = livingPlayers[distribution(random::engine)];
-    }
+
 }
 
 // TODO: 开始战斗，用于完成战斗前的准备。
@@ -57,7 +42,6 @@ void Battle::refreshEnemyTargets(){
 // 3. 调用 roundBegin()。
 // 4. 按顺序触发所有存活玩家的 BATTLE_START 类遗物，仅第一回合触发。
 // 5. 检查胜负，若结束则 finishBattle() 后返回；否则刷新敌人目标。
-// 记录战斗开始的调试日志。
 void Battle::startBattle(){
 
 }
@@ -88,30 +72,19 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
 
 }
 
-// 处理本次效果引发的静电释放，按玩家顺序结算。
+// TODO: 处理本次效果引发的静电释放，按玩家顺序结算。
+// 1. 遍历玩家，使用 dynamic_cast<Mage*>() 获取魔法师对象。
+// 2. 调用 consumePendingLightning() 获取并清零待生成的印记数量。
+// 3. 若魔法师仍存活且数量大于0，收集当前全部存活敌人作为目标，
+//    调用 effect::generate_lightning() 生成对应数量的闪电印记。
+// 每名魔法师结算前重新收集存活敌人；死亡魔法师不触发反应。
 void Battle::resolveReactions(){
-    for(Player* player : players){
-        Mage* mage = dynamic_cast<Mage*>(player);
-        if(mage == nullptr){
-            continue;
-        }
-        int value = mage->consumePendingLightning();
-        if(!mage->isAlive() || value <= 0){
-            continue;
-        }
-        std::vector<Character*> targets;
-        for(Enemy& enemy : enemies){
-            if(enemy.isAlive()){
-                targets.push_back(&enemy);
-            }
-        }
-        effect::generate_lightning(*mage, targets, value);
-    }
+
 }
 
 // TODO: 玩家打出卡牌。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、存活且未结束回合、手牌下标、能量及目标是否合法。
-//    若存在待弃牌数量或其他检查失败，记录调试日志并返回 false，不修改游戏状态。
+//    若存在待弃牌数量或其他检查失败，返回 false，不修改游戏状态。
 // 2. 根据卡牌费用类型计算实际消耗的能量。
 // 3. 扣除能量，并从手牌中取出当前卡牌（按值保存）。
 // 4. 按顺序调用 executeEffect() 执行卡牌效果，每次检查胜负，若战斗结束则停止后续效果。
@@ -126,7 +99,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
 // TODO: 执行玩家主动弃牌操作。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、玩家存活且未结束回合、手牌下标合法。
 // 2. 检查该玩家的 getPendingDiscardCount() 是否大于0。
-//    任一检查失败则记录调试日志，返回 false，不修改游戏状态。
+//    任一检查失败则返回 false，不修改游戏状态。
 // 3. 调用 Player::discardCard(cardIndex)，成功返回 true。
 // 仅限制需要弃牌的玩家，不影响其他玩家的操作。
 bool Battle::discardCard(int playerIndex, int cardIndex){
@@ -135,7 +108,7 @@ bool Battle::discardCard(int playerIndex, int cardIndex){
 
 // TODO: 结束指定玩家的当前回合。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、存活且未结束回合。
-//    若尚未完成主动弃牌或其他检查失败，记录调试日志并返回 false，不修改游戏状态。
+//    若尚未完成主动弃牌或其他检查失败，返回 false，不修改游戏状态。
 // 2. 若为魔法师，调用 effect::trigger_all_marks()，传入全部存活敌人，value 为1。
 // 3. 调用 decayStatus() 衰减虚弱和易伤。
 // 4. 将该玩家的回合结束标记设为 true。
@@ -172,19 +145,13 @@ void Battle::enemyTurn(){
 
 }
 
-// 检查并更新当前战斗结果，不执行战后结算。
+// TODO: 检查并更新当前战斗结果，不执行战后结算。
+// 1. 若战斗已经结束，直接返回已有 result。
+// 2. 若所有玩家均已死亡，将 result 设置为 LOSE。
+// 3. 否则，若所有敌人均已死亡，将 result 设置为 WIN。
+// 4. 返回 result；双方同时死亡时判负。
 BattleResult Battle::checkBattleResult(){
-    if(result != BattleResult::ONGOING){
-        return result;
-    }
-    if(std::none_of(players.begin(), players.end(), [](const Player* player){ return player->isAlive(); })){
-        result = BattleResult::LOSE;
-        spdlog::debug("[Battle] Round {}: lose", round);
-    } else if(std::none_of(enemies.begin(), enemies.end(), [](const Enemy& enemy){ return enemy.isAlive(); })){
-        result = BattleResult::WIN;
-        spdlog::debug("[Battle] Round {}: win", round);
-    }
-    return result;
+
 }
 
 BattleResult Battle::getResult() const{
@@ -199,10 +166,10 @@ int Battle::getEnemyTargetIndex(int enemyIndex) const{
     return enemyTargetIndices.at(enemyIndex);
 }
 
-// 进行战斗结束结算。仅由 startBattle()、playCard() 或 endTurn() 在本次操作首次结束战斗时调用。
+// TODO: 进行战斗结束结算。
+// 若 result 为 WIN 且为单机战斗（仅一名玩家），触发存活玩家的 BATTLE_WIN 类遗物。
+// 仅由 startBattle()、playCard() 或 endTurn() 在本次操作首次结束战斗时调用，避免重复结算。
 void Battle::finishBattle(){
-    if(result == BattleResult::WIN && players.size() == 1){
-        triggerRelics(*players.front(), RelicTrigger::BATTLE_WIN);
-    }
+
 }
 }
