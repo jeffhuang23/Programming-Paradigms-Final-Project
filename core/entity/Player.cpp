@@ -73,12 +73,20 @@ void Player::drawCards(int value) {
     }
 }
 
-// TODO: 设置玩家需要主动弃置的手牌数量。
+// REVIEW: 设置玩家需要主动弃置的手牌数量。
 // 若手牌数量不足或等于 value，则直接弃置全部手牌，pendingDiscardCount 为0。
 // 否则将 pendingDiscardCount 设置为 value，等待玩家选择。
 // 本函数不阻塞等待玩家输入。
 void Player::discardCards(int value) {
-
+    if (static_cast<int>(hand.size()) <= value) {
+        for (CardInstance& card : hand) {
+            discardPile.push_back(std::move(card));
+        }
+        hand.clear();
+        pendingDiscardCount = 0;
+    } else {
+        pendingDiscardCount = value;
+    }
 }
 
 // 获取当前回合攻击次数
@@ -86,15 +94,27 @@ int Player::getAttackTimes() const {
     return attackTimes;
 }
 
-// FIXME: 候选池未排除已持有的遗物，多次获取时可能重复。待补充 RelicInstance 的 ID 查询接口后修复。
 // 从通用遗物池中随机获取 value 个尚未拥有的遗物。
 // 若可选遗物数量不足，则获取全部剩余遗物。
 void Player::randomRelics(int value) {
-    std::vector<int> commonRelicPool = {5, 6, 7};
-    std::shuffle(commonRelicPool.begin(), commonRelicPool.end(), random::engine);
-    int acquireCount = std::min(value, static_cast<int>(commonRelicPool.size()));
+    std::vector<int> candidatePool = {5, 6, 7};
+    std::vector<int> availableRelics;
+    for (int relicId : candidatePool) {
+        bool alreadyOwned = false;
+        for (const RelicInstance& ownedRelic : relics) {
+            if (ownedRelic.getId() == relicId) {
+                alreadyOwned = true;
+                break;
+            }
+        }
+        if (!alreadyOwned) {
+            availableRelics.push_back(relicId);
+        }
+    }
+    std::shuffle(availableRelics.begin(), availableRelics.end(), random::engine);
+    int acquireCount = std::min(value, static_cast<int>(availableRelics.size()));
     for (int i = 0; i < acquireCount; ++i) {
-        relics.emplace_back(database.getRelicDefinition(commonRelicPool[i]));
+        relics.emplace_back(database.getRelicDefinition(availableRelics[i]));
     }
 }
 
@@ -167,13 +187,20 @@ void Player::getCard(int cardId) {
     }
 }
 
-// TODO: 初始化玩家的战斗状态。
+// REVIEW: 初始化玩家的战斗状态。
 // 1. 调用 resetBattleStatus() 重置基础战斗属性。
 // 2. 清空手牌和弃牌堆。
 // 3. 将永久牌组复制至抽牌堆，使用 random::engine 洗牌。
 // 4. 清零攻击次数、能量惩罚及 pendingDiscardCount。
 void Player::initialBattle(){
-
+    resetBattleStatus();
+    hand.clear();
+    discardPile.clear();
+    drawPile = masterDeck;
+    std::shuffle(drawPile.begin(), drawPile.end(), random::engine);
+    attackTimes = 0;
+    nextEnergyPenalty = 0;
+    pendingDiscardCount = 0;
 }
 
 void Player::roundBegin(){
@@ -189,45 +216,51 @@ const std::vector<RelicInstance>& Player::getRelics() const{
     return relics;
 }
 
-// TODO: 获取当前手牌列表。
+// REVIEW: 获取当前手牌列表。
 const std::vector<CardInstance>& Player::getHand() const{
-
+    return hand;
 }
 
-// TODO: 从手牌中取出指定下标的卡牌，
+// REVIEW: 从手牌中取出指定下标的卡牌，
 // 将其从手牌中移除，并返回该卡牌实例。
 CardInstance Player::takeCard(int cardIndex){
-
+    CardInstance takenCard = std::move(hand[cardIndex]);
+    hand.erase(hand.begin() + cardIndex);
+    return takenCard;
 }
 
-// TODO: 将已经打出的卡牌加入弃牌堆。
+// REVIEW: 将已经打出的卡牌加入弃牌堆。
 void Player::discardPlayedCard(CardInstance card){
-
+    discardPile.push_back(std::move(card));
 }
 
-// TODO: 扣除 value 点当前能量。
+// REVIEW: 扣除 value 点当前能量。
 // 能量是否充足由 Battle 提前判断。
 void Player::consumeEnergy(int value){
-
+    currentEnergy -= value;
 }
 
-// TODO: 将本回合攻击次数增加1。
+// REVIEW: 将本回合攻击次数增加1。
 void Player::addAttackTimes(){
-
+    ++attackTimes;
 }
 
-// TODO: 结算玩家回合结束时的自身状态。
+// REVIEW: 结算玩家回合结束时的自身状态。
 // 将剩余手牌全部移入弃牌堆，并清空手牌。
 void Player::roundEnd(){
-
+    for (CardInstance& card : hand) {
+        discardPile.push_back(std::move(card));
+    }
+    hand.clear();
 }
 
-// TODO: 弃置指定下标的手牌。
+// REVIEW: 弃置指定下标的手牌。
 // 1. 复用 takeCard() 和 discardPlayedCard() 完成弃牌。
 // 2. 将 pendingDiscardCount 减少1。
 // 下标及待弃牌数量的合法性由 Battle 保证。
 void Player::discardCard(int cardIndex){
-
+    discardPlayedCard(takeCard(cardIndex));
+    --pendingDiscardCount;
 }
 
 // 获取当前等待玩家主动弃置的手牌数量。
@@ -236,15 +269,19 @@ int Player::getPendingDiscardCount() const{
 }
 
 
-// TODO: 复制 rewardPool，使用 random::engine 洗牌，
+// REVIEW: 复制 rewardPool，使用 random::engine 洗牌，
 // 取出前 count 张卡牌的 ID 并返回，不修改原奖励池。
 std::vector<int> Player::randomRewardCards(int count) const {
-
+    std::vector<int> shuffledPool = rewardPool;
+    std::shuffle(shuffledPool.begin(), shuffledPool.end(), random::engine);
+    int resultCount = std::min(count, static_cast<int>(shuffledPool.size()));
+    shuffledPool.resize(static_cast<std::size_t>(resultCount));
+    return shuffledPool;
 }
 
-// TODO: 通过 database 获取卡牌定义，
+// REVIEW: 通过 database 获取卡牌定义，
 // 构造 CardInstance 并加入 masterDeck。
 void Player::addCard(int cardId) {
-
+    masterDeck.emplace_back(database.getCardDefinition(cardId));
 }
 } // namespace game::core
