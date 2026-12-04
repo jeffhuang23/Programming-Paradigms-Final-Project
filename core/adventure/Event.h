@@ -18,6 +18,8 @@ private:
 public:
     EventOption(const EventOptionDefinition& definition);
     void execute(Player& player, int cardIndex = -1) const;
+    const std::string& getName() const;
+    const std::vector<Effect>& getEffects() const;
 };
 
 class Event {
@@ -29,6 +31,9 @@ private:
 public:
     Event(const EventDefinition& definition);
     void selectOption(Player& player, int index, int cardIndex = -1) const;
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    const std::vector<EventOption>& getOptions() const;
 };
 } // namespace game::core
 

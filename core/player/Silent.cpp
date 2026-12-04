@@ -27,4 +27,9 @@ void Silent::initialBattle() {
     Player::initialBattle();
     infiniteBlade = 0;
 }
+
+int Silent::getInfiniteBlade() const {
+    return infiniteBlade;
+}
+
 } // namespace game::core

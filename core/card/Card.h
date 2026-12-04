@@ -51,6 +51,11 @@ public:
     CardType getCardType() const;
     const std::vector<Effect>& getEffects() const;
     bool shouldExhaust() const;
+    int getId() const;
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    const std::string& getAsset() const;
+    bool isUpgraded() const;
 };
 } // namespace game::core
 

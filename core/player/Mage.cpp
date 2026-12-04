@@ -73,4 +73,9 @@ void Mage::roundEnd() {
     Player::roundEnd();
     staticDischarge = 0;
 }
+
+int Mage::getStaticDischarge() const {
+    return staticDischarge;
+}
+
 } // namespace game::core

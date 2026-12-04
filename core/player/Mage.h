@@ -32,6 +32,7 @@ public:
     const std::deque<MarkType>& getMarks() const; // 获取当前成员的印记列表
     virtual void initialBattle() override;
     virtual void roundEnd() override;
+    int getStaticDischarge() const;
 };
 } // namespace game::core
 #endif

@@ -33,6 +33,9 @@ public:
     RelicInstance(const RelicDefinition& definition);
     const std::vector<RelicEffect>& getEffects() const;
     int getId() const;
+    const std::string& getName() const;
+    const std::string& getDescription() const;
+    const std::string& getAsset() const;
 };
 } // namespace game::core
 #endif

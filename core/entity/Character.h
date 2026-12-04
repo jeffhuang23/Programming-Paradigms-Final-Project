@@ -55,6 +55,10 @@ public:
     void resetBattleStatus();
     void decayStatus();
     void settlePoison();
+    int getId() const;
+    int getBlock() const;
+    int getPoison() const;
+    int getVulnerable() const;
 };
 } // namespace game::core
 

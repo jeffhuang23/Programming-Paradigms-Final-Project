@@ -83,4 +83,25 @@ const std::vector<Effect>& CardInstance::getEffects() const {
 bool CardInstance::shouldExhaust() const {
     return exhaust;
 }
+
+int CardInstance::getId() const {
+    return id;
+}
+
+const std::string& CardInstance::getName() const {
+    return name;
+}
+
+const std::string& CardInstance::getDescription() const {
+    return description;
+}
+
+const std::string& CardInstance::getAsset() const {
+    return asset;
+}
+
+bool CardInstance::isUpgraded() const {
+    return upgraded;
+}
+
 } // namespace game::core

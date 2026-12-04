@@ -599,4 +599,21 @@ void Battle::finishBattle() {
         triggerRelics(*players[0], RelicTrigger::BATTLE_WIN);
     }
 }
+
+int Battle::getPlayerCount() const {
+    return static_cast<int>(players.size());
+}
+
+const Player& Battle::getPlayer(int playerIndex) const {
+    return *players[playerIndex];
+}
+
+const std::vector<Enemy>& Battle::getEnemies() const {
+    return enemies;
+}
+
+bool Battle::isPlayerEnd(int playerIndex) const {
+    return playerIsEnd[playerIndex];
+}
+
 } // namespace game::core
