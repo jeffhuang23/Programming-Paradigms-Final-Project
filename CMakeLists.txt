@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BUILD_CLIENT "Build game client" ON)
 option(BUILD_SERVER "Build game server" ON)
 option(BUILD_TESTS "Build unit tests" ON)
+option(BUILD_CLI "Build cli tools" ON)
 
 find_package(asio CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
@@ -26,6 +27,10 @@ if(BUILD_CLIENT)
     add_subdirectory(third_party)
 endif()
 add_subdirectory(core)
+
+if(BUILD_CLI)
+    add_subdirectory(cli)
+endif()
 
 # if(BUILD_TESTS)
 #     enable_testing()
