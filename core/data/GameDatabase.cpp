@@ -10,12 +10,12 @@
 
 namespace game::core {
 
-template<typename DefinitionType>
-static void loadData(std::string path, std::string key, std::unordered_map<int, DefinitionType>& definitions){
+template <typename DefinitionType>
+static void loadData(std::string path, std::string key, std::unordered_map<int, DefinitionType>& definitions) {
     std::ifstream file(path);
     nlohmann::json data;
     file >> data;
-    for(auto item: data.at(key)){
+    for (auto item : data.at(key)) {
         definitions[item.at("id").get<int>()] = item.get<DefinitionType>();
     }
 }
@@ -26,7 +26,7 @@ static void loadData(std::string path, std::string key, std::unordered_map<int, 
 // 3. 使用 get<Definition>() 将数组中的元素反序列化为对应的 Definition 对象。
 // 4. 以各 Definition 对象的 id 为键，将对象存入对应的 unordered_map。
 // 具体加载过程可以提取为模板辅助函数，避免重复代码。
-GameDatabase::GameDatabase(){
+GameDatabase::GameDatabase() {
     loadData("assets/data/cards.json", "cards", cards);
     loadData("assets/data/encounters.json", "encounters", encounters);
     loadData("assets/data/enemy.json", "enemies", enemies);
@@ -37,41 +37,41 @@ GameDatabase::GameDatabase(){
 }
 
 // 根据 id 查询卡牌定义，使用对应容器的 at() 方法。
-const CardDefinition& GameDatabase::getCardDefinition(int id) const{
+const CardDefinition& GameDatabase::getCardDefinition(int id) const {
     return cards.at(id);
 }
 
 // 根据 id 查询怪物遭遇组合定义。
-const EncounterDefinition& GameDatabase::getEncounterDefinition(int id) const{
+const EncounterDefinition& GameDatabase::getEncounterDefinition(int id) const {
     return encounters.at(id);
 }
 
 // 根据 id 查询怪物定义。
-const EnemyDefinition& GameDatabase::getEnemyDefinition(int id) const{
+const EnemyDefinition& GameDatabase::getEnemyDefinition(int id) const {
     return enemies.at(id);
 }
 
 // 根据 id 查询冒险事件定义。
-const EventDefinition& GameDatabase::getEventDefinition(int id) const{
+const EventDefinition& GameDatabase::getEventDefinition(int id) const {
     return events.at(id);
 }
 
 // 根据 id 查询地图节点定义。
-const MapDefinition& GameDatabase::getMapDefinition(int id) const{
+const MapDefinition& GameDatabase::getMapDefinition(int id) const {
     return maps.at(id);
 }
 
 // 根据 id 查询玩家职业定义。
-const PlayerDefinition& GameDatabase::getPlayerDefinition(int id) const{
+const PlayerDefinition& GameDatabase::getPlayerDefinition(int id) const {
     return players.at(id);
 }
 
 // 根据 id 查询遗物定义。
-const RelicDefinition& GameDatabase::getRelicDefinition(int id) const{
+const RelicDefinition& GameDatabase::getRelicDefinition(int id) const {
     return relics.at(id);
 }
 
 const std::unordered_map<int, MapDefinition>& GameDatabase::getMapDefinitions() const {
     return maps;
 }
-}
+} // namespace game::core

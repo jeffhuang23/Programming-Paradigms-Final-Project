@@ -34,5 +34,5 @@ public:
     const std::vector<RelicEffect>& getEffects() const;
     int getId() const;
 };
-}
+} // namespace game::core
 #endif

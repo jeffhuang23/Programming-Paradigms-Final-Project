@@ -17,16 +17,13 @@ namespace game::core {
 // 3. 使用 random::engine 从 enemy_group 中等概率随机选择一个敌人组合，保存至 enemyID。
 Encounter::Encounter(const EncounterDefinition& definition) {
     id = definition.id;
-    if(definition.name == "early_battle" || definition.name == "mid_battle")
-    {
+    if (definition.name == "early_battle" || definition.name == "mid_battle") {
         type = EncounterType::NORMAL;
     }
-    else if(definition.name == "elite_battle")
-    {
+    else if (definition.name == "elite_battle") {
         type = EncounterType::ELITE;
     }
-    else if(definition.name == "boss_battle")
-    {
+    else if (definition.name == "boss_battle") {
         type = EncounterType::BOSS;
     }
     std::uniform_int_distribution<int> distribution(0, static_cast<int>(definition.enemy_group.size()) - 1);

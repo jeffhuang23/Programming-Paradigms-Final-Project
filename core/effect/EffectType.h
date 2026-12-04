@@ -55,7 +55,7 @@ enum class RepeatType {
     MARK_COUNT,  // 每个元素印记对应一个执行
 };
 
-enum class TargetType{
+enum class TargetType {
     SELF,
     SINGLE_OPPONENT,
     ALL_OPPONENTS,

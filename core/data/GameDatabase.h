@@ -16,7 +16,7 @@
 #include "data/RelicDefinition.h"
 
 namespace game::core {
-class GameDatabase{
+class GameDatabase {
 private:
     std::unordered_map<int, CardDefinition> cards;
     std::unordered_map<int, EncounterDefinition> encounters;
@@ -25,6 +25,7 @@ private:
     std::unordered_map<int, MapDefinition> maps;
     std::unordered_map<int, PlayerDefinition> players;
     std::unordered_map<int, RelicDefinition> relics;
+
 public:
     GameDatabase();
     const CardDefinition& getCardDefinition(int id) const;
@@ -36,6 +37,6 @@ public:
     const RelicDefinition& getRelicDefinition(int id) const;
     const std::unordered_map<int, MapDefinition>& getMapDefinitions() const;
 };
-}
+} // namespace game::core
 
 #endif

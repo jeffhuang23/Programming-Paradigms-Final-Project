@@ -19,19 +19,15 @@ namespace game::core::effect {
 // 受击方的伤害修正及实际伤害结算由 applyDamage() 负责。
 void damage(Character& source, const std::vector<Character*>& target, int value) {
     double totalDamage = static_cast<double>(value) + source.getStrength();
-    if(source.getWeak() > 0)
-    {
+    if (source.getWeak() > 0) {
         totalDamage *= 0.75;
     }
     Watcher* watcher = dynamic_cast<Watcher*>(&source);
-    if(watcher != nullptr && (watcher->getStatus() == WatcherStatus::ANGRY))
-    {
+    if (watcher != nullptr && (watcher->getStatus() == WatcherStatus::ANGRY)) {
         totalDamage *= 2;
     }
-    for(Character* character : target)
-    {
-        if(character == nullptr || !character->isAlive())
-        {
+    for (Character* character : target) {
+        if (character == nullptr || !character->isAlive()) {
             continue;
         }
         character->applyDamage(totalDamage);
@@ -119,10 +115,8 @@ void multiply_poison(Character&, const std::vector<Character*>& target, int valu
 // 3. 基础伤害为原有中毒层数乘以 value。
 // 4. 复用 damage() 对当前目标造成攻击伤害。
 void consume_poison_damage(Character& source, const std::vector<Character*>& target, int value) {
-    for(Character* character : target)
-    {
-        if(character == nullptr || !character->isAlive())
-        {
+    for (Character* character : target) {
+        if (character == nullptr || !character->isAlive()) {
             continue;
         }
         int poison = character->consumePoison();

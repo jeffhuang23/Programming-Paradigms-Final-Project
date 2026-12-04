@@ -14,38 +14,33 @@ namespace game::core {
 // 3. 初始行动下标为0，狂暴状态为 false。
 Enemy::Enemy(const EnemyDefinition& definition, bool multiplayer)
     : Character(
-        definition.id,
-        definition.name,
-        definition.chinese_name,
-        definition.asset,
-        multiplayer
-            ? definition.multiplayer_hp.value_or(definition.hp)
-            : definition.hp
-    ){
-        for(const auto& actionDefinition : definition.actions_mode.actions)
-        {
+          definition.id,
+          definition.name,
+          definition.chinese_name,
+          definition.asset,
+          multiplayer
+              ? definition.multiplayer_hp.value_or(definition.hp)
+              : definition.hp
+      ) {
+    for (const auto& actionDefinition : definition.actions_mode.actions) {
+        std::vector<Effect> action;
+        for (const auto& effectDefinition : actionDefinition.effects) {
+            action.push_back(Effect(effectDefinition));
+        }
+        actions.push_back(action);
+    }
+    if (definition.actions_mode.threshold.has_value() && definition.actions_mode.enraged_action.has_value()) {
+        threshold = definition.actions_mode.threshold.value();
+        for (const auto& actionDefinition : definition.actions_mode.enraged_action.value()) {
             std::vector<Effect> action;
-            for(const auto& effectDefinition : actionDefinition.effects)
-            {
+            for (const auto& effectDefinition : actionDefinition.effects) {
                 action.push_back(Effect(effectDefinition));
             }
-            actions.push_back(action);
+            enrage.push_back(action);
         }
-        if(definition.actions_mode.threshold.has_value() && definition.actions_mode.enraged_action.has_value())
-        {
-            threshold = definition.actions_mode.threshold.value();
-            for(const auto& actionDefinition : definition.actions_mode.enraged_action.value())
-            {
-                std::vector<Effect> action;
-                for(const auto& effectDefinition : actionDefinition.effects)
-                {
-                    action.push_back(Effect(effectDefinition));
-                }
-                enrage.push_back(action);
-            }
-        }
-        nextActionIndex = 0;
-        enraged = false;
+    }
+    nextActionIndex = 0;
+    enraged = false;
 }
 
 // 调用 Character::loseHP() 扣除生命值。
@@ -54,10 +49,9 @@ Enemy::Enemy(const EnemyDefinition& definition, bool multiplayer)
 // 1. 使用 enrage 替换 actions。
 // 2. 清空 enrage，将 nextActionIndex 重置为0。
 // 3. 将 enraged 设置为 true。
-void Enemy::loseHP(int value){
+void Enemy::loseHP(int value) {
     Character::loseHP(value);
-    if(isAlive() && !isEnraged() && !enrage.empty() && getCurrentHP() <= getMaxHP() * threshold) 
-    {
+    if (isAlive() && !isEnraged() && !enrage.empty() && getCurrentHP() <= getMaxHP() * threshold) {
         actions = enrage;
         enrage.clear();
         nextActionIndex = 0;
@@ -66,26 +60,24 @@ void Enemy::loseHP(int value){
 }
 
 // 根据 nextActionIndex 返回当前行动对应的效果列表。
-const std::vector<Effect>& Enemy::getCurrentAction() const{
+const std::vector<Effect>& Enemy::getCurrentAction() const {
     return actions.at(nextActionIndex);
 }
 
 // 将 nextActionIndex 推进至下一项行动，
 // 到达行动列表末尾后从头开始循环。
-void Enemy::nextAction(){
-    if(actions.empty())
-    {
+void Enemy::nextAction() {
+    if (actions.empty()) {
         return;
     }
     nextActionIndex++;
-    if(nextActionIndex >= static_cast<int>(actions.size()))
-    {
+    if (nextActionIndex >= static_cast<int>(actions.size())) {
         nextActionIndex = 0;
     }
 }
 
 // 返回当前敌人是否处于狂暴状态。
-bool Enemy::isEnraged() const{
+bool Enemy::isEnraged() const {
     return enraged;
 }
 
