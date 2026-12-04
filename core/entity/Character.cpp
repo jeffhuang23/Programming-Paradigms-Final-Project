@@ -154,4 +154,21 @@ void Character::settlePoison() {
         --poison;
     }
 }
+
+int Character::getId() const {
+    return id;
+}
+
+int Character::getBlock() const {
+    return block;
+}
+
+int Character::getPoison() const {
+    return poison;
+}
+
+int Character::getVulnerable() const {
+    return vulnerable;
+}
+
 } // namespace game::core

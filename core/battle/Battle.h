@@ -42,6 +42,10 @@ public:
     BattleResult getResult() const;
     int getRound() const;
     int getEnemyTargetIndex(int enemyIndex) const;
+    int getPlayerCount() const;
+    const Player& getPlayer(int playerIndex) const;
+    const std::vector<Enemy>& getEnemies() const;
+    bool isPlayerEnd(int playerIndex) const;
 };
 } // namespace game::core
 #endif

@@ -46,4 +46,12 @@ const std::vector<int>& MapNode::getNextID() const {
     return nextID;
 }
 
+int MapNode::getColumn() const {
+    return column;
+}
+
+const std::vector<int>& MapNode::getTypeID() const {
+    return typeID;
+}
+
 } // namespace game::core

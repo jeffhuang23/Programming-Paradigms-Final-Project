@@ -57,6 +57,9 @@ public:
     std::vector<int> randomRewardCards(int count) const;
     void addCard(int cardId);
     const std::vector<CardInstance>& getMasterDeck() const;
+    int getDrawPileSize() const;
+    int getDiscardPileSize() const;
+    int getNextEnergyPenalty() const;
 };
 } // namespace game::core
 

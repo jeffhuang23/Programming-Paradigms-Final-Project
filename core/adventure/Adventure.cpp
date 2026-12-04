@@ -211,4 +211,32 @@ AdventureState Adventure::getState() const {
     return state;
 }
 
+const Player& Adventure::getPlayer() const {
+    return *player;
+}
+
+const std::vector<MapNode>& Adventure::getMap() const {
+    return map;
+}
+
+int Adventure::getCurrentNodeID() const {
+    return currentNodeID;
+}
+
+const Battle* Adventure::getBattle() const {
+    return battle.has_value() ? &battle.value() : nullptr;
+}
+
+const Event* Adventure::getEvent() const {
+    return event.has_value() ? &event.value() : nullptr;
+}
+
+const std::vector<int>& Adventure::getRewardCards() const {
+    return rewardCards;
+}
+
+EncounterType Adventure::getEncounterType() const {
+    return encounterType;
+}
+
 } // namespace game::core

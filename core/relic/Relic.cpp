@@ -34,4 +34,17 @@ const std::vector<RelicEffect>& RelicInstance::getEffects() const {
 int RelicInstance::getId() const {
     return id;
 }
+
+const std::string& RelicInstance::getName() const {
+    return name;
+}
+
+const std::string& RelicInstance::getDescription() const {
+    return description;
+}
+
+const std::string& RelicInstance::getAsset() const {
+    return asset;
+}
+
 } // namespace game::core

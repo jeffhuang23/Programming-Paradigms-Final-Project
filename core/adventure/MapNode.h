@@ -30,6 +30,8 @@ public:
     int getID() const;
     int getLevel() const;
     const std::vector<int>& getNextID() const;
+    int getColumn() const;
+    const std::vector<int>& getTypeID() const;
 };
 
 } // namespace game::core

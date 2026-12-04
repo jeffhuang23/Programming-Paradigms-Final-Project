@@ -50,4 +50,24 @@ void Event::selectOption(Player& player, int optionIndex, int cardIndex) const {
     options[optionIndex].execute(player, cardIndex);
 }
 
+const std::string& EventOption::getName() const {
+    return name;
+}
+
+const std::vector<Effect>& EventOption::getEffects() const {
+    return effects;
+}
+
+const std::string& Event::getName() const {
+    return name;
+}
+
+const std::string& Event::getDescription() const {
+    return description;
+}
+
+const std::vector<EventOption>& Event::getOptions() const {
+    return options;
+}
+
 } // namespace game::core

@@ -48,6 +48,13 @@ public:
     void selectReward(int index);
     AdventureState getState() const;
     void skipReward();
+    const Player& getPlayer() const;
+    const std::vector<MapNode>& getMap() const;
+    int getCurrentNodeID() const;
+    const Battle* getBattle() const;
+    const Event* getEvent() const;
+    const std::vector<int>& getRewardCards() const;
+    EncounterType getEncounterType() const;
 };
 } // namespace game::core
 

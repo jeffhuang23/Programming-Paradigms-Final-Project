@@ -274,4 +274,17 @@ void Player::addCard(int cardId) {
 const std::vector<CardInstance>& Player::getMasterDeck() const {
     return masterDeck;
 }
+
+int Player::getDrawPileSize() const {
+    return static_cast<int>(drawPile.size());
+}
+
+int Player::getDiscardPileSize() const {
+    return static_cast<int>(discardPile.size());
+}
+
+int Player::getNextEnergyPenalty() const {
+    return nextEnergyPenalty;
+}
+
 } // namespace game::core
