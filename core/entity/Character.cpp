@@ -126,7 +126,7 @@ void Character::clearBlock(){
     block = 0;
 }
 
-// REVIEW: 清零 strength、weak、poison、vulnerable 和 block。
+// 清零 strength、weak、poison、vulnerable 和 block。
 // 保留当前生命值及最大生命值。
 void Character::resetBattleStatus(){
     strength = 0;
@@ -136,13 +136,13 @@ void Character::resetBattleStatus(){
     block = 0;
 }
 
-// REVIEW: 将虚弱和易伤层数分别减少1，最低为0。
+// 将虚弱和易伤层数分别减少1，最低为0。
 void Character::decayStatus(){
     weak = std::max(0, weak - 1);
     vulnerable = std::max(0, vulnerable - 1);
 }
 
-// REVIEW: 结算当前角色的中毒效果。
+// 结算当前角色的中毒效果。
 // 1. 若角色存活且中毒层数大于0，
 //    调用 loseHP() 扣除等同于当前中毒层数的生命值。
 // 2. 将中毒层数减少1。
