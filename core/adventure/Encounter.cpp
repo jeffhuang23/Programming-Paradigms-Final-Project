@@ -8,7 +8,7 @@
 
 namespace game::core {
 
-// REVIEW: 根据 EncounterDefinition 构造遭遇战实例。
+// 根据 EncounterDefinition 构造遭遇战实例。
 // 1. 将 definition.id 赋值给 id。
 // 2. 根据 definition.name 确定 EncounterType：
 //    early_battle / mid_battle -> NORMAL
@@ -34,12 +34,12 @@ Encounter::Encounter(const EncounterDefinition& definition) {
     enemyID = definition.enemy_group[index];
 }
 
-// REVIEW: 获取当前遭遇战的类型。
+// 获取当前遭遇战的类型。
 EncounterType Encounter::getType() const {
     return type;
 }
 
-// REVIEW: 获取当前遭遇战的敌人 ID 列表。
+// 获取当前遭遇战的敌人 ID 列表。
 const std::vector<int>& Encounter::getEnemyID() const {
     return enemyID;
 }
