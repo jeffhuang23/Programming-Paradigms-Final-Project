@@ -1,6 +1,7 @@
 // Event.cpp
 
 #include "adventure/Event.h"
+#include "effect/EffectType.h"
 
 namespace game::core {
 
@@ -18,11 +19,18 @@ EventOption::EventOption(const EventOptionDefinition& definition)
 // 1. 按顺序遍历 effects。
 // 2. 调用每个 Effect 的 execute()，source 和 target 均为 player。
 // 对于 DAMAGE 类型的事件效果，直接调用 player.loseHP()，不经过战斗伤害修正及护盾结算。
-void EventOption::execute(Player& player) const {
+void EventOption::execute(Player& player, int cardIndex) const {
     for (const Effect& eventEffect : effects) {
         if (eventEffect.getType() == EffectType::DAMAGE) {
             player.loseHP(eventEffect.getValue());
-        } else {
+        } 
+        else if(eventEffect.getType() == EffectType::UPGRADE_SELECTED_CARD){
+            player.upgradeSelectedCard(cardIndex);
+        }
+        else if(eventEffect.getType() == EffectType::REMOVE_CARDS){
+            player.removeCard(cardIndex);
+        }
+        else {
             eventEffect.execute(player, {&player});
         }
     }
@@ -38,8 +46,8 @@ Event::Event(const EventDefinition& definition)
     }
 }
 
-void Event::selectOption(Player& player, int optionIndex) const {
-    options[optionIndex].execute(player);
+void Event::selectOption(Player& player, int optionIndex, int cardIndex) const {
+    options[optionIndex].execute(player, cardIndex);
 }
 
 } // namespace game::core

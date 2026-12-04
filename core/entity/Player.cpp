@@ -118,7 +118,7 @@ void Player::randomRelics(int value) {
     }
 }
 
-// FIXME: 当前直接移除牌组末尾卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 当前直接移除牌组末尾卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
 // 令玩家选择永久牌组中的 value 张卡牌并移除。
 // 玩家选择卡牌的交互方式待确定。
 void Player::removeCard(int cardIndex) {
@@ -156,7 +156,7 @@ void Player::randomCards(int count) {
     }
 }
 
-// FIXME: 当前按牌组顺序升级可升级卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
+// 当前按牌组顺序升级可升级卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
 // 令玩家从永久牌组中选择 count 张卡牌进行升级。
 // 排除已经升级或不支持升级的卡牌。
 void Player::upgradeSelectedCard(int cardIndex) {
