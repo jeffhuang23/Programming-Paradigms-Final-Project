@@ -12,7 +12,7 @@
 
 namespace game::core {
 
-// REVIEW: 初始化单机冒险。
+// 初始化单机冒险。
 // 1. 使用初始化列表初始化 database。
 // 2. 根据 playerID 获取 PlayerDefinition。
 // 3. 根据 playerID 创建对应的职业对象，使用 unique_ptr 保存
@@ -42,7 +42,7 @@ Adventure::Adventure(const GameDatabase& database, int playerID)
     }
 }
 
-// REVIEW: 获取当前可以进入的地图节点 ID。
+// 获取当前可以进入的地图节点 ID。
 // 1. 若 currentNodeID 为 -1，返回所有 level 为 1 的节点 ID。
 // 2. 否则根据 currentNodeID 查找当前 MapNode，返回其 getNextID()。
 std::vector<int> Adventure::getAvailableNodes() const {
@@ -70,7 +70,7 @@ std::vector<int> Adventure::getAvailableNodes() const {
     return availableNodes;
 }
 
-// REVIEW: 进入指定地图节点。
+// 进入指定地图节点。
 // 1. 根据 nodeID 在 map 中查找对应的 MapNode。
 // 2. 将 currentNodeID 更新为 nodeID。
 // 3. 调用 randomTypeID() 随机获取遭遇战或事件的 ID。
@@ -95,7 +95,7 @@ void Adventure::selectNode(int nodeID) {
     }
 }
 
-// REVIEW: 创建并开始战斗。
+// 创建并开始战斗。
 // 1. 根据 encounterID 获取 EncounterDefinition，构造 Encounter。
 // 2. 保存 Encounter 的类型至 encounterType。
 // 3. 遍历 Encounter::getEnemyID()，根据 EnemyDefinition 构造 Enemy 对象，multiplayer 为 false。
@@ -118,7 +118,7 @@ void Adventure::startBattle(int encounterID) {
     checkBattleResult();
 }
 
-// REVIEW: 创建当前事件。
+// 创建当前事件。
 // 1. 根据 eventID 获取 EventDefinition。
 // 2. 使用 event.emplace() 构造 Event。
 // 3. 将 state 设置为 EVENT。
@@ -127,7 +127,7 @@ void Adventure::startEvent(int eventID) {
     state = AdventureState::EVENT;
 }
 
-// REVIEW: 调用 Battle::playCard()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::playCard() 的返回值。
+// 调用 Battle::playCard()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::playCard() 的返回值。
 bool Adventure::playCard(int cardIndex, int targetIndex) {
     bool result = battle->playCard(0, cardIndex, targetIndex);
     if(result)
@@ -137,13 +137,13 @@ bool Adventure::playCard(int cardIndex, int targetIndex) {
     return result;
 }
 
-// REVIEW: 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard() 的返回值。
+// 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard() 的返回值。
 bool Adventure::discardCard(int cardIndex) {
     bool result = battle->discardCard(0, cardIndex);
     return result;
 }
 
-// REVIEW: 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::endTurn() 的返回值。
+// 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::endTurn() 的返回值。
 bool Adventure::endTurn() {
     bool result = battle->endTurn(0);
     if(result)
@@ -153,7 +153,7 @@ bool Adventure::endTurn() {
     return result;
 }
 
-// REVIEW: 检查当前战斗结果。
+// 检查当前战斗结果。
 // 1. 若结果为 ONGOING，直接返回。
 // 2. 若结果为 LOSE，将 state 设置为 LOSE。
 // 3. 若结果为 WIN：
@@ -191,7 +191,7 @@ void Adventure::checkBattleResult() {
     battle.reset();
 }
 
-// REVIEW: 执行当前事件的指定选项。
+// 执行当前事件的指定选项。
 // 1. 调用 event->selectOption(*player, optionIndex)。
 // 2. 调用 event.reset()，销毁当前 Event。
 // 3. 若玩家仍然存活，将 state 设置为 MAP；否则将 state 设置为 LOSE。
@@ -208,7 +208,7 @@ void Adventure::selectOption(int optionIndex) {
     }
 }
 
-// REVIEW: 领取指定卡牌奖励。
+// 领取指定卡牌奖励。
 // 1. 根据 index 获取 rewardCards 中对应的卡牌 ID。
 // 2. 调用 player->addCard()，将卡牌加入永久牌组。
 // 3. 清空 rewardCards。
@@ -220,14 +220,14 @@ void Adventure::selectReward(int index) {
     state = AdventureState::MAP;
 }
 
-// REVIEW: 跳过本次卡牌奖励。
+// 跳过本次卡牌奖励。
 // 清空 rewardCards，将 state 设置为 MAP。
 void Adventure::skipReward() {
     rewardCards.clear();
     state = AdventureState::MAP;
 }
 
-// REVIEW: 获取当前冒险状态。
+// 获取当前冒险状态。
 AdventureState Adventure::getState() const {
     return state;
 }
