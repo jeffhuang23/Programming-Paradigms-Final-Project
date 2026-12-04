@@ -23,11 +23,11 @@ void EventOption::execute(Player& player, int cardIndex) const {
     for (const Effect& eventEffect : effects) {
         if (eventEffect.getType() == EffectType::DAMAGE) {
             player.loseHP(eventEffect.getValue());
-        } 
-        else if(eventEffect.getType() == EffectType::UPGRADE_SELECTED_CARD){
+        }
+        else if (eventEffect.getType() == EffectType::UPGRADE_SELECTED_CARD) {
             player.upgradeSelectedCard(cardIndex);
         }
-        else if(eventEffect.getType() == EffectType::REMOVE_CARDS){
+        else if (eventEffect.getType() == EffectType::REMOVE_CARDS) {
             player.removeCard(cardIndex);
         }
         else {

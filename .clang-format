@@ -1,14 +1,32 @@
+
 BasedOnStyle: Microsoft
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
 ColumnLimit: 0
 AccessModifierOffset: -4
-BreakBeforeBraces: Attach
 SortIncludes: Never
 AllowShortFunctionsOnASingleLine: None
 NamespaceIndentation: None
 MaxEmptyLinesToKeep: 1
 PointerAlignment: Left
+ReferenceAlignment: Left
 DerivePointerAlignment: false
 AlignAfterOpenBracket: BlockIndent
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: false
+  AfterClass: false
+  AfterControlStatement: Never
+  AfterEnum: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterStruct: false
+  AfterUnion: false
+  AfterExternBlock: false
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  IndentBraces: false

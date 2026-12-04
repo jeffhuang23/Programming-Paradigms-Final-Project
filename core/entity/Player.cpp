@@ -67,7 +67,8 @@ void Player::drawCards(int value) {
         drawPile.pop_back();
         if (hand.size() < 10) {
             hand.push_back(std::move(drawnCard));
-        } else {
+        }
+        else {
             discardPile.push_back(std::move(drawnCard));
         }
     }
@@ -84,7 +85,8 @@ void Player::discardCards(int value) {
         }
         hand.clear();
         pendingDiscardCount = 0;
-    } else {
+    }
+    else {
         pendingDiscardCount = value;
     }
 }
@@ -120,7 +122,7 @@ void Player::randomRelics(int value) {
 
 // 令玩家选择永久牌组中的 value 张卡牌并移除。
 void Player::removeCard(int cardIndex) {
-    masterDeck.erase(masterDeck.begin()+cardIndex);
+    masterDeck.erase(masterDeck.begin() + cardIndex);
 }
 
 // 从永久牌组中随机选择 value 张卡牌进行升级。
@@ -166,7 +168,8 @@ void Player::getCard(int cardId) {
     CardInstance newCard(database.getCardDefinition(cardId));
     if (hand.size() < 10) {
         hand.push_back(std::move(newCard));
-    } else {
+    }
+    else {
         discardPile.push_back(std::move(newCard));
     }
 }
@@ -176,7 +179,7 @@ void Player::getCard(int cardId) {
 // 2. 清空手牌和弃牌堆。
 // 3. 将永久牌组复制至抽牌堆，使用 random::engine 洗牌。
 // 4. 清零攻击次数、能量惩罚及 pendingDiscardCount。
-void Player::initialBattle(){
+void Player::initialBattle() {
     resetBattleStatus();
     hand.clear();
     discardPile.clear();
@@ -187,7 +190,7 @@ void Player::initialBattle(){
     pendingDiscardCount = 0;
 }
 
-void Player::roundBegin(){
+void Player::roundBegin() {
     clearBlock();
     attackTimes = 0;
     currentEnergy = std::max(0, 3 - nextEnergyPenalty);
@@ -196,42 +199,42 @@ void Player::roundBegin(){
 }
 
 // 获取玩家持有的遗物列表。
-const std::vector<RelicInstance>& Player::getRelics() const{
+const std::vector<RelicInstance>& Player::getRelics() const {
     return relics;
 }
 
 // 获取当前手牌列表。
-const std::vector<CardInstance>& Player::getHand() const{
+const std::vector<CardInstance>& Player::getHand() const {
     return hand;
 }
 
 // 从手牌中取出指定下标的卡牌，
 // 将其从手牌中移除，并返回该卡牌实例。
-CardInstance Player::takeCard(int cardIndex){
+CardInstance Player::takeCard(int cardIndex) {
     CardInstance takenCard = std::move(hand[cardIndex]);
     hand.erase(hand.begin() + cardIndex);
     return takenCard;
 }
 
 // 将已经打出的卡牌加入弃牌堆。
-void Player::discardPlayedCard(CardInstance card){
+void Player::discardPlayedCard(CardInstance card) {
     discardPile.push_back(std::move(card));
 }
 
 // 扣除 value 点当前能量。
 // 能量是否充足由 Battle 提前判断。
-void Player::consumeEnergy(int value){
+void Player::consumeEnergy(int value) {
     currentEnergy -= value;
 }
 
 // 将本回合攻击次数增加1。
-void Player::addAttackTimes(){
+void Player::addAttackTimes() {
     ++attackTimes;
 }
 
 // 结算玩家回合结束时的自身状态。
 // 将剩余手牌全部移入弃牌堆，并清空手牌。
-void Player::roundEnd(){
+void Player::roundEnd() {
     for (CardInstance& card : hand) {
         discardPile.push_back(std::move(card));
     }
@@ -242,16 +245,15 @@ void Player::roundEnd(){
 // 1. 复用 takeCard() 和 discardPlayedCard() 完成弃牌。
 // 2. 将 pendingDiscardCount 减少1。
 // 下标及待弃牌数量的合法性由 Battle 保证。
-void Player::discardCard(int cardIndex){
+void Player::discardCard(int cardIndex) {
     discardPlayedCard(takeCard(cardIndex));
     --pendingDiscardCount;
 }
 
 // 获取当前等待玩家主动弃置的手牌数量。
-int Player::getPendingDiscardCount() const{
+int Player::getPendingDiscardCount() const {
     return pendingDiscardCount;
 }
-
 
 // 复制 rewardPool，使用 random::engine 洗牌，
 // 取出前 count 张卡牌的 ID 并返回，不修改原奖励池。
@@ -269,7 +271,7 @@ void Player::addCard(int cardId) {
     masterDeck.emplace_back(database.getCardDefinition(cardId));
 }
 
-const std::vector<CardInstance>& Player::getMasterDeck() const{
+const std::vector<CardInstance>& Player::getMasterDeck() const {
     return masterDeck;
 }
 } // namespace game::core

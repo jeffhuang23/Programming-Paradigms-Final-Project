@@ -8,7 +8,7 @@
 #include "relic/Relic.h"
 
 namespace game::core {
-enum class BattleResult{
+enum class BattleResult {
     ONGOING,
     WIN,
     LOSE

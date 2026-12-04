@@ -1,6 +1,5 @@
 // Battle.cpp
 
-#include <algorithm>
 #include <cstddef>
 #include <random>
 #include <utility>
@@ -17,7 +16,7 @@ namespace game::core {
 // 玩家对象由上层持有，战斗期间不得销毁或移动；敌人由 Battle 持有。
 Battle::Battle(const std::vector<Player*>& players, const std::vector<Enemy>& enemies)
     : players(players), enemies(enemies), playerIsEnd(players.size(), false),
-      enemyTargetIndices(enemies.size(), -1){
+      enemyTargetIndices(enemies.size(), -1) {
 }
 
 // 初始化新回合。
@@ -25,7 +24,7 @@ Battle::Battle(const std::vector<Player*>& players, const std::vector<Enemy>& en
 // 2. 调用所有存活玩家的 roundBegin()。
 // 3. 将 enemyTargetIndices 全部重置为 -1，调用 refreshEnemyTargets() 锁定本回合目标。
 // 敌人的行动内容由 getCurrentAction() 提供，无需额外存储副本。
-void Battle::roundBegin(){
+void Battle::roundBegin() {
     ++round;
     for (std::size_t i = 0; i < playerIsEnd.size(); ++i) {
         playerIsEnd[i] = false;
@@ -46,7 +45,7 @@ void Battle::roundBegin(){
 // 2. 遍历敌人，若敌人死亡或无存活玩家，将对应目标设为 -1。
 // 3. 若当前锁定目标仍然存活，保留原目标；否则使用 random::engine 随机选择一个存活玩家。
 // enemyTargetIndices 与 enemies 一一对应，不重新生成敌人的行动内容。
-void Battle::refreshEnemyTargets(){
+void Battle::refreshEnemyTargets() {
     std::vector<int> alivePlayerIndices;
     for (std::size_t i = 0; i < players.size(); ++i) {
         if (players[i]->isAlive()) {
@@ -75,7 +74,7 @@ void Battle::refreshEnemyTargets(){
 // 3. 调用 roundBegin()。
 // 4. 按顺序触发所有存活玩家的 BATTLE_START 类遗物，仅第一回合触发。
 // 5. 检查胜负，若结束则 finishBattle() 后返回；否则刷新敌人目标。
-void Battle::startBattle(){
+void Battle::startBattle() {
     if (round != 0 || result != BattleResult::ONGOING) {
         return;
     }
@@ -110,7 +109,7 @@ void Battle::startBattle(){
 // 若本次为群体攻击、没有单体目标或原目标已死亡，则随机选择一个存活敌人；无存活敌人则跳过。
 // BATTLE_WIN 仅由 finishBattle() 触发；当前仅有 SELF 类治疗效果，直接调用 effect.execute(player, {&player})，
 // 不受战斗已结束的限制，也不重新判定胜负。
-void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex){
+void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex) {
     for (const RelicInstance& relic : player.getRelics()) {
         for (const RelicEffect& relicEffect : relic.getEffects()) {
             if (relicEffect.trigger != trigger) {
@@ -160,26 +159,26 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
 // 4. 调用 resolveReactions()，再调用 checkBattleResult()；若战斗结束或 source 死亡，停止后续重复执行。
 // 5. 调用 refreshEnemyTargets() 维护存活目标；每次重复执行之间均需完成反应结算。
 // 不在本函数调用 finishBattle()，由最外层公开操作统一结算。
-void Battle::executeEffect(Character& source, const Effect& effect, int targetIndex, int energySpent){
+void Battle::executeEffect(Character& source, const Effect& effect, int targetIndex, int energySpent) {
     if (result != BattleResult::ONGOING || !source.isAlive()) {
         return;
     }
     int repeatCount = 1;
     switch (effect.getRepeat()) {
-        case RepeatType::SINGLE_TIME:
-            repeatCount = 1;
-            break;
-        case RepeatType::TRIPLE:
-            repeatCount = 3;
-            break;
-        case RepeatType::ENERGY_COST:
-            repeatCount = energySpent;
-            break;
-        case RepeatType::MARK_COUNT: {
-            Mage* mageSource = dynamic_cast<Mage*>(&source);
-            repeatCount = (mageSource != nullptr) ? static_cast<int>(mageSource->getMarks().size()) : 0;
-            break;
-        }
+    case RepeatType::SINGLE_TIME:
+        repeatCount = 1;
+        break;
+    case RepeatType::TRIPLE:
+        repeatCount = 3;
+        break;
+    case RepeatType::ENERGY_COST:
+        repeatCount = energySpent;
+        break;
+    case RepeatType::MARK_COUNT: {
+        Mage* mageSource = dynamic_cast<Mage*>(&source);
+        repeatCount = (mageSource != nullptr) ? static_cast<int>(mageSource->getMarks().size()) : 0;
+        break;
+    }
     }
 
     EffectType effectType = effect.getType();
@@ -200,67 +199,71 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
                     resolvedTargets.push_back(&enemy);
                 }
             }
-        } else {
+        }
+        else {
             switch (effect.getTargets()) {
-                case TargetType::SELF:
-                    resolvedTargets.push_back(&source);
-                    break;
-                case TargetType::SINGLE_OPPONENT: {
-                    if (sourceIsPlayer) {
-                        if (targetIndex >= 0 &&
-                            static_cast<std::size_t>(targetIndex) < enemies.size() &&
-                            enemies[targetIndex].isAlive()) {
-                            resolvedTargets.push_back(&enemies[targetIndex]);
-                        }
-                    } else {
-                        if (targetIndex >= 0 &&
-                            static_cast<std::size_t>(targetIndex) < players.size() &&
-                            players[targetIndex]->isAlive()) {
-                            resolvedTargets.push_back(players[targetIndex]);
-                        }
+            case TargetType::SELF:
+                resolvedTargets.push_back(&source);
+                break;
+            case TargetType::SINGLE_OPPONENT: {
+                if (sourceIsPlayer) {
+                    if (targetIndex >= 0 &&
+                        static_cast<std::size_t>(targetIndex) < enemies.size() &&
+                        enemies[targetIndex].isAlive()) {
+                        resolvedTargets.push_back(&enemies[targetIndex]);
                     }
-                    if (resolvedTargets.empty()) {
-                        continue;
-                    }
-                    break;
                 }
-                case TargetType::ALL_OPPONENTS:
-                    if (sourceIsPlayer) {
-                        for (Enemy& enemy : enemies) {
-                            if (enemy.isAlive()) {
-                                resolvedTargets.push_back(&enemy);
-                            }
-                        }
-                    } else {
-                        for (Player* player : players) {
-                            if (player->isAlive()) {
-                                resolvedTargets.push_back(player);
-                            }
-                        }
+                else {
+                    if (targetIndex >= 0 &&
+                        static_cast<std::size_t>(targetIndex) < players.size() &&
+                        players[targetIndex]->isAlive()) {
+                        resolvedTargets.push_back(players[targetIndex]);
                     }
-                    break;
-                case TargetType::RANDOM_OPPONENT: {
-                    std::vector<Character*> aliveOpponents;
-                    if (sourceIsPlayer) {
-                        for (Enemy& enemy : enemies) {
-                            if (enemy.isAlive()) {
-                                aliveOpponents.push_back(&enemy);
-                            }
-                        }
-                    } else {
-                        for (Player* player : players) {
-                            if (player->isAlive()) {
-                                aliveOpponents.push_back(player);
-                            }
-                        }
-                    }
-                    if (aliveOpponents.empty()) {
-                        continue;
-                    }
-                    std::uniform_int_distribution<std::size_t> dist(0, aliveOpponents.size() - 1);
-                    resolvedTargets.push_back(aliveOpponents[dist(random::engine)]);
-                    break;
                 }
+                if (resolvedTargets.empty()) {
+                    continue;
+                }
+                break;
+            }
+            case TargetType::ALL_OPPONENTS:
+                if (sourceIsPlayer) {
+                    for (Enemy& enemy : enemies) {
+                        if (enemy.isAlive()) {
+                            resolvedTargets.push_back(&enemy);
+                        }
+                    }
+                }
+                else {
+                    for (Player* player : players) {
+                        if (player->isAlive()) {
+                            resolvedTargets.push_back(player);
+                        }
+                    }
+                }
+                break;
+            case TargetType::RANDOM_OPPONENT: {
+                std::vector<Character*> aliveOpponents;
+                if (sourceIsPlayer) {
+                    for (Enemy& enemy : enemies) {
+                        if (enemy.isAlive()) {
+                            aliveOpponents.push_back(&enemy);
+                        }
+                    }
+                }
+                else {
+                    for (Player* player : players) {
+                        if (player->isAlive()) {
+                            aliveOpponents.push_back(player);
+                        }
+                    }
+                }
+                if (aliveOpponents.empty()) {
+                    continue;
+                }
+                std::uniform_int_distribution<std::size_t> dist(0, aliveOpponents.size() - 1);
+                resolvedTargets.push_back(aliveOpponents[dist(random::engine)]);
+                break;
+            }
             }
         }
         effect.execute(source, resolvedTargets);
@@ -279,7 +282,7 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
 // 3. 若魔法师仍存活且数量大于0，收集当前全部存活敌人作为目标，
 //    调用 effect::generate_lightning() 生成对应数量的闪电印记。
 // 每名魔法师结算前重新收集存活敌人；死亡魔法师不触发反应。
-void Battle::resolveReactions(){
+void Battle::resolveReactions() {
     for (Player* player : players) {
         Mage* mage = dynamic_cast<Mage*>(player);
         if (mage == nullptr) {
@@ -309,7 +312,7 @@ void Battle::resolveReactions(){
 // 6. 将打出的卡牌移入弃牌堆，消耗类卡牌除外；即使战斗已经结束也完成本次出牌的牌堆结算。
 // 7. 检查胜负，若结束则调用 finishBattle()；否则刷新敌人目标（狂暴后的行动从 Enemy 即时获取）。
 // 8. 成功接受并执行本次操作返回 true，包括操作导致战斗结束的情况。
-bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
+bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
     if (round <= 0 || result != BattleResult::ONGOING) {
         return false;
     }
@@ -373,7 +376,8 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
 
     if (checkBattleResult() != BattleResult::ONGOING) {
         finishBattle();
-    } else {
+    }
+    else {
         refreshEnemyTargets();
     }
     return true;
@@ -385,7 +389,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
 //    任一检查失败则返回 false，不修改游戏状态。
 // 3. 调用 Player::discardCard(cardIndex)，成功返回 true。
 // 仅限制需要弃牌的玩家，不影响其他玩家的操作。
-bool Battle::discardCard(int playerIndex, int cardIndex){
+bool Battle::discardCard(int playerIndex, int cardIndex) {
     if (round <= 0 || result != BattleResult::ONGOING) {
         return false;
     }
@@ -414,7 +418,7 @@ bool Battle::discardCard(int playerIndex, int cardIndex){
 // 7. 调用 enemyTurn()，若战斗结束则调用 finishBattle() 并返回 true。
 // 8. 调用 roundEnd()，若战斗结束则调用 finishBattle() 并返回 true。
 // 9. 调用 roundBegin()，准备下一回合，返回 true。
-bool Battle::endTurn(int playerIndex){
+bool Battle::endTurn(int playerIndex) {
     if (round <= 0 || result != BattleResult::ONGOING) {
         return false;
     }
@@ -467,7 +471,7 @@ bool Battle::endTurn(int playerIndex){
 // 3. 将所有存活敌人的虚弱、易伤层数衰减。
 // 4. 调用所有存活玩家的 roundEnd()。
 // 每次遗物或中毒效果结算后若战斗结束，立即返回；不在此调用 finishBattle()。
-void Battle::roundEnd(){
+void Battle::roundEnd() {
     for (Player* player : players) {
         if (player->isAlive() && player->getAttackTimes() == 0) {
             triggerRelics(*player, RelicTrigger::TURN_END_WITHOUT_ATTACK);
@@ -513,7 +517,7 @@ void Battle::roundEnd(){
 // 5. 每次效果后检查胜负，若战斗结束则直接返回，不在此调用 finishBattle()。
 // 6. 若敌人仍存活且本组行动期间未进入狂暴，调用 nextAction() 推进序列。
 // 狂暴后的新行动从 getCurrentAction() 获取，若本组行动期间进入狂暴则保留新序列的第一个行动。
-void Battle::enemyTurn(){
+void Battle::enemyTurn() {
     for (Enemy& enemy : enemies) {
         if (enemy.isAlive()) {
             enemy.clearBlock();
@@ -547,7 +551,7 @@ void Battle::enemyTurn(){
 // 2. 若所有玩家均已死亡，将 result 设置为 LOSE。
 // 3. 否则，若所有敌人均已死亡，将 result 设置为 WIN。
 // 4. 返回 result；双方同时死亡时判负。
-BattleResult Battle::checkBattleResult(){
+BattleResult Battle::checkBattleResult() {
     if (result != BattleResult::ONGOING) {
         return result;
     }
@@ -575,24 +579,24 @@ BattleResult Battle::checkBattleResult(){
     return result;
 }
 
-BattleResult Battle::getResult() const{
+BattleResult Battle::getResult() const {
     return result;
 }
 
-int Battle::getRound() const{
+int Battle::getRound() const {
     return round;
 }
 
-int Battle::getEnemyTargetIndex(int enemyIndex) const{
+int Battle::getEnemyTargetIndex(int enemyIndex) const {
     return enemyTargetIndices.at(enemyIndex);
 }
 
 // 进行战斗结束结算。
 // 若 result 为 WIN 且为单机战斗（仅一名玩家），触发存活玩家的 BATTLE_WIN 类遗物。
 // 仅由 startBattle()、playCard() 或 endTurn() 在本次操作首次结束战斗时调用，避免重复结算。
-void Battle::finishBattle(){
+void Battle::finishBattle() {
     if (result == BattleResult::WIN && players.size() == 1 && players[0]->isAlive()) {
         triggerRelics(*players[0], RelicTrigger::BATTLE_WIN);
     }
 }
-}
+} // namespace game::core

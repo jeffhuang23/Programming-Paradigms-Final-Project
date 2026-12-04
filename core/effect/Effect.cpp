@@ -3,7 +3,6 @@
 #include <string>
 #include <unordered_map>
 
-
 #include "effect/Effect.h"
 #include "effect/EffectType.h"
 #include "data/CardDefinition.h"
@@ -14,7 +13,7 @@
 
 namespace game::core {
 // 辅助构造函数
-Effect::Effect(EffectType type, int value, RepeatType repeat, TargetType targets){
+Effect::Effect(EffectType type, int value, RepeatType repeat, TargetType targets) {
     this->type = type;
     this->value = value;
     this->repeat = repeat;
@@ -24,7 +23,7 @@ Effect::Effect(EffectType type, int value, RepeatType repeat, TargetType targets
 
 // 通过 CardEffectDefinition 构造
 // 将字符串类型的字段转换为对应的枚举类型。
-Effect::Effect(const CardEffectDefinition& definition){
+Effect::Effect(const CardEffectDefinition& definition) {
     static const std::unordered_map<std::string, EffectType> effectTypes = {
         {"damage", EffectType::DAMAGE},
         {"block", EffectType::BLOCK},
@@ -85,52 +84,34 @@ Effect::Effect(const CardEffectDefinition& definition){
 
 // 通过 RelicEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，trigger 不在本类中处理。
-Effect::Effect(const RelicEffectDefinition& definition){
-    *this = Effect (CardEffectDefinition{
-        definition.type,
-        definition.target,
-        definition.value,
-        "single_time"
-    });
+Effect::Effect(const RelicEffectDefinition& definition) {
+    *this = Effect(CardEffectDefinition{definition.type, definition.target, definition.value, "single_time"});
 }
 
 // 通过 EnemyEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，根据效果类型确定 targets。
-Effect::Effect(const EnemyEffectDefinition& definition){
+Effect::Effect(const EnemyEffectDefinition& definition) {
     std::string target;
-    if(definition.type == "block" || definition.type == "heal" || definition.type == "strength")
-    {
+    if (definition.type == "block" || definition.type == "heal" || definition.type == "strength") {
         target = "self";
     }
-    else if(definition.type == "all_poison")
-    {
+    else if (definition.type == "all_poison") {
         target = "all_enemies";
     }
-    else
-    {
+    else {
         target = "single_enemy";
     }
-    *this = Effect (CardEffectDefinition{
-        definition.type,
-        target,
-        definition.value,
-        "single_time"
-    });
+    *this = Effect(CardEffectDefinition{definition.type, target, definition.value, "single_time"});
 }
 
 // 通过 EventOptionEffectDefinition 构造
 // repeat 默认为 SINGLE_TIME，targets 默认为 SELF。
-Effect::Effect(const EventOptionEffectDefinition& definition){
-    *this = Effect (CardEffectDefinition{
-        definition.type,
-        "self",
-        definition.value,
-        "single_time"
-    });
+Effect::Effect(const EventOptionEffectDefinition& definition) {
+    *this = Effect(CardEffectDefinition{definition.type, "self", definition.value, "single_time"});
 }
 
 // 升级效果，将value加到this->value中
-void Effect::addValue(int value){
+void Effect::addValue(int value) {
     this->value += value;
 }
 
@@ -138,26 +119,26 @@ void Effect::addValue(int value){
 void Effect::execute(
     Character& source,
     const std::vector<Character*>& targets
-) const{
+) const {
     handler(source, targets, value);
 }
 
 // 获取效果类型。
-EffectType Effect::getType() const{
+EffectType Effect::getType() const {
     return type;
 }
 
 // 获取效果目标类型。
-TargetType Effect::getTargets() const{
+TargetType Effect::getTargets() const {
     return targets;
 }
 
 // 获取效果重复类型。
-RepeatType Effect::getRepeat() const{
+RepeatType Effect::getRepeat() const {
     return repeat;
 }
 
 int Effect::getValue() const {
     return value;
 }
-}
+} // namespace game::core

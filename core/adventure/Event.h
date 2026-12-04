@@ -10,24 +10,26 @@
 #include <vector>
 
 namespace game::core {
-class EventOption{
+class EventOption {
 private:
     std::string name;
     std::vector<Effect> effects;
+
 public:
     EventOption(const EventOptionDefinition& definition);
     void execute(Player& player, int cardIndex = -1) const;
 };
 
-class Event{
+class Event {
 private:
     std::string name;
     std::string description;
     std::vector<EventOption> options;
+
 public:
     Event(const EventDefinition& definition);
     void selectOption(Player& player, int index, int cardIndex = -1) const;
 };
-}
+} // namespace game::core
 
 #endif

@@ -31,14 +31,15 @@ CardInstance::CardInstance(const CardDefinition& definition)
         cardUpgrade.valueDelta = definition.upgrade.value_delta;
         cardUpgrade.upgradeDescription = definition.upgrade.upgrade_description;
         upgrade = cardUpgrade;
-    } else {
+    }
+    else {
         upgrade = std::nullopt;
     }
 }
 
 // 判断当前卡牌是否可以升级。
 // 当 upgrade 存在且 upgraded 为 false 时返回 true，否则返回 false。
-bool CardInstance::canUpgrade() const{
+bool CardInstance::canUpgrade() const {
     return upgrade.has_value() && !upgraded;
 }
 
@@ -48,7 +49,7 @@ bool CardInstance::canUpgrade() const{
 // 3. 将 description 替换为 upgrade->upgradeDescription。
 // 4. 在 name 末尾添加 "+"。
 // 5. 将 upgraded 设置为 true，保留原有 upgrade 信息。
-void CardInstance::cardUpgrade(){
+void CardInstance::cardUpgrade() {
     if (!canUpgrade()) {
         return;
     }
@@ -59,27 +60,27 @@ void CardInstance::cardUpgrade(){
 }
 
 // 获取卡牌的基础费用。
-int CardInstance::getCost() const{
+int CardInstance::getCost() const {
     return cost;
 }
 
 // 获取卡牌的费用类型。
-CostType CardInstance::getCostType() const{
+CostType CardInstance::getCostType() const {
     return costType;
 }
 
 // 获取卡牌类型。
-CardType CardInstance::getCardType() const{
+CardType CardInstance::getCardType() const {
     return cardType;
 }
 
 // 获取卡牌的效果列表。
-const std::vector<Effect>& CardInstance::getEffects() const{
+const std::vector<Effect>& CardInstance::getEffects() const {
     return effects;
 }
 
 // 判断卡牌打出后是否消耗。
-bool CardInstance::shouldExhaust() const{
+bool CardInstance::shouldExhaust() const {
     return exhaust;
 }
-}
+} // namespace game::core

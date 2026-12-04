@@ -13,7 +13,7 @@
 #include <optional>
 #include <vector>
 namespace game::core {
-enum class AdventureState{
+enum class AdventureState {
     MAP,
     BATTLE,
     EVENT,
@@ -22,7 +22,7 @@ enum class AdventureState{
     LOSE
 };
 
-class Adventure{
+class Adventure {
 private:
     const GameDatabase& database;
     std::unique_ptr<Player> player;
@@ -49,6 +49,6 @@ public:
     AdventureState getState() const;
     void skipReward();
 };
-}
+} // namespace game::core
 
 #endif

@@ -4,11 +4,11 @@
 #include <vector>
 
 #include "adventure/Adventure.h"
-#include "player/Ironclad.h"
-#include "player/Silent.h"
-#include "player/Mage.h"
-#include "player/Watcher.h"
 #include "enemy/Enemy.h"
+#include "player/Ironclad.h"
+#include "player/Mage.h"
+#include "player/Silent.h"
+#include "player/Watcher.h"
 
 namespace game::core {
 
@@ -20,24 +20,19 @@ namespace game::core {
 Adventure::Adventure(const GameDatabase& database, int playerID)
     : database(database) {
     const auto& definition = database.getPlayerDefinition(playerID);
-    if(playerID == 1)
-    {
+    if (playerID == 1) {
         player = std::make_unique<Ironclad>(definition, database);
     }
-    else if(playerID == 2)
-    {
+    else if (playerID == 2) {
         player = std::make_unique<Silent>(definition, database);
     }
-    else if(playerID == 3)
-    {
+    else if (playerID == 3) {
         player = std::make_unique<Mage>(definition, database);
     }
-    else if(playerID == 4)
-    {
+    else if (playerID == 4) {
         player = std::make_unique<Watcher>(definition, database);
     }
-    for(const auto& entry : database.getMapDefinitions())
-    {
+    for (const auto& entry : database.getMapDefinitions()) {
         map.emplace_back(entry.second);
     }
 }
@@ -47,22 +42,16 @@ Adventure::Adventure(const GameDatabase& database, int playerID)
 // 2. 否则根据 currentNodeID 查找当前 MapNode，返回其 getNextID()。
 std::vector<int> Adventure::getAvailableNodes() const {
     std::vector<int> availableNodes;
-    if(currentNodeID == -1)
-    {
-        for(const auto& node : map)
-        {
-            if(node.getLevel() == 1)
-            {
+    if (currentNodeID == -1) {
+        for (const auto& node : map) {
+            if (node.getLevel() == 1) {
                 availableNodes.push_back(node.getID());
             }
         }
     }
-    else
-    {
-        for(const auto& node : map)
-        {
-            if(node.getID() == currentNodeID)
-            {
+    else {
+        for (const auto& node : map) {
+            if (node.getID() == currentNodeID) {
                 return node.getNextID();
             }
         }
@@ -76,18 +65,14 @@ std::vector<int> Adventure::getAvailableNodes() const {
 // 3. 调用 randomTypeID() 随机获取遭遇战或事件的 ID。
 // 4. 根据 getType() 调用 startBattle() 或 startEvent()。
 void Adventure::selectNode(int nodeID) {
-    for(const auto& node : map)
-    {
-        if(node.getID() == nodeID)
-        {
+    for (const auto& node : map) {
+        if (node.getID() == nodeID) {
             currentNodeID = nodeID;
             int typeID = node.randomTypeID();
-            if(node.getType() == MapNodeType::ENCOUNTER)
-            {
+            if (node.getType() == MapNodeType::ENCOUNTER) {
                 startBattle(typeID);
             }
-            else if(node.getType() == MapNodeType::EVENT)
-            {
+            else if (node.getType() == MapNodeType::EVENT) {
                 startEvent(typeID);
             }
             return;
@@ -98,7 +83,8 @@ void Adventure::selectNode(int nodeID) {
 // 创建并开始战斗。
 // 1. 根据 encounterID 获取 EncounterDefinition，构造 Encounter。
 // 2. 保存 Encounter 的类型至 encounterType。
-// 3. 遍历 Encounter::getEnemyID()，根据 EnemyDefinition 构造 Enemy 对象，multiplayer 为 false。
+// 3. 遍历 Encounter::getEnemyID()，根据 EnemyDefinition 构造 Enemy
+// 对象，multiplayer 为 false。
 // 4. 使用 player.get() 和敌人列表，通过 emplace 构造 Battle。
 // 5. 将 state 设置为 BATTLE。
 // 6. 调用 battle->startBattle()。
@@ -107,8 +93,7 @@ void Adventure::startBattle(int encounterID) {
     Encounter encounter(database.getEncounterDefinition(encounterID));
     encounterType = encounter.getType();
     std::vector<Enemy> enemies;
-    for(int enemyID : encounter.getEnemyID())
-    {
+    for (int enemyID : encounter.getEnemyID()) {
         enemies.emplace_back(database.getEnemyDefinition(enemyID), false);
     }
     std::vector<Player*> players{player.get()};
@@ -127,27 +112,28 @@ void Adventure::startEvent(int eventID) {
     state = AdventureState::EVENT;
 }
 
-// 调用 Battle::playCard()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::playCard() 的返回值。
+// 调用 Battle::playCard()，玩家下标固定为 0。操作成功后调用
+// checkBattleResult()。返回 Battle::playCard() 的返回值。
 bool Adventure::playCard(int cardIndex, int targetIndex) {
     bool result = battle->playCard(0, cardIndex, targetIndex);
-    if(result)
-    {
+    if (result) {
         checkBattleResult();
     }
     return result;
 }
 
-// 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard() 的返回值。
+// 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard()
+// 的返回值。
 bool Adventure::discardCard(int cardIndex) {
     bool result = battle->discardCard(0, cardIndex);
     return result;
 }
 
-// 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用 checkBattleResult()。返回 Battle::endTurn() 的返回值。
+// 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用
+// checkBattleResult()。返回 Battle::endTurn() 的返回值。
 bool Adventure::endTurn() {
     bool result = battle->endTurn(0);
-    if(result)
-    {
+    if (result) {
         checkBattleResult();
     }
     return result;
@@ -159,29 +145,24 @@ bool Adventure::endTurn() {
 // 3. 若结果为 WIN：
 //    - BOSS：将 state 设置为 WIN，不发放奖励。
 //    - ELITE：调用 player->randomRelics(1)，获得随机遗物。
-//    - NORMAL / ELITE：调用 player->randomRewardCards(3)，保存至 rewardCards，将 state 设置为 REWARD。
+//    - NORMAL / ELITE：调用 player->randomRewardCards(3)，保存至
+//    rewardCards，将 state 设置为 REWARD。
 // 4. 战斗结束后调用 battle.reset()，销毁当前 Battle。
 // 本函数只处理已经完成战后结算的 Battle，不重复触发战后遗物效果。
 void Adventure::checkBattleResult() {
     BattleResult result = battle->getResult();
-    if(result == BattleResult::ONGOING)
-    {
+    if (result == BattleResult::ONGOING) {
         return;
     }
-    else if(result == BattleResult::LOSE)
-    {
+    else if (result == BattleResult::LOSE) {
         state = AdventureState::LOSE;
     }
-    else if(result == BattleResult::WIN)
-    {
-        if(encounterType == EncounterType::BOSS)
-        {
+    else if (result == BattleResult::WIN) {
+        if (encounterType == EncounterType::BOSS) {
             state = AdventureState::WIN;
         }
-        else if(encounterType == EncounterType::ELITE || encounterType == EncounterType::NORMAL)
-        {
-            if(encounterType == EncounterType::ELITE)
-            {
+        else if (encounterType == EncounterType::ELITE || encounterType == EncounterType::NORMAL) {
+            if (encounterType == EncounterType::ELITE) {
                 player->randomRelics(1);
             }
             rewardCards = player->randomRewardCards(3);
@@ -198,12 +179,10 @@ void Adventure::checkBattleResult() {
 void Adventure::selectOption(int optionIndex, int cardIndex) {
     event->selectOption(*player, optionIndex, cardIndex);
     event.reset();
-    if(player->isAlive())
-    {
+    if (player->isAlive()) {
         state = AdventureState::MAP;
     }
-    else
-    {
+    else {
         state = AdventureState::LOSE;
     }
 }

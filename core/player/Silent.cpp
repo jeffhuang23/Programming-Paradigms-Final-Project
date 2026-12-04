@@ -14,16 +14,16 @@ void Silent::applyInfiniteBlade(int value) {
     infiniteBlade += value;
 }
 
-void Silent::roundBegin(){
+void Silent::roundBegin() {
     Player::roundBegin();
-    for(int i=0; i<infiniteBlade; i++){
+    for (int i = 0; i < infiniteBlade; i++) {
         getCard(30);
     }
 }
 
 // 调用 Player::initialBattle()，
 // 清零无限刀刃的层数。
-void Silent::initialBattle(){
+void Silent::initialBattle() {
     Player::initialBattle();
     infiniteBlade = 0;
 }
