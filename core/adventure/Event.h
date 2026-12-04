@@ -16,7 +16,7 @@ private:
     std::vector<Effect> effects;
 public:
     EventOption(const EventOptionDefinition& definition);
-    void execute(Player& player) const;
+    void execute(Player& player, int cardIndex = -1) const;
 };
 
 class Event{
@@ -26,7 +26,7 @@ private:
     std::vector<EventOption> options;
 public:
     Event(const EventDefinition& definition);
-    void selectOption(Player& player, int index) const;
+    void selectOption(Player& player, int index, int cardIndex = -1) const;
 };
 }
 

@@ -195,8 +195,8 @@ void Adventure::checkBattleResult() {
 // 1. 调用 event->selectOption(*player, optionIndex)。
 // 2. 调用 event.reset()，销毁当前 Event。
 // 3. 若玩家仍然存活，将 state 设置为 MAP；否则将 state 设置为 LOSE。
-void Adventure::selectOption(int optionIndex) {
-    event->selectOption(*player, optionIndex);
+void Adventure::selectOption(int optionIndex, int cardIndex) {
+    event->selectOption(*player, optionIndex, cardIndex);
     event.reset();
     if(player->isAlive())
     {

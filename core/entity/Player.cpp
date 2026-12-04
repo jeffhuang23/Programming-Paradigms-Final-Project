@@ -121,11 +121,8 @@ void Player::randomRelics(int value) {
 // FIXME: 当前直接移除牌组末尾卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
 // 令玩家选择永久牌组中的 value 张卡牌并移除。
 // 玩家选择卡牌的交互方式待确定。
-void Player::removeCards(int value) {
-    int removeCount = std::min(value, static_cast<int>(masterDeck.size()));
-    for (int i = 0; i < removeCount; ++i) {
-        masterDeck.pop_back();
-    }
+void Player::removeCard(int cardIndex) {
+    masterDeck.erase(masterDeck.begin()+cardIndex);
 }
 
 // 从永久牌组中随机选择 value 张卡牌进行升级。
@@ -162,17 +159,8 @@ void Player::randomCards(int count) {
 // FIXME: 当前按牌组顺序升级可升级卡牌，尚未实现玩家选择；待 Adventure/Event 交互接口确定后适配。
 // 令玩家从永久牌组中选择 count 张卡牌进行升级。
 // 排除已经升级或不支持升级的卡牌。
-void Player::upgradeSelectedCards(int count) {
-    int upgradedCount = 0;
-    for (CardInstance& card : masterDeck) {
-        if (upgradedCount >= count) {
-            break;
-        }
-        if (card.canUpgrade()) {
-            card.cardUpgrade();
-            ++upgradedCount;
-        }
-    }
+void Player::upgradeSelectedCard(int cardIndex) {
+    masterDeck[cardIndex].cardUpgrade();
 }
 
 // 根据 cardId 获取卡牌定义并实例化卡牌。
@@ -283,5 +271,9 @@ std::vector<int> Player::randomRewardCards(int count) const {
 // 构造 CardInstance 并加入 masterDeck。
 void Player::addCard(int cardId) {
     masterDeck.emplace_back(database.getCardDefinition(cardId));
+}
+
+const std::vector<CardInstance>& Player::getMasterDeck() const{
+    return masterDeck;
 }
 } // namespace game::core

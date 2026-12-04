@@ -44,7 +44,7 @@ public:
     bool playCard(int cardIndex, int targetIndex = -1);
     bool discardCard(int cardIndex);
     bool endTurn();
-    void selectOption(int optionIndex);
+    void selectOption(int optionIndex, int cardIndex = -1);
     void selectReward(int index);
     AdventureState getState() const;
     void skipReward();

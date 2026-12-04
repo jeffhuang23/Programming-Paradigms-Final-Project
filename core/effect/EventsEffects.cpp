@@ -22,19 +22,9 @@ void random_relic(Character&, const std::vector<Character*>& target, int value) 
     }
 }
 
-// 从 target 中所有存活玩家的永久牌组中移除 value 张卡牌。
-// 使用 dynamic_cast<Player*>() 获取玩家对象，
-// 转换成功后调用 removeCards(value)。
-void remove_cards(Character&, const std::vector<Character*>& target, int value) {
-    for (Character* character : target) {
-        if (!character->isAlive()) {
-            continue;
-        }
-        Player* player = dynamic_cast<Player*>(character);
-        if (player != nullptr) {
-            player->removeCards(value);
-        }
-    }
+// 该效果已进行特判，为了保证函数注册表的完整性，此处保留空实现
+void remove_cards(Character&, const std::vector<Character*>&, int) {
+    return;
 }
 
 // 为 target 中的所有存活角色恢复最大生命值 value% 的生命值。
@@ -91,19 +81,9 @@ void random_cards(Character&, const std::vector<Character*>& target, int value) 
     }
 }
 
-// 令 target 中的所有存活玩家选择并升级 value 张卡牌。
-// 使用 dynamic_cast<Player*>() 获取玩家对象，
-// 转换成功后调用 upgradeSelectedCards(value)。
-void upgrade_selected_card(Character&, const std::vector<Character*>& target, int value) {
-    for (Character* character : target) {
-        if (!character->isAlive()) {
-            continue;
-        }
-        Player* player = dynamic_cast<Player*>(character);
-        if (player != nullptr) {
-            player->upgradeSelectedCards(value);
-        }
-    }
+// 该效果已进行特判，为了保证函数注册表的完整性，此处保留空实现
+void upgrade_selected_card(Character&, const std::vector<Character*>&, int) {
+    return;
 }
 
 } // namespace game::core::effect
