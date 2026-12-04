@@ -58,27 +58,27 @@ void CardInstance::cardUpgrade(){
     upgraded = true;
 }
 
-// REVIEW: 获取卡牌的基础费用。
+// 获取卡牌的基础费用。
 int CardInstance::getCost() const{
     return cost;
 }
 
-// REVIEW: 获取卡牌的费用类型。
+// 获取卡牌的费用类型。
 CostType CardInstance::getCostType() const{
     return costType;
 }
 
-// REVIEW: 获取卡牌类型。
+// 获取卡牌类型。
 CardType CardInstance::getCardType() const{
     return cardType;
 }
 
-// REVIEW: 获取卡牌的效果列表。
+// 获取卡牌的效果列表。
 const std::vector<Effect>& CardInstance::getEffects() const{
     return effects;
 }
 
-// REVIEW: 判断卡牌打出后是否消耗。
+// 判断卡牌打出后是否消耗。
 bool CardInstance::shouldExhaust() const{
     return exhaust;
 }

@@ -20,7 +20,7 @@ Battle::Battle(const std::vector<Player*>& players, const std::vector<Enemy>& en
       enemyTargetIndices(enemies.size(), -1){
 }
 
-// REVIEW: 初始化新回合。
+// 初始化新回合。
 // 1. 将 round 增加1，重置所有玩家的回合结束标记。
 // 2. 调用所有存活玩家的 roundBegin()。
 // 3. 将 enemyTargetIndices 全部重置为 -1，调用 refreshEnemyTargets() 锁定本回合目标。
@@ -41,7 +41,7 @@ void Battle::roundBegin(){
     refreshEnemyTargets();
 }
 
-// REVIEW: 更新敌人锁定的目标。
+// 更新敌人锁定的目标。
 // 1. 获取所有存活玩家的下标。
 // 2. 遍历敌人，若敌人死亡或无存活玩家，将对应目标设为 -1。
 // 3. 若当前锁定目标仍然存活，保留原目标；否则使用 random::engine 随机选择一个存活玩家。
@@ -69,7 +69,7 @@ void Battle::refreshEnemyTargets(){
     }
 }
 
-// REVIEW: 开始战斗，用于完成战斗前的准备。
+// 开始战斗，用于完成战斗前的准备。
 // 1. 若 round != 0 或 result != ONGOING，拒绝重复开始。
 // 2. 初始化所有玩家的战斗状态并检查胜负，若结束则 finishBattle() 后返回。
 // 3. 调用 roundBegin()。
@@ -102,7 +102,7 @@ void Battle::startBattle(){
     refreshEnemyTargets();
 }
 
-// REVIEW: 触发指定玩家在对应时机生效的遗物。
+// 触发指定玩家在对应时机生效的遗物。
 // 1. 按装备顺序遍历玩家持有的遗物。
 // 2. 遍历遗物的效果列表，筛选 trigger 匹配的效果。
 // 3. 执行对应效果，普通遗物调用 executeEffect()，若战斗结束则停止后续普通遗物。
@@ -150,7 +150,7 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
     }
 }
 
-// REVIEW: 执行指定效果。
+// 执行指定效果。
 // 1. 若战斗已结束或 source 已死亡，直接返回。根据 RepeatType 确定执行次数；MARK_COUNT 使用执行前的印记数量。
 // 2. 每次执行前根据 TargetType 和 source 解析目标：SELF 为自身；对手为敌方存活角色；
 //    SINGLE_OPPONENT 使用指定下标，若目标死亡则跳过，不自动改换；随机目标每次重新选择。
@@ -273,7 +273,7 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
     }
 }
 
-// REVIEW: 处理本次效果引发的静电释放，按玩家顺序结算。
+// 处理本次效果引发的静电释放，按玩家顺序结算。
 // 1. 遍历玩家，使用 dynamic_cast<Mage*>() 获取魔法师对象。
 // 2. 调用 consumePendingLightning() 获取并清零待生成的印记数量。
 // 3. 若魔法师仍存活且数量大于0，收集当前全部存活敌人作为目标，
@@ -299,7 +299,7 @@ void Battle::resolveReactions(){
     }
 }
 
-// REVIEW: 玩家打出卡牌。
+// 玩家打出卡牌。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、存活且未结束回合、手牌下标、能量及目标是否合法。
 //    若存在待弃牌数量或其他检查失败，返回 false，不修改游戏状态。
 // 2. 根据卡牌费用类型计算实际消耗的能量。
@@ -379,7 +379,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex){
     return true;
 }
 
-// REVIEW: 执行玩家主动弃牌操作。
+// 执行玩家主动弃牌操作。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、玩家存活且未结束回合、手牌下标合法。
 // 2. 检查该玩家的 getPendingDiscardCount() 是否大于0。
 //    任一检查失败则返回 false，不修改游戏状态。
@@ -403,7 +403,7 @@ bool Battle::discardCard(int playerIndex, int cardIndex){
     return true;
 }
 
-// REVIEW: 结束指定玩家的当前回合。
+// 结束指定玩家的当前回合。
 // 1. 检查 round > 0、result == ONGOING、玩家下标合法、存活且未结束回合。
 //    若尚未完成主动弃牌或其他检查失败，返回 false，不修改游戏状态。
 // 2. 若为魔法师，调用 effect::trigger_all_marks()，传入全部存活敌人，value 为1。
@@ -460,7 +460,7 @@ bool Battle::endTurn(int playerIndex){
     return true;
 }
 
-// REVIEW: 执行回合结算。
+// 执行回合结算。
 // 1. 遍历所有存活玩家，若本回合攻击次数为0，
 //    触发 TURN_END_WITHOUT_ATTACK 类遗物。
 // 2. 先按顺序结算存活玩家的中毒，再按顺序结算存活敌人的中毒；每次结算后检查胜负。
@@ -504,7 +504,7 @@ void Battle::roundEnd(){
     }
 }
 
-// REVIEW: 执行敌人行动阶段。
+// 执行敌人行动阶段。
 // 1. 清除所有存活敌人的护盾。
 // 2. 按顺序遍历所有存活敌人。
 // 3. 每个敌人行动前调用 refreshEnemyTargets()，获取当前锁定目标并按值复制当前行动列表。
@@ -542,7 +542,7 @@ void Battle::enemyTurn(){
     }
 }
 
-// REVIEW: 检查并更新当前战斗结果，不执行战后结算。
+// 检查并更新当前战斗结果，不执行战后结算。
 // 1. 若战斗已经结束，直接返回已有 result。
 // 2. 若所有玩家均已死亡，将 result 设置为 LOSE。
 // 3. 否则，若所有敌人均已死亡，将 result 设置为 WIN。
@@ -587,7 +587,7 @@ int Battle::getEnemyTargetIndex(int enemyIndex) const{
     return enemyTargetIndices.at(enemyIndex);
 }
 
-// REVIEW: 进行战斗结束结算。
+// 进行战斗结束结算。
 // 若 result 为 WIN 且为单机战斗（仅一名玩家），触发存活玩家的 BATTLE_WIN 类遗物。
 // 仅由 startBattle()、playCard() 或 endTurn() 在本次操作首次结束战斗时调用，避免重复结算。
 void Battle::finishBattle(){
