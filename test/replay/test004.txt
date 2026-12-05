@@ -1,0 +1,102 @@
+seed 9898
+player 1
+node 2
+play 0 0
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+reward 0
+node 3
+play 1 1
+# result 1
+play 2 1
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+expect enemy_hp 1 0
+play 0 0
+# result 1
+expect enemy_hp 0 18
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 8
+play 2 0
+# result 1
+play 2 0
+# result 1
+reward 1
+node 5
+play 1 0
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+expect energy 0
+reward 0
+node 6
+option 1 10
+expect upgraded_count 1
+node 7
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 34
+play 2 0
+# result 1
+expect enemy_hp 0 94
+play 1 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 2 0
+# result 1
+expect enemy_hp 0 54
+play 2 0
+# result 0
+end
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect statewin
