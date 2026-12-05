@@ -1,0 +1,204 @@
+seed 4846
+player 2
+node 2
+play 1 0
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+expect player_hp 64
+play 2 0
+# result 1
+skip
+node 3
+play 0 1
+# result 1
+play 0 1
+# result 1
+play 0 1
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+play 2 1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+discard 1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+expect player_hp 41
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+skip
+node 5
+play 3 0
+# result 1
+play 4 0
+# result 1
+play 4 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 3 0
+# result 1
+expect enemy_hp 0 17
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+skip
+node 6
+option 1 11
+expect upgraded_count 1
+node 7
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 -1
+# result 1
+discard 3
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+expect enemy_hp 0 105
+play 0 -1
+# result 1
+expect energy 2
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 1 -1
+# result 1
+discard 2
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 96
+play 1 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 86
+end
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+expect player_hp 10
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+discard 3
+# result 1
+expect hand_size 3
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect statelose

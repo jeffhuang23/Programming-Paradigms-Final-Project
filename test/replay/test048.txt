@@ -1,0 +1,249 @@
+seed 220
+player 4
+node 1
+play 0 -1
+# result 1
+expect energy 2
+play 0 -1
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 10
+play 2 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+reward 0
+node 3
+play 0 0
+# result 1
+play 0 -1
+# result 1
+play 3 -1
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+expect player_hp 68
+play 0 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+play 0 -1
+# result 1
+expect energy 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+play 0 1
+# result 1
+end
+# result 1
+expect player_hp 52
+play 0 1
+# result 1
+expect enemy_hp 1 5
+play 2 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 1
+# result 1
+reward 0
+node 5
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+play 1 -1
+# result 1
+play 2 -1
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 54
+end
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+reward 0
+node 6
+option 0 -1
+expect player_hp 33
+node 7
+play 0 0
+# result 1
+expect enemy_hp 0 114
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+play 2 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 108
+play 0 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+expect energy 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+expect energy 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 33
+play 0 0
+# result 1
+expect enemy_hp 0 89
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 1 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 61
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect statelose
+expect deck_size 13
