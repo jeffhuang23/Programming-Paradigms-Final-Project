@@ -1,0 +1,128 @@
+seed 8425
+player 3
+node 2
+play 0 -1
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 1 -1
+# result 1
+play 2 -1
+# result 1
+reward 2
+node 3
+play 1 -1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 1 -1
+# result 1
+play 2 1
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+discard 2
+# result 0
+play 2 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+expect player_hp 59
+play 1 -1
+# result 1
+play 2 -1
+# result 1
+reward 2
+node 5
+play 4 -1
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 43
+play 2 -1
+# result 1
+play 1 -1
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 2 -1
+# result 1
+end
+# result 1
+play 4 -1
+# result 1
+play 0 0
+# result 1
+reward 0
+node 6
+option 1 9
+expect upgraded_count 1
+node 7
+play 0 0
+# result 1
+play 0 -1
+# result 1
+expect energy 1
+play 2 -1
+# result 1
+end
+# result 1
+play 2 -1
+# result 1
+play 3 -1
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 2 -1
+# result 1
+expect energy 1
+play 2 -1
+# result 1
+end
+# result 1
+play 4 -1
+# result 1
+expect energy 2
+play 3 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 27
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 4
+play 1 -1
+# result 1
+play 1 -1
+# result 1
+expect statewin
