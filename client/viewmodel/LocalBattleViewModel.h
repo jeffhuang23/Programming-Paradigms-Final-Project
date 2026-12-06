@@ -50,15 +50,27 @@ public:
     }
 
     virtual bool playCard(int cardIndex, int targetIndex = -1) override{
-        return adventure.playCard(cardIndex, targetIndex);
+        if(adventure.playCard(cardIndex, targetIndex)){
+            notifyChange();
+            return true;
+        }
+        return false;
     }
 
     virtual bool discardCard(int cardIndex) override{
-        return adventure.discardCard(cardIndex);
+        if(adventure.discardCard(cardIndex)){
+            notifyChange();
+            return true;
+        }
+        return false;
     }
 
     virtual bool endTurn() override{
-        return adventure.endTurn();
+        if(adventure.endTurn()){
+            notifyChange();
+            return true;
+        }
+        return false;
     }
 };
 } // namespace game::client

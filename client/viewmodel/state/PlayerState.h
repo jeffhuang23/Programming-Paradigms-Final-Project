@@ -4,7 +4,6 @@
 #define PLAYER_STATE_H
 
 #include <deque>
-#include <string>
 #include <variant>
 
 #include "CharacterState.h"
@@ -33,9 +32,6 @@ struct IroncladSpecial {
 };
 
 struct PlayerState : public CharacterState {
-    int id = 0;
-    std::string name;
-    std::string asset;
     int energy = 0;
     int attackTimes = 0;
     int nextEnergyPenalty = 0;
@@ -43,9 +39,6 @@ struct PlayerState : public CharacterState {
 
     PlayerState(const core::Player& player)
         : CharacterState(player),
-          id(player.getId()),
-          name(player.getName()),
-          asset(player.getAsset()),
           energy(player.getEnergy()),
           attackTimes(player.getAttackTimes()),
           nextEnergyPenalty(player.getNextEnergyPenalty()),
