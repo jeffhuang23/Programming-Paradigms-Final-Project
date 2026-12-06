@@ -32,6 +32,8 @@ if(BUILD_CLI)
     add_subdirectory(cli)
 endif()
 
+add_subdirectory(client)
+
 # if(BUILD_TESTS)
 #     enable_testing()
 #     add_subdirectory(tests)
