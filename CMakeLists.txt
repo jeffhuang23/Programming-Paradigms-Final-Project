@@ -44,6 +44,11 @@ if(BUILD_CLI)
     add_subdirectory(cli)
 endif()
 
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()
+
 # if(BUILD_TESTS)
 #     enable_testing()
 #     add_subdirectory(tests)
