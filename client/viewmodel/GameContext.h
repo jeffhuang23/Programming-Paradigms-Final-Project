@@ -17,6 +17,8 @@ private:
 
 public:
     GameContext() = default;
+    GameContext(const GameContext&) = delete;
+    GameContext& operator=(const GameContext&) = delete;
     void startLocalGame(int playerID) {
         session = std::make_unique<LocalGameSession>(database, playerID);
     }

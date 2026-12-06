@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "ObservableViewModel.h"
 #include "adventure/MapNode.h"
 #include "card/Card.h"
 #include "state/EventState.h"
@@ -19,7 +20,7 @@
 #include "state/PlayerState.h"
 
 namespace game::client {
-class AdventureViewModel {
+class AdventureViewModel: public ObservableViewModel {
 private:
     core::Adventure& adventure;
     const core::GameDatabase& database;
@@ -89,6 +90,7 @@ public:
 
     void selectNode(int nodeID){
         adventure.selectNode(nodeID);
+        notifyChange();
     }
 
     EventState getEventState() const{
@@ -97,6 +99,7 @@ public:
 
     void selectOption(int optionIndex, int cardIndex = -1){
         adventure.selectOption(optionIndex, cardIndex);
+        notifyChange();
     }
 
     std::vector<CardState> getRewards() const{
@@ -114,10 +117,12 @@ public:
 
     void selectReward(int index){
         adventure.selectReward(index);
+        notifyChange();
     }
 
     void skipReward(){
         adventure.skipReward();
+        notifyChange();
     }
 
     std::vector<std::pair<int, CardState>> getUpgradeableCards() const{
