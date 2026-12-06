@@ -22,6 +22,7 @@ void SceneRouter::showScene() {
     }
     auto* scene = T::create();
     scene->bind(context, *this);
+    scene->refresh();
     if (current) {
         director->replaceScene(scene);
     }
