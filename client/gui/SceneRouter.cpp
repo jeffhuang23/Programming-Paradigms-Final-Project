@@ -3,7 +3,6 @@
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"
 #include "adventure/Adventure.h"
-#include "gui/scene/BaseScene.h"
 #include "gui/scene/BattleScene.h"
 #include "gui/scene/CharacterSelectScene.h"
 #include "gui/scene/EventScene.h"
@@ -92,6 +91,11 @@ void SceneRouter::startLocalGame(int playerID){
     selectingCharacter = false;
     context.getLocalSession().getAdventureViewModel().setOnChange([this]{run();});
     context.getLocalSession().getBattleViewModel().setOnChange([this]{run();});
+    run();
+}
+
+void SceneRouter::showMainMenu(){
+    selectingCharacter = false;
     run();
 }
 } // namespace game::client
