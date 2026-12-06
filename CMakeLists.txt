@@ -23,7 +23,7 @@ if(BUILD_CLIENT)
     if(APPLE)
         enable_language(OBJC OBJCXX)
     endif()
-
+    add_subdirectory(client)
     add_subdirectory(third_party)
 endif()
 add_subdirectory(core)
@@ -31,8 +31,6 @@ add_subdirectory(core)
 if(BUILD_CLI)
     add_subdirectory(cli)
 endif()
-
-add_subdirectory(client)
 
 # if(BUILD_TESTS)
 #     enable_testing()
