@@ -28,6 +28,14 @@ if(BUILD_CLIENT)
 endif()
 add_subdirectory(core)
 
+if(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR
+        "Cocos2d-x 4.0 requires x86 on Windows "
+        "with the bundled prebuilt libraries. "
+        "Please use an x86-targeting MSVC toolchain."
+    )
+endif()
+
 if(BUILD_CLI)
     add_subdirectory(cli)
 endif()
