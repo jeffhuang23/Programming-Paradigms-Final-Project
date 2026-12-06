@@ -1,0 +1,29 @@
+// CardState.h
+
+#ifndef CARD_STATE_H
+#define CARD_STATE_H
+
+#include "card/Card.h"
+#include <string>
+namespace game::client {
+struct CardState {
+    int id;
+    std::string name;
+    std::string asset;
+    std::string description;
+    std::string cost;
+    core::CardType type;
+    bool exhaust;
+    CardState(const core::CardInstance& card)
+        : id(card.getId()),
+          name(card.getName() + (card.isUpgraded() ? "+" : "")),
+          asset(card.getAsset()),
+          description(card.getDescription()),
+          cost(card.getCostType() == core::CostType::ALL_ENERGY ? "X" : std::to_string(card.getCost())),
+          type(card.getCardType()),
+          exhaust(card.shouldExhaust()) {
+    }
+};
+} // namespace game::client
+
+#endif
