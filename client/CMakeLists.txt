@@ -22,3 +22,7 @@ target_link_libraries(game_client PRIVATE
     game::core
     cocos2d
 )
+
+if(WIN32)
+    cocos_copy_target_dll(game_client)
+endif()

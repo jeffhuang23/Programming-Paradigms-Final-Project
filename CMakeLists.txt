@@ -13,6 +13,14 @@ option(BUILD_SERVER "Build game server" ON)
 option(BUILD_TESTS "Build unit tests" ON)
 option(BUILD_CLI "Build cli tools" ON)
 
+if(BUILD_CLIENT AND WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR
+        "Cocos2d-x 4.0 requires x86 on Windows "
+        "with the bundled prebuilt libraries. "
+        "Please use an x86-targeting MSVC toolchain."
+    )
+endif()
+
 find_package(asio CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
@@ -23,8 +31,8 @@ if(BUILD_CLIENT)
     if(APPLE)
         enable_language(OBJC OBJCXX)
     endif()
-    add_subdirectory(client)
     add_subdirectory(third_party)
+    add_subdirectory(client)
 endif()
 add_subdirectory(core)
 
