@@ -8,6 +8,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 option(BUILD_CLIENT "Build game client" ON)
 option(BUILD_SERVER "Build game server" ON)
 option(BUILD_TESTS "Build unit tests" ON)
