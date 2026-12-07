@@ -1,7 +1,11 @@
+find_package(spdlog CONFIG REQUIRED)
+
 add_library(game_core STATIC)
 
 target_include_directories(game_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(game_core PUBLIC nlohmann_json::nlohmann_json)
+
+target_link_libraries(game_core PUBLIC nlohmann_json::nlohmann_json spdlog::spdlog)
+
 target_sources(game_core PRIVATE
     data/EnemyDefinition.h
     data/PlayerDefinition.h
@@ -52,5 +56,6 @@ target_sources(game_core PRIVATE
     adventure/MapNode.cpp
     adventure/Adventure.h
     adventure/Adventure.cpp
+    utils/Logger.h
 )
 add_library(game::core ALIAS game_core)

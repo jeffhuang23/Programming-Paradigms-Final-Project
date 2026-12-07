@@ -419,10 +419,7 @@ bool Battle::discardCard(int playerIndex, int cardIndex) {
 // 8. 调用 roundEnd()，若战斗结束则调用 finishBattle() 并返回 true。
 // 9. 调用 roundBegin()，准备下一回合，返回 true。
 bool Battle::endTurn(int playerIndex) {
-    if (round <= 0 || result != BattleResult::ONGOING) {
-        return false;
-    }
-    if (playerIndex < 0 || static_cast<std::size_t>(playerIndex) >= players.size()) {
+    if (result != BattleResult::ONGOING) {
         return false;
     }
     Player* player = players[playerIndex];
