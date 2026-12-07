@@ -1,0 +1,30 @@
+add_executable(game_server
+    auth/Auth.cpp)
+
+find_package(httplib CONFIG REQUIRED)
+find_package(OpenSSL REQUIRED)
+
+target_sources(game_server PRIVATE
+    database/Database.cpp
+    database/User.h
+    database/Database.h
+    database/UserRepository.h
+    database/UserRepository.cpp
+    auth/Auth.h
+    auth/Auth.cpp
+)
+
+target_include_directories(game_server PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_link_libraries(game_server PRIVATE
+    game::core
+    asio::asio
+    SQLiteCpp
+    nlohmann_json::nlohmann_json
+    spdlog::spdlog
+    httplib::httplib
+    OpenSSL::SSL
+    OpenSSL::Crypto
+)

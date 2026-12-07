@@ -49,6 +49,10 @@ if(BUILD_TESTS)
     add_subdirectory(test)
 endif()
 
+if(BUILD_SERVER)
+    add_subdirectory(server)
+endif()
+
 # if(BUILD_TESTS)
 #     enable_testing()
 #     add_subdirectory(tests)
