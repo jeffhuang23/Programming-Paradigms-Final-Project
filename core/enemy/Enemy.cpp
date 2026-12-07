@@ -6,6 +6,7 @@
 #include "entity/Character.h"
 #include "effect/Effect.h"
 #include "data/EnemyDefinition.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 // 根据 EnemyDefinition 构造敌人实例。
@@ -56,6 +57,7 @@ void Enemy::loseHP(int value) {
         enrage.clear();
         nextActionIndex = 0;
         enraged = true;
+        logger::log->info("[Enemy] {} (id={}) enraged: HP={}/{}", getName(), getId(), getCurrentHP(), getMaxHP());
     }
 }
 
@@ -74,6 +76,7 @@ void Enemy::nextAction() {
     if (nextActionIndex >= static_cast<int>(actions.size())) {
         nextActionIndex = 0;
     }
+    logger::log->debug("[Enemy] {} (id={}) next action index={}", getName(), getId(), nextActionIndex);
 }
 
 // 返回当前敌人是否处于狂暴状态。

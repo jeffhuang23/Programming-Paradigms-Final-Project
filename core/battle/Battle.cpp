@@ -27,6 +27,7 @@ Battle::Battle(const std::vector<Player*>& players, const std::vector<Enemy>& en
 // 敌人的行动内容由 getCurrentAction() 提供，无需额外存储副本。
 void Battle::roundBegin() {
     ++round;
+    logger::log->info("[Battle] Round {} started", round);
     for (std::size_t i = 0; i < playerIsEnd.size(); ++i) {
         playerIsEnd[i] = false;
     }
@@ -82,6 +83,7 @@ void Battle::startBattle() {
     for (Player* player : players) {
         player->initialBattle();
     }
+    logger::log->info("[Battle] Battle started: players={}, enemies={}", players.size(), enemies.size());
     if (checkBattleResult() != BattleResult::ONGOING) {
         finishBattle();
         return;
@@ -117,6 +119,7 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
                 continue;
             }
             if (trigger == RelicTrigger::BATTLE_WIN) {
+                logger::log->debug("[Battle] Relic {} triggered by {}: trigger={}, effect={}", relic.getId(), player.getId(), static_cast<int>(trigger), static_cast<int>(relicEffect.effect.getType()));
                 relicEffect.effect.execute(player, {&player});
                 continue;
             }
@@ -142,6 +145,7 @@ void Battle::triggerRelics(Player& player, RelicTrigger trigger, int targetIndex
                     resolvedTarget = aliveEnemyIndices[dist(random::engine)];
                 }
             }
+            logger::log->debug("[Battle] Relic {} triggered by {}: trigger={}, effect={}", relic.getId(), player.getId(), static_cast<int>(trigger), static_cast<int>(relicEffect.effect.getType()));
             executeEffect(player, relicEffect.effect, resolvedTarget);
             if (result != BattleResult::ONGOING) {
                 return;
@@ -267,6 +271,7 @@ void Battle::executeEffect(Character& source, const Effect& effect, int targetIn
             }
             }
         }
+        logger::log->debug("[Battle] Execute effect {}: source={}, value={}, targets={}, repeat={}/{}", static_cast<int>(effectType), source.getName(), effect.getValue(), resolvedTargets.size(), i + 1, repeatCount);
         effect.execute(source, resolvedTargets);
         resolveReactions();
         checkBattleResult();
@@ -299,6 +304,7 @@ void Battle::resolveReactions() {
                 aliveEnemies.push_back(&enemy);
             }
         }
+        logger::log->debug("[Battle] Static discharge: player={}, marks={}", mage->getId(), pendingCount);
         effect::generate_lightning(*mage, aliveEnemies, pendingCount);
     }
 }
@@ -363,6 +369,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
     int energySpent = (cardRef.getCostType() == CostType::ALL_ENERGY) ? player->getEnergy() : cardRef.getCost();
     player->consumeEnergy(energySpent);
     CardInstance playedCard = player->takeCard(cardIndex);
+    logger::log->info("[Battle] Player {} played card {} (id={}, name={}) targeting {} in round {}, energy spent={}", playerIndex, cardIndex, playedCard.getId(), playedCard.getName(), targetIndex, round, energySpent);
 
     for (const Effect& effect : playedCard.getEffects()) {
         executeEffect(*player, effect, targetIndex, energySpent);
@@ -388,7 +395,6 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
     else {
         refreshEnemyTargets();
     }
-    logger::log->info("[Battle] Player {} played card {} targeting {}", playerIndex, cardIndex, targetIndex);
     return true;
 }
 
@@ -486,6 +492,7 @@ bool Battle::endTurn(int playerIndex) {
 // 4. 调用所有存活玩家的 roundEnd()。
 // 每次遗物或中毒效果结算后若战斗结束，立即返回；不在此调用 finishBattle()。
 void Battle::roundEnd() {
+    logger::log->info("[Battle] Round {} ending", round);
     for (Player* player : players) {
         if (player->isAlive() && player->getAttackTimes() == 0) {
             triggerRelics(*player, RelicTrigger::TURN_END_WITHOUT_ATTACK);
@@ -532,6 +539,7 @@ void Battle::roundEnd() {
 // 6. 若敌人仍存活且本组行动期间未进入狂暴，调用 nextAction() 推进序列。
 // 狂暴后的新行动从 getCurrentAction() 获取，若本组行动期间进入狂暴则保留新序列的第一个行动。
 void Battle::enemyTurn() {
+    logger::log->info("[Battle] Enemy turn in round {}", round);
     for (Enemy& enemy : enemies) {
         if (enemy.isAlive()) {
             enemy.clearBlock();
@@ -545,6 +553,7 @@ void Battle::enemyTurn() {
         int lockedTarget = enemyTargetIndices[i];
         bool wasEnraged = enemies[i].isEnraged();
         std::vector<Effect> currentAction = enemies[i].getCurrentAction();
+        logger::log->info("[Battle] Enemy {} (id={}) acts: target={}, effects={}", i, enemies[i].getId(), lockedTarget, currentAction.size());
         for (const Effect& effect : currentAction) {
             if (!enemies[i].isAlive()) {
                 break;
@@ -609,6 +618,7 @@ int Battle::getEnemyTargetIndex(int enemyIndex) const {
 // 若 result 为 WIN 且为单机战斗（仅一名玩家），触发存活玩家的 BATTLE_WIN 类遗物。
 // 仅由 startBattle()、playCard() 或 endTurn() 在本次操作首次结束战斗时调用，避免重复结算。
 void Battle::finishBattle() {
+    logger::log->info("[Battle] Battle finished: {}, rounds={}", result == BattleResult::WIN ? "WIN" : "LOSE", round);
     if (result == BattleResult::WIN && players.size() == 1 && players[0]->isAlive()) {
         triggerRelics(*players[0], RelicTrigger::BATTLE_WIN);
     }

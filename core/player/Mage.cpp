@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "player/Mage.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 // 生成一个指定类型的元素印记。
@@ -13,10 +14,12 @@ namespace game::core {
 std::optional<MarkType> Mage::generateMark(MarkType markType) {
     if (marks.size() < maxMark) {
         marks.push_back(markType);
+        logger::log->debug("[Mage] Generated mark {}: count={}", static_cast<int>(markType), marks.size());
         return std::nullopt;
     }
     std::optional<MarkType> oldMark = popMark();
     marks.push_back(markType);
+    logger::log->debug("[Mage] Generated mark {} after removing oldest: count={}", static_cast<int>(markType), marks.size());
     return oldMark;
 }
 
@@ -27,6 +30,7 @@ std::optional<MarkType> Mage::popMark() {
     }
     MarkType oldMark = marks.front();
     marks.pop_front();
+    logger::log->debug("[Mage] Removed mark {}: count={}", static_cast<int>(oldMark), marks.size());
     return oldMark;
 }
 
@@ -51,6 +55,7 @@ int Mage::consumePendingLightning() {
 // 将 value 累加至 staticDischarge，表示本回合每次受到攻击时生成的闪电印记数量。
 void Mage::applyStaticDischarge(int value) {
     staticDischarge += value;
+    logger::log->debug("[Mage] Static discharge: delta={}, current={}", value, staticDischarge);
 }
 
 // 获取当前成员的印记列表

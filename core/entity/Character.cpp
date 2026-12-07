@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "entity/Character.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 // 对角色施加攻击伤害。
@@ -15,6 +16,7 @@ void Character::applyDamage(double value) {
         value *= 1.5;
     }
     int finalDamage = std::max(0, static_cast<int>(std::floor(value)));
+    logger::log->debug("[Character] {} (id={}) receives damage: damage={}, block={}", getName(), getId(), finalDamage, block);
     if (block >= finalDamage) {
         block -= finalDamage;
     }
@@ -28,6 +30,7 @@ void Character::applyDamage(double value) {
 // 为角色增加value点护盾
 void Character::applyBlock(int value) {
     block += value;
+    logger::log->debug("[Character] {} (id={}) Block: delta={}, current={}", getName(), getId(), value, block);
 }
 
 // 为存活角色恢复 value 点生命值。
@@ -36,38 +39,47 @@ void Character::applyHeal(int value) {
     if (!isAlive()) {
         return;
     }
+    const int oldHP = currentHP;
     currentHP = std::min(maxHP, currentHP + value);
+    logger::log->debug("[Character] {} (id={}) healed: HP {} -> {}", getName(), getId(), oldHP, currentHP);
 }
 
 // 直接扣除 value 点生命值，不经过护盾及伤害修正。注意校验 currentHP 非负。
 void Character::loseHP(int value) {
+    const int oldHP = currentHP;
     currentHP = std::max(0, currentHP - value);
+    logger::log->debug("[Character] {} (id={}) lost HP: {} -> {}", getName(), getId(), oldHP, currentHP);
 }
 
 // 为角色增加value点力量
 void Character::applyStrength(int value) {
     strength += value;
+    logger::log->debug("[Character] {} (id={}) Strength: delta={}, current={}", getName(), getId(), value, strength);
 }
 
 // 为角色增加value点虚弱
 void Character::applyWeak(int value) {
     weak += value;
+    logger::log->debug("[Character] {} (id={}) Weak: delta={}, current={}", getName(), getId(), value, weak);
 }
 
 // 为角色增加value点易伤
 void Character::applyVulnerable(int value) {
     vulnerable += value;
+    logger::log->debug("[Character] {} (id={}) Vulnerable: delta={}, current={}", getName(), getId(), value, vulnerable);
 }
 
 // 当前中毒层数乘以value
 void Character::multiplyPoison(int value) {
     poison *= value;
+    logger::log->debug("[Character] {} (id={}) Poison multiplied by {}: current={}", getName(), getId(), value, poison);
 }
 
 // 清除当前角色的中毒层数，并返回清零之前的中毒层数
 int Character::consumePoison() {
     int previousPoison = poison;
     poison = 0;
+    logger::log->debug("[Character] {} (id={}) consumed {} poison", getName(), getId(), previousPoison);
     return previousPoison;
 }
 
@@ -104,6 +116,7 @@ int Character::getPoisonBonus() const {
 // 对当前角色施加value点中毒
 void Character::applyPoison(int value) {
     poison += value;
+    logger::log->debug("[Character] {} (id={}) Poison: delta={}, current={}", getName(), getId(), value, poison);
 }
 
 // 获取角色最大血量
@@ -115,6 +128,7 @@ int Character::getMaxHP() const {
 void Character::applyMaxHP(int value) {
     maxHP += value;
     currentHP += value;
+    logger::log->debug("[Character] {} (id={}) Max HP: delta={}, maxHP={}, HP={}", getName(), getId(), value, maxHP, currentHP);
 }
 
 // 获取角色当前血量
@@ -123,7 +137,9 @@ int Character::getCurrentHP() const {
 }
 
 // 清除护盾
+
 void Character::clearBlock() {
+    logger::log->debug("[Character] {} (id={}) cleared block: {}", getName(), getId(), block);
     block = 0;
 }
 
@@ -141,6 +157,7 @@ void Character::resetBattleStatus() {
 void Character::decayStatus() {
     weak = std::max(0, weak - 1);
     vulnerable = std::max(0, vulnerable - 1);
+    logger::log->debug("[Character] {} (id={}) status decayed: weak={}, vulnerable={}", getName(), getId(), weak, vulnerable);
 }
 
 // 结算当前角色的中毒效果。
@@ -152,6 +169,7 @@ void Character::settlePoison() {
     if (isAlive() && poison > 0) {
         loseHP(poison);
         --poison;
+        logger::log->debug("[Character] {} (id={}) poison settled: remaining={}", getName(), getId(), poison);
     }
 }
 
