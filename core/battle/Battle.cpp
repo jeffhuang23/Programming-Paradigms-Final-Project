@@ -9,6 +9,7 @@
 #include "effect/EffectFunctions.h"
 #include "player/Mage.h"
 #include "relic/Relic.h"
+#include "utils/Logger.h"
 #include "utils/Random.h"
 
 namespace game::core {
@@ -314,21 +315,26 @@ void Battle::resolveReactions() {
 // 8. 成功接受并执行本次操作返回 true，包括操作导致战斗结束的情况。
 bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
     if (round <= 0 || result != BattleResult::ONGOING) {
+        logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
         return false;
     }
     if (playerIndex < 0 || static_cast<std::size_t>(playerIndex) >= players.size()) {
+        logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
         return false;
     }
     Player* player = players[playerIndex];
     if (!player->isAlive() || playerIsEnd[playerIndex] || player->getPendingDiscardCount() > 0) {
+        logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
         return false;
     }
     const std::vector<CardInstance>& hand = player->getHand();
     if (cardIndex < 0 || static_cast<std::size_t>(cardIndex) >= hand.size()) {
+        logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
         return false;
     }
     const CardInstance& cardRef = hand[cardIndex];
     if (cardRef.getCostType() == CostType::FIXED && player->getEnergy() < cardRef.getCost()) {
+        logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
         return false;
     }
     for (const Effect& effect : cardRef.getEffects()) {
@@ -340,6 +346,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
         if (effectType == EffectType::EVOKE_MARK) {
             Mage* mage = dynamic_cast<Mage*>(player);
             if (mage != nullptr && mage->getMarks().empty()) {
+                logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
                 return false;
             }
         }
@@ -347,6 +354,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
             if (targetIndex < 0 ||
                 static_cast<std::size_t>(targetIndex) >= enemies.size() ||
                 !enemies[targetIndex].isAlive()) {
+                logger::log->info("[Battle] Player {} failed to play card {} targeting {}", playerIndex, cardIndex, targetIndex);
                 return false;
             }
         }
@@ -380,6 +388,7 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
     else {
         refreshEnemyTargets();
     }
+    logger::log->info("[Battle] Player {} played card {} targeting {}", playerIndex, cardIndex, targetIndex);
     return true;
 }
 
@@ -391,19 +400,24 @@ bool Battle::playCard(int playerIndex, int cardIndex, int targetIndex) {
 // 仅限制需要弃牌的玩家，不影响其他玩家的操作。
 bool Battle::discardCard(int playerIndex, int cardIndex) {
     if (round <= 0 || result != BattleResult::ONGOING) {
+        logger::log->info("[Battle] Player {} failed to discard card {}", playerIndex, cardIndex);
         return false;
     }
     if (playerIndex < 0 || static_cast<std::size_t>(playerIndex) >= players.size()) {
+        logger::log->info("[Battle] Player {} failed to discard card {}", playerIndex, cardIndex);
         return false;
     }
     Player* player = players[playerIndex];
     if (!player->isAlive() || playerIsEnd[playerIndex] || player->getPendingDiscardCount() <= 0) {
+        logger::log->info("[Battle] Player {} failed to discard card {}", playerIndex, cardIndex);
         return false;
     }
     if (cardIndex < 0 || static_cast<std::size_t>(cardIndex) >= player->getHand().size()) {
+        logger::log->info("[Battle] Player {} failed to discard card {}", playerIndex, cardIndex);
         return false;
     }
     player->discardCard(cardIndex);
+    logger::log->info("[Battle] Player {} discarded card {}", playerIndex, cardIndex);
     return true;
 }
 
@@ -420,10 +434,12 @@ bool Battle::discardCard(int playerIndex, int cardIndex) {
 // 9. 调用 roundBegin()，准备下一回合，返回 true。
 bool Battle::endTurn(int playerIndex) {
     if (result != BattleResult::ONGOING) {
+        logger::log->info("[Battle] Player {} failed to end turn in round {}", playerIndex, round);
         return false;
     }
     Player* player = players[playerIndex];
     if (!player->isAlive() || playerIsEnd[playerIndex] || player->getPendingDiscardCount() > 0) {
+        logger::log->info("[Battle] Player {} failed to end turn in round {}", playerIndex, round);
         return false;
     }
     Mage* mage = dynamic_cast<Mage*>(player);
@@ -438,6 +454,7 @@ bool Battle::endTurn(int playerIndex) {
     }
     player->decayStatus();
     playerIsEnd[playerIndex] = true;
+    logger::log->info("[Battle] Player {} ended turn in round {}", playerIndex, round);
     if (checkBattleResult() != BattleResult::ONGOING) {
         finishBattle();
         return true;

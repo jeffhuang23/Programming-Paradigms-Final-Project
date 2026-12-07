@@ -122,11 +122,7 @@ void Adventure::startEvent(int eventID) {
 bool Adventure::playCard(int cardIndex, int targetIndex) {
     bool result = battle->playCard(0, cardIndex, targetIndex);
     if (result) {
-        logger::log->info("[Adventure] Succeed in playing card {} to {}", cardIndex, targetIndex);
         checkBattleResult();
-    }
-    else {
-        logger::log->info("[Adventure] Failed to play card {} to {}", cardIndex, targetIndex);
     }
     return result;
 }
@@ -134,14 +130,7 @@ bool Adventure::playCard(int cardIndex, int targetIndex) {
 // 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard()
 // 的返回值。
 bool Adventure::discardCard(int cardIndex) {
-    bool result = battle->discardCard(0, cardIndex);
-    if (result) {
-        logger::log->info("[Adventure] Succeed in discarding card {}", cardIndex);
-    }
-    else {
-        logger::log->info("[Adventure] Failed to discard card {}", cardIndex);
-    }
-    return result;
+    return battle->discardCard(0, cardIndex);
 }
 
 // 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用
@@ -150,10 +139,6 @@ bool Adventure::endTurn() {
     bool result = battle->endTurn(0);
     if (result) {
         checkBattleResult();
-        logger::log->info("[Adventure] Succeed in ending turn");
-    }
-    else {
-        logger::log->info("[Adventure] Failed to end turn");
     }
     return result;
 }
