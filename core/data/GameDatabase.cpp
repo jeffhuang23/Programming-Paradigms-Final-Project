@@ -7,17 +7,20 @@
 #include <unordered_map>
 
 #include "data/GameDatabase.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 
 template <typename DefinitionType>
 static void loadData(std::string path, std::string key, std::unordered_map<int, DefinitionType>& definitions) {
+    logger::log->debug("[GameDatabase] Loading {}", path);
     std::ifstream file(path);
     nlohmann::json data;
     file >> data;
     for (auto item : data.at(key)) {
         definitions[item.at("id").get<int>()] = item.get<DefinitionType>();
     }
+    logger::log->info("[GameDatabase] Loaded {}: count={}, path={}", key, definitions.size(), path);
 }
 
 // 加载游戏所需的全部静态数据。

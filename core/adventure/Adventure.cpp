@@ -9,6 +9,7 @@
 #include "player/Mage.h"
 #include "player/Silent.h"
 #include "player/Watcher.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 
@@ -35,6 +36,7 @@ Adventure::Adventure(const GameDatabase& database, int playerID)
     for (const auto& entry : database.getMapDefinitions()) {
         map.emplace_back(entry.second);
     }
+    logger::log->info("[Adventure] Create adventure with playerID {}", playerID);
 }
 
 // 获取当前可以进入的地图节点 ID。
@@ -68,6 +70,7 @@ void Adventure::selectNode(int nodeID) {
     for (const auto& node : map) {
         if (node.getID() == nodeID) {
             currentNodeID = nodeID;
+            logger::log->info("[Adventure] Enter node {}", nodeID);
             int typeID = node.randomTypeID();
             if (node.getType() == MapNodeType::ENCOUNTER) {
                 startBattle(typeID);
@@ -90,6 +93,7 @@ void Adventure::selectNode(int nodeID) {
 // 6. 调用 battle->startBattle()。
 // 7. 调用 checkBattleResult() 检查战斗结果。
 void Adventure::startBattle(int encounterID) {
+    logger::log->info("[Adventure] Start Battle with encounterID {}", encounterID);
     Encounter encounter(database.getEncounterDefinition(encounterID));
     encounterType = encounter.getType();
     std::vector<Enemy> enemies;
@@ -108,6 +112,7 @@ void Adventure::startBattle(int encounterID) {
 // 2. 使用 event.emplace() 构造 Event。
 // 3. 将 state 设置为 EVENT。
 void Adventure::startEvent(int eventID) {
+    logger::log->info("[Adventure] Start Event with eventID {}", eventID);
     event.emplace(database.getEventDefinition(eventID));
     state = AdventureState::EVENT;
 }
@@ -125,8 +130,7 @@ bool Adventure::playCard(int cardIndex, int targetIndex) {
 // 调用 Battle::discardCard()，玩家下标固定为 0。返回 Battle::discardCard()
 // 的返回值。
 bool Adventure::discardCard(int cardIndex) {
-    bool result = battle->discardCard(0, cardIndex);
-    return result;
+    return battle->discardCard(0, cardIndex);
 }
 
 // 调用 Battle::endTurn()，玩家下标固定为 0。操作成功后调用
@@ -156,12 +160,15 @@ void Adventure::checkBattleResult() {
     }
     else if (result == BattleResult::LOSE) {
         state = AdventureState::LOSE;
+        logger::log->info("[Adventure] Battle lost");
     }
     else if (result == BattleResult::WIN) {
         if (encounterType == EncounterType::BOSS) {
             state = AdventureState::WIN;
+            logger::log->info("[Adventure] Boss battle won");
         }
         else if (encounterType == EncounterType::ELITE || encounterType == EncounterType::NORMAL) {
+            logger::log->info("[Adventure] Battle won, entering reward stage");
             if (encounterType == EncounterType::ELITE) {
                 player->randomRelics(1);
             }
@@ -177,6 +184,7 @@ void Adventure::checkBattleResult() {
 // 2. 调用 event.reset()，销毁当前 Event。
 // 3. 若玩家仍然存活，将 state 设置为 MAP；否则将 state 设置为 LOSE。
 void Adventure::selectOption(int optionIndex, int cardIndex) {
+    logger::log->info("[Adventure] Select event option {}", optionIndex);
     event->selectOption(*player, optionIndex, cardIndex);
     event.reset();
     if (player->isAlive()) {
@@ -194,6 +202,7 @@ void Adventure::selectOption(int optionIndex, int cardIndex) {
 // 4. 将 state 设置为 MAP。
 void Adventure::selectReward(int index) {
     int cardID = rewardCards.at(index);
+    logger::log->info("[Adventure] Select reward: index={}, cardID={}", index, cardID);
     player->addCard(cardID);
     rewardCards.clear();
     state = AdventureState::MAP;
@@ -202,6 +211,7 @@ void Adventure::selectReward(int index) {
 // 跳过本次卡牌奖励。
 // 清空 rewardCards，将 state 设置为 MAP。
 void Adventure::skipReward() {
+    logger::log->info("[Adventure] Skip reward");
     rewardCards.clear();
     state = AdventureState::MAP;
 }

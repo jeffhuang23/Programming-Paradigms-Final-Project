@@ -1,6 +1,7 @@
 // Watcher.cpp
 
 #include "player/Watcher.h"
+#include "utils/Logger.h"
 
 namespace game::core {
 // 获取观者当前状态
@@ -30,6 +31,7 @@ void Watcher::changeStatus(WatcherStatus status) {
     if (currentStatus == WatcherStatus::CALM) {
         applyEnergy(2);
     }
+    logger::log->debug("[Watcher] Stance: {} -> {}", static_cast<int>(currentStatus), static_cast<int>(status));
     currentStatus = status;
     statusChangeTime += 1;
 }
