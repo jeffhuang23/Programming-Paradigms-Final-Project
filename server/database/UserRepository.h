@@ -1,0 +1,32 @@
+// UserRepository.h
+
+#ifndef USER_REPOSITORY_H
+#define USER_REPOSITORY_H
+
+#include <SQLiteCpp/SQLiteCpp.h>
+
+#include <optional>
+#include <string>
+
+#include "database/Database.h"
+#include "database/User.h"
+
+namespace game::server {
+class UserRepository {
+private:
+    Database& db;
+
+public:
+    UserRepository(Database& db);
+    bool addUser(const std::string& username, const std::string& passwordHash);
+    std::optional<User> findByUserName(const std::string& username);
+    std::optional<User> findByID(int id);
+    std::optional<User> findByToken(const std::string& token);
+    bool updateToken(int id, const std::string& token);
+    bool clearToken(int id);
+    bool updatePassword(int id, const std::string& passwordHash);
+    bool deleteUser(int id);
+};
+} // namespace game::server
+
+#endif

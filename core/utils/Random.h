@@ -1,7 +1,13 @@
+// Random.h
+
+// https://chatgpt.com/s/t_6b16944fc2e88191817ce94aeb6107e4
+// 除了 Adventure.cpp 外所有 log 均由 Chatgpt 生成，由人工进行核验
+
 #ifndef RANDOM
 #define RANDOM
 
 #include <random>
+
 #include "utils/Logger.h"
 
 namespace game::core::random {
