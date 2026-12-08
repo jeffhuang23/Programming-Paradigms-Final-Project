@@ -22,12 +22,12 @@ std::string hashPassword(const std::string& password) {
             sizeof(hash),
             hash
         ) != 1) {
-        core::logger::log->error("Failed to generate token");
+        core::logger::log->error("Failed to hash password");
         throw std::runtime_error("");
     }
     const char* hex = "0123456789abcdef";
     std::string passwordHash = salt; // 前 32 位为salt
-    for (auto byte : hash) { // 后 64 位为密码哈希值
+    for (auto byte : hash) {         // 后 64 位为密码哈希值
         passwordHash += hex[byte >> 4];
         passwordHash += hex[byte & 0x0F];
     }
@@ -35,6 +35,9 @@ std::string hashPassword(const std::string& password) {
 }
 
 bool verifyPassword(const std::string& passwordHash, const std::string& password) {
+    if (passwordHash.size() != 96){
+        return false;
+    }
     std::string salt = passwordHash.substr(0, 32);
     unsigned char hash[32];
     if (PKCS5_PBKDF2_HMAC(
@@ -47,7 +50,7 @@ bool verifyPassword(const std::string& passwordHash, const std::string& password
             sizeof(hash),
             hash
         ) != 1) {
-        core::logger::log->error("Failed to generate token");
+        core::logger::log->error("Failed to hash password");
         throw std::runtime_error("");
     }
     const char* hex = "0123456789abcdef";
@@ -56,7 +59,7 @@ bool verifyPassword(const std::string& passwordHash, const std::string& password
         hashed += hex[byte >> 4];
         hashed += hex[byte & 0x0F];
     }
-    return CRYPTO_memcmp(hashed.data(), passwordHash.data()+32, 64) == 0;
+    return CRYPTO_memcmp(hashed.data(), passwordHash.data() + 32, 64) == 0; // 使用密码学安全的等时比较
 }
 
 std::string generateToken() {

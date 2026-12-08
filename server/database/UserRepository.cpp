@@ -20,14 +20,15 @@ UserRepository::UserRepository(Database& db) : db(db) {
         ))");
 }
 
-bool UserRepository::addUser(const std::string& username, const std::string& passwordHash) {
+bool UserRepository::addUser(const std::string& username, const std::string& passwordHash, const std::string& token) {
     SQLite::Statement query(db.getConnection(),R"(
-        INSERT INTO users (username, password_hash)
-        VALUES (?, ?)
+        INSERT INTO users (username, password_hash, token)
+        VALUES (?, ?, ?)
         ON CONFLICT(username) DO NOTHING
     )");
     query.bind(1,username);
     query.bind(2,passwordHash);
+    query.bind(3,token);
     return query.exec() == 1;
 }
 
@@ -80,9 +81,9 @@ bool UserRepository::updateToken(int id, const std::string& token){
     return query.exec() == 1;
 }
 
-bool UserRepository::clearToken(int id){
-    SQLite::Statement query(db.getConnection(), "UPDATE users SET token = NULL WHERE id = ?");
-    query.bind(1,id);
+bool UserRepository::clearToken(const std::string& token){
+    SQLite::Statement query(db.getConnection(), "UPDATE users SET token = NULL WHERE token = ?");
+    query.bind(1,token);
     return query.exec() == 1;
 }
 
