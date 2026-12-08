@@ -309,10 +309,10 @@ inline cocos2d::Node* createDeckOverlay(
                 if (auto* art = cocos2d::Sprite::create(artPath)) {
                     const auto asz = art->getContentSize();
                     if (asz.width > 0.0f && asz.height > 0.0f) {
-                        const float s = std::min(150.0f / asz.width, 82.0f / asz.height);
+                        const float s = std::min(140.0f / asz.width, 74.0f / asz.height);
                         art->setScale(s);
                     }
-                    art->setPosition(cardW * 0.5f, cardH - 58.0f);
+                    art->setPosition(cardW * 0.5f, cardH - 82.0f);
                     item->addChild(art);
                 }
             }
@@ -341,8 +341,8 @@ inline cocos2d::Node* createDeckOverlay(
             const std::string descText = card.exhaust ? (card.description + " [消耗]") : card.description;
             auto* descLbl = cocos2d::Label::createWithSystemFont(descText, defaultFont(), 13.0f);
             descLbl->setColor(cocos2d::Color3B(220, 224, 235));
-            descLbl->setPosition(cardW * 0.5f, 48.0f);
-            descLbl->setDimensions(cardW - 20.0f, 84.0f);
+            descLbl->setPosition(cardW * 0.5f, 36.0f);
+            descLbl->setDimensions(cardW - 20.0f, 66.0f);
             descLbl->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
             descLbl->setVerticalAlignment(cocos2d::TextVAlignment::CENTER);
             item->addChild(descLbl);
@@ -369,6 +369,19 @@ inline cocos2d::Node* createDeckOverlay(
             scroll->addChild(item);
         }
     }
+
+    auto* mouseListener = cocos2d::EventListenerMouse::create();
+    mouseListener->onMouseScroll = [scroll, scrollSize](cocos2d::Event* event) {
+        auto* mouseEvent = static_cast<cocos2d::EventMouse*>(event);
+        const float maxScroll = std::max(0.0f, scroll->getInnerContainerSize().height - scrollSize.height);
+        if (maxScroll <= 0.0f) {
+            return;
+        }
+        auto pos = scroll->getInnerContainerPosition();
+        pos.y = std::clamp(pos.y + mouseEvent->getScrollY() * 55.0f, -maxScroll, 0.0f);
+        scroll->setInnerContainerPosition(pos);
+    };
+    scroll->getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouseListener, scroll);
 
     if (parent) {
         parent->addChild(overlay, 150);
