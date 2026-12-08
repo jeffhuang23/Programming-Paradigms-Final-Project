@@ -10,12 +10,17 @@
 namespace game::client {
 class LoginScene : public BaseScene {
 private:
+    bool isRegisterMode = false;
+    cocos2d::Node* formContainer = nullptr;
     cocos2d::Label* usernameLabel = nullptr;
     cocos2d::Label* passwordLabel = nullptr;
+    cocos2d::Label* confirmPasswordLabel = nullptr;
     std::string usernameText;
     std::string passwordText;
-    int activeField = 0; // 0: username, 1: password
+    std::string confirmPasswordText;
+    int activeField = 0; // 0: username, 1: password, 2: confirmPassword
 
+    void rebuildForm();
     void updateInputDisplay();
 
 public:
