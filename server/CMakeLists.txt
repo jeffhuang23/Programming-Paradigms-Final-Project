@@ -1,5 +1,4 @@
-add_executable(game_server
-    auth/Auth.cpp)
+add_executable(game_server)
 
 find_package(httplib CONFIG REQUIRED)
 find_package(OpenSSL REQUIRED)
@@ -12,6 +11,9 @@ target_sources(game_server PRIVATE
     database/UserRepository.cpp
     auth/Auth.h
     auth/Auth.cpp
+    main.cpp
+    http/HttpServer.h
+    http/HttpServer.cpp
 )
 
 target_include_directories(game_server PRIVATE
