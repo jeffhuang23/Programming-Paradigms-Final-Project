@@ -10,7 +10,7 @@ namespace game::client {
 void LoginScene::updateInputDisplay() {
     if (usernameLabel != nullptr) {
         if (usernameText.empty()) {
-            usernameLabel->setString("输入账号（可直接点击登录）");
+            usernameLabel->setString("输入账号（字母/数字/下划线）");
             usernameLabel->setColor(cocos2d::Color3B(145, 152, 170));
         }
         else {
@@ -20,7 +20,7 @@ void LoginScene::updateInputDisplay() {
     }
     if (passwordLabel != nullptr) {
         if (passwordText.empty()) {
-            passwordLabel->setString("输入密码（暂未接入服务端）");
+            passwordLabel->setString("输入密码");
             passwordLabel->setColor(cocos2d::Color3B(145, 152, 170));
         }
         else {
@@ -28,28 +28,220 @@ void LoginScene::updateInputDisplay() {
             passwordLabel->setColor(cocos2d::Color3B(240, 242, 248));
         }
     }
-
-    if (auto* cursor = this->getChildByName("input_cursor")) {
-        auto* targetLbl = (activeField == 0) ? usernameLabel : passwordLabel;
-        const bool isEmpty = (activeField == 0) ? usernameText.empty() : passwordText.empty();
-        if (targetLbl != nullptr) {
-            const float cursorX = isEmpty
-                ? (targetLbl->getPositionX() - 4.0f)
-                : (targetLbl->getPositionX() + targetLbl->getContentSize().width + 3.0f);
-            cursor->setPosition(cursorX, targetLbl->getPositionY());
-            cursor->stopAllActions();
-            cursor->setVisible(true);
-            cursor->runAction(cocos2d::RepeatForever::create(
-                cocos2d::Sequence::create(
-                    cocos2d::DelayTime::create(0.5f),
-                    cocos2d::Hide::create(),
-                    cocos2d::DelayTime::create(0.5f),
-                    cocos2d::Show::create(),
-                    nullptr
-                )
-            ));
+    if (confirmPasswordLabel != nullptr) {
+        if (confirmPasswordText.empty()) {
+            confirmPasswordLabel->setString("再次输入密码");
+            confirmPasswordLabel->setColor(cocos2d::Color3B(145, 152, 170));
+        }
+        else {
+            confirmPasswordLabel->setString(std::string(confirmPasswordText.size(), '*'));
+            confirmPasswordLabel->setColor(cocos2d::Color3B(240, 242, 248));
         }
     }
+
+    if (formContainer != nullptr) {
+        if (auto* cursor = formContainer->getChildByName("input_cursor")) {
+            cocos2d::Label* targetLbl = usernameLabel;
+            bool isEmpty = usernameText.empty();
+            if (activeField == 1) {
+                targetLbl = passwordLabel;
+                isEmpty = passwordText.empty();
+            }
+            else if (activeField == 2 && isRegisterMode && confirmPasswordLabel != nullptr) {
+                targetLbl = confirmPasswordLabel;
+                isEmpty = confirmPasswordText.empty();
+            }
+
+            if (targetLbl != nullptr) {
+                const float cursorX = isEmpty
+                    ? (targetLbl->getPositionX() - 4.0f)
+                    : (targetLbl->getPositionX() + targetLbl->getContentSize().width + 3.0f);
+                cursor->setPosition(cursorX, targetLbl->getPositionY());
+                cursor->stopAllActions();
+                cursor->setVisible(true);
+                cursor->runAction(cocos2d::RepeatForever::create(
+                    cocos2d::Sequence::create(
+                        cocos2d::DelayTime::create(0.5f),
+                        cocos2d::Hide::create(),
+                        cocos2d::DelayTime::create(0.5f),
+                        cocos2d::Show::create(),
+                        nullptr
+                    )
+                ));
+            }
+        }
+    }
+}
+
+void LoginScene::rebuildForm() {
+    if (formContainer == nullptr) {
+        return;
+    }
+    formContainer->removeAllChildren();
+    usernameLabel = nullptr;
+    passwordLabel = nullptr;
+    confirmPasswordLabel = nullptr;
+
+    const auto visibleSize = cocos2d::Director::getInstance()->getVisibleSize();
+    const float cx = visibleSize.width * 0.5f;
+    const float cy = visibleSize.height * 0.5f;
+
+    const float panelW = 480.0f;
+    const float panelH = 420.0f;
+    const float panelLeft = cx - panelW * 0.5f;
+    const float panelBottom = cy - 260.0f;
+    const float panelTop = panelBottom + panelH;
+
+    auto* panel = ui_helper::createBorderedPanel(
+        cocos2d::Size(panelW, panelH),
+        cocos2d::Color4F(0.10f, 0.12f, 0.19f, 0.92f),
+        cocos2d::Color4F(0.76f, 0.62f, 0.30f, 0.92f),
+        2.0f
+    );
+    panel->setPosition(panelLeft, panelBottom);
+    formContainer->addChild(panel, 0);
+
+    // TabBar: 登录 | 注册
+    const float tabW = 216.0f;
+    const float tabH = 44.0f;
+    const float tabY = panelTop - 34.0f;
+
+    auto* loginTab = ui_helper::createButton(
+        "登录",
+        cocos2d::Size(tabW, tabH),
+        !isRegisterMode ? cocos2d::Color4F(0.26f, 0.23f, 0.12f, 0.98f) : cocos2d::Color4F(0.12f, 0.14f, 0.21f, 0.90f),
+        !isRegisterMode ? cocos2d::Color4F(0.95f, 0.80f, 0.32f, 1.0f) : cocos2d::Color4F(0.38f, 0.42f, 0.54f, 0.80f),
+        20.0f,
+        [this]() {
+            if (isRegisterMode) {
+                isRegisterMode = false;
+                activeField = 0;
+                rebuildForm();
+            }
+        }
+    );
+    loginTab->setPosition(cocos2d::Vec2(cx - tabW * 0.5f - 6.0f, tabY));
+    formContainer->addChild(loginTab, 5);
+
+    auto* registerTab = ui_helper::createButton(
+        "注册",
+        cocos2d::Size(tabW, tabH),
+        isRegisterMode ? cocos2d::Color4F(0.26f, 0.23f, 0.12f, 0.98f) : cocos2d::Color4F(0.12f, 0.14f, 0.21f, 0.90f),
+        isRegisterMode ? cocos2d::Color4F(0.95f, 0.80f, 0.32f, 1.0f) : cocos2d::Color4F(0.38f, 0.42f, 0.54f, 0.80f),
+        20.0f,
+        [this]() {
+            if (!isRegisterMode) {
+                isRegisterMode = true;
+                activeField = 0;
+                rebuildForm();
+            }
+        }
+    );
+    registerTab->setPosition(cocos2d::Vec2(cx + tabW * 0.5f + 6.0f, tabY));
+    formContainer->addChild(registerTab, 5);
+
+    auto addInputField = [this, cx](const std::string& title, float topY, int fieldIdx, cocos2d::Label*& outLbl) {
+        auto* lbl = cocos2d::Label::createWithSystemFont(title, ui_helper::defaultFont(), 18.0f);
+        lbl->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
+        lbl->setColor(cocos2d::Color3B(220, 225, 235));
+        lbl->setPosition(cx - 200.0f, topY);
+        formContainer->addChild(lbl, 5);
+
+        const float boxW = 400.0f;
+        const float boxH = 40.0f;
+        auto* box = cocos2d::ui::Layout::create();
+        box->setContentSize(cocos2d::Size(boxW, boxH));
+        box->setPosition(cocos2d::Vec2(cx - 200.0f, topY - 52.0f));
+        box->setTouchEnabled(true);
+        const bool focused = (activeField == fieldIdx);
+        box->addChild(ui_helper::createBorderedPanel(
+            cocos2d::Size(boxW, boxH),
+            cocos2d::Color4F(0.06f, 0.08f, 0.13f, 0.95f),
+            focused ? cocos2d::Color4F(0.88f, 0.74f, 0.35f, 0.95f) : cocos2d::Color4F(0.42f, 0.48f, 0.62f, 0.90f),
+            1.5f
+        ));
+        box->addTouchEventListener([this, fieldIdx](cocos2d::Ref*, cocos2d::ui::Widget::TouchEventType type) {
+            if (type == cocos2d::ui::Widget::TouchEventType::ENDED) {
+                activeField = fieldIdx;
+                rebuildForm();
+            }
+        });
+        formContainer->addChild(box, 3);
+
+        outLbl = cocos2d::Label::createWithSystemFont(" ", ui_helper::defaultFont(), 17.0f);
+        outLbl->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
+        outLbl->setPosition(cx - 186.0f, topY - 32.0f);
+        formContainer->addChild(outLbl, 6);
+    };
+
+    const float firstY = panelTop - 82.0f;
+    const float stepY = isRegisterMode ? 76.0f : 90.0f;
+
+    addInputField("账号", firstY, 0, usernameLabel);
+    addInputField("密码", firstY - stepY, 1, passwordLabel);
+    if (isRegisterMode) {
+        addInputField("确认密码", firstY - stepY * 2.0f, 2, confirmPasswordLabel);
+    }
+
+    auto* cursor = cocos2d::DrawNode::create();
+    cursor->setName("input_cursor");
+    cursor->drawSolidRect(
+        cocos2d::Vec2(0.0f, -10.0f),
+        cocos2d::Vec2(2.0f, 10.0f),
+        cocos2d::Color4F(0.96f, 0.92f, 0.78f, 1.0f)
+    );
+    formContainer->addChild(cursor, 8);
+
+    // 主操作按钮：登录 / 注册并登录
+    auto* primaryBtn = ui_helper::createButton(
+        isRegisterMode ? "注册并登录" : "登录",
+        cocos2d::Size(400.0f, 46.0f),
+        cocos2d::Color4F(0.20f, 0.42f, 0.28f, 0.96f),
+        cocos2d::Color4F(0.50f, 0.85f, 0.58f, 0.95f),
+        20.0f,
+        [this]() {
+            if (isRegisterMode && !passwordText.empty() && passwordText != confirmPasswordText) {
+                ui_helper::showToast(this, "两次输入的密码不一致，请检查后重试！");
+                return;
+            }
+            if (scene != nullptr) {
+                scene->loginSuccess();
+            }
+        }
+    );
+    primaryBtn->setPosition(cocos2d::Vec2(cx, panelBottom + 94.0f));
+    formContainer->addChild(primaryBtn, 5);
+
+    // 底部次级按钮行：游客模式（免登录） | 退出程序
+    auto* guestBtn = ui_helper::createButton(
+        "游客模式（免登录）",
+        cocos2d::Size(244.0f, 42.0f),
+        cocos2d::Color4F(0.18f, 0.30f, 0.46f, 0.95f),
+        cocos2d::Color4F(0.54f, 0.74f, 0.94f, 0.95f),
+        18.0f,
+        [this]() {
+            if (scene != nullptr) {
+                scene->loginSuccess();
+            }
+        }
+    );
+    guestBtn->setPosition(cocos2d::Vec2(cx - 78.0f, panelBottom + 38.0f));
+    formContainer->addChild(guestBtn, 5);
+
+    auto* quitBtn = ui_helper::createButton(
+        "退出程序",
+        cocos2d::Size(142.0f, 42.0f),
+        cocos2d::Color4F(0.42f, 0.18f, 0.18f, 0.96f),
+        cocos2d::Color4F(0.86f, 0.44f, 0.40f, 0.95f),
+        18.0f,
+        []() {
+            cocos2d::Director::getInstance()->end();
+        }
+    );
+    quitBtn->setPosition(cocos2d::Vec2(cx + 129.0f, panelBottom + 38.0f));
+    formContainer->addChild(quitBtn, 5);
+
+    updateInputDisplay();
 }
 
 bool LoginScene::init() {
@@ -70,115 +262,52 @@ bool LoginScene::init() {
 
     auto* titleLbl = cocos2d::Label::createWithSystemFont("迷雾尖塔", ui_helper::defaultFont(), 52.0f);
     titleLbl->setColor(cocos2d::Color3B(245, 220, 155));
-    titleLbl->setPosition(cx, cy + 205.0f);
+    titleLbl->setPosition(cx, cy + 250.0f);
     this->addChild(titleLbl, 10);
 
     auto* subTitleLbl = cocos2d::Label::createWithSystemFont("联机卡组构筑冒险", ui_helper::defaultFont(), 20.0f);
     subTitleLbl->setColor(cocos2d::Color3B(185, 198, 220));
-    subTitleLbl->setPosition(cx, cy + 155.0f);
+    subTitleLbl->setPosition(cx, cy + 202.0f);
     this->addChild(subTitleLbl, 10);
 
-    const cocos2d::Size panelSize(460.0f, 300.0f);
-    auto* panel = ui_helper::createBorderedPanel(
-        panelSize,
-        cocos2d::Color4F(0.10f, 0.12f, 0.19f, 0.90f),
-        cocos2d::Color4F(0.76f, 0.62f, 0.30f, 0.92f),
-        2.0f
-    );
-    panel->setPosition(cx - panelSize.width * 0.5f, cy - 170.0f);
-    this->addChild(panel, 5);
-
-    auto* userLabel = cocos2d::Label::createWithSystemFont("账号", ui_helper::defaultFont(), 20.0f);
-    userLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-    userLabel->setColor(cocos2d::Color3B(220, 225, 235));
-    userLabel->setPosition(cx - 185.0f, cy + 75.0f);
-    this->addChild(userLabel, 10);
-
-    auto* userBox = cocos2d::ui::Layout::create();
-    userBox->setContentSize(cocos2d::Size(370.0f, 44.0f));
-    userBox->setPosition(cocos2d::Vec2(cx - 185.0f, cy + 15.0f));
-    userBox->setTouchEnabled(true);
-    userBox->addChild(ui_helper::createBorderedPanel(
-        cocos2d::Size(370.0f, 44.0f),
-        cocos2d::Color4F(0.06f, 0.08f, 0.13f, 0.95f),
-        cocos2d::Color4F(0.42f, 0.48f, 0.62f, 0.90f),
-        1.5f
-    ));
-    userBox->addTouchEventListener([this](cocos2d::Ref*, cocos2d::ui::Widget::TouchEventType type) {
-        if (type == cocos2d::ui::Widget::TouchEventType::ENDED) {
-            activeField = 0;
-            updateInputDisplay();
-        }
-    });
-    this->addChild(userBox, 8);
-
-    usernameLabel = cocos2d::Label::createWithSystemFont("输入账号（可直接点击登录）", ui_helper::defaultFont(), 18.0f);
-    usernameLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-    usernameLabel->setPosition(cx - 172.0f, cy + 37.0f);
-    this->addChild(usernameLabel, 10);
-
-    auto* passLabel = cocos2d::Label::createWithSystemFont("密码", ui_helper::defaultFont(), 20.0f);
-    passLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-    passLabel->setColor(cocos2d::Color3B(220, 225, 235));
-    passLabel->setPosition(cx - 185.0f, cy - 12.0f);
-    this->addChild(passLabel, 10);
-
-    auto* passBox = cocos2d::ui::Layout::create();
-    passBox->setContentSize(cocos2d::Size(370.0f, 44.0f));
-    passBox->setPosition(cocos2d::Vec2(cx - 185.0f, cy - 72.0f));
-    passBox->setTouchEnabled(true);
-    passBox->addChild(ui_helper::createBorderedPanel(
-        cocos2d::Size(370.0f, 44.0f),
-        cocos2d::Color4F(0.06f, 0.08f, 0.13f, 0.95f),
-        cocos2d::Color4F(0.42f, 0.48f, 0.62f, 0.90f),
-        1.5f
-    ));
-    passBox->addTouchEventListener([this](cocos2d::Ref*, cocos2d::ui::Widget::TouchEventType type) {
-        if (type == cocos2d::ui::Widget::TouchEventType::ENDED) {
-            activeField = 1;
-            updateInputDisplay();
-        }
-    });
-    this->addChild(passBox, 8);
-
-    passwordLabel = cocos2d::Label::createWithSystemFont("输入密码（暂未接入服务端）", ui_helper::defaultFont(), 18.0f);
-    passwordLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-    passwordLabel->setPosition(cx - 172.0f, cy - 50.0f);
-    this->addChild(passwordLabel, 10);
-
-    auto* cursor = cocos2d::DrawNode::create();
-    cursor->setName("input_cursor");
-    cursor->drawSolidRect(
-        cocos2d::Vec2(0.0f, -11.0f),
-        cocos2d::Vec2(2.0f, 11.0f),
-        cocos2d::Color4F(0.96f, 0.92f, 0.78f, 1.0f)
-    );
-    this->addChild(cursor, 12);
-
-    updateInputDisplay();
+    formContainer = cocos2d::Node::create();
+    this->addChild(formContainer, 10);
+    rebuildForm();
 
     auto* keyListener = cocos2d::EventListenerKeyboard::create();
     keyListener->onKeyPressed = [this](cocos2d::EventKeyboard::KeyCode code, cocos2d::Event*) {
-        std::string& target = (activeField == 0) ? usernameText : passwordText;
+        std::string* target = &usernameText;
+        if (activeField == 1) {
+            target = &passwordText;
+        }
+        else if (activeField == 2 && isRegisterMode) {
+            target = &confirmPasswordText;
+        }
+
         if (code == cocos2d::EventKeyboard::KeyCode::KEY_BACKSPACE) {
-            if (!target.empty()) {
-                target.pop_back();
+            if (!target->empty()) {
+                target->pop_back();
                 updateInputDisplay();
             }
             return;
         }
         if (code == cocos2d::EventKeyboard::KeyCode::KEY_TAB) {
-            activeField = 1 - activeField;
-            updateInputDisplay();
+            const int fieldCount = isRegisterMode ? 3 : 2;
+            activeField = (activeField + 1) % fieldCount;
+            rebuildForm();
             return;
         }
         if (code == cocos2d::EventKeyboard::KeyCode::KEY_ENTER || code == cocos2d::EventKeyboard::KeyCode::KEY_KP_ENTER) {
+            if (isRegisterMode && !passwordText.empty() && passwordText != confirmPasswordText) {
+                ui_helper::showToast(this, "两次输入的密码不一致，请检查后重试！");
+                return;
+            }
             if (scene != nullptr) {
                 scene->loginSuccess();
             }
             return;
         }
-        if (target.size() >= 24) {
+        if (target->size() >= 24) {
             return;
         }
         char ch = '\0';
@@ -197,39 +326,11 @@ bool LoginScene::init() {
             ch = '_';
         }
         if (ch != '\0') {
-            target.push_back(ch);
+            target->push_back(ch);
             updateInputDisplay();
         }
     };
     this->getEventDispatcher()->addEventListenerWithSceneGraphPriority(keyListener, this);
-
-    auto* loginBtn = ui_helper::createButton(
-        "登录 / 进入游戏",
-        cocos2d::Size(220.0f, 48.0f),
-        cocos2d::Color4F(0.20f, 0.42f, 0.28f, 0.96f),
-        cocos2d::Color4F(0.50f, 0.85f, 0.58f, 0.95f),
-        20.0f,
-        [this]() {
-            if (scene != nullptr) {
-                scene->loginSuccess();
-            }
-        }
-    );
-    loginBtn->setPosition(cocos2d::Vec2(cx - 72.0f, cy - 122.0f));
-    this->addChild(loginBtn, 10);
-
-    auto* quitBtn = ui_helper::createButton(
-        "退出程序",
-        cocos2d::Size(130.0f, 48.0f),
-        cocos2d::Color4F(0.42f, 0.18f, 0.18f, 0.96f),
-        cocos2d::Color4F(0.86f, 0.44f, 0.40f, 0.95f),
-        18.0f,
-        []() {
-            cocos2d::Director::getInstance()->end();
-        }
-    );
-    quitBtn->setPosition(cocos2d::Vec2(cx + 120.0f, cy - 122.0f));
-    this->addChild(quitBtn, 10);
 
     return true;
 }
