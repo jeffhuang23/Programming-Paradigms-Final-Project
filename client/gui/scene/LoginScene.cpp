@@ -87,9 +87,9 @@ void LoginScene::rebuildForm() {
     const float cy = visibleSize.height * 0.5f;
 
     const float panelW = 480.0f;
-    const float panelH = 420.0f;
+    const float panelH = 465.0f;
     const float panelLeft = cx - panelW * 0.5f;
-    const float panelBottom = cy - 260.0f;
+    const float panelBottom = 55.0f;
     const float panelTop = panelBottom + panelH;
 
     auto* panel = ui_helper::createBorderedPanel(
@@ -148,10 +148,10 @@ void LoginScene::rebuildForm() {
         formContainer->addChild(lbl, 5);
 
         const float boxW = 400.0f;
-        const float boxH = 40.0f;
+        const float boxH = 38.0f;
         auto* box = cocos2d::ui::Layout::create();
         box->setContentSize(cocos2d::Size(boxW, boxH));
-        box->setPosition(cocos2d::Vec2(cx - 200.0f, topY - 52.0f));
+        box->setPosition(cocos2d::Vec2(cx - 200.0f, topY - 49.0f));
         box->setTouchEnabled(true);
         const bool focused = (activeField == fieldIdx);
         box->addChild(ui_helper::createBorderedPanel(
@@ -170,12 +170,12 @@ void LoginScene::rebuildForm() {
 
         outLbl = cocos2d::Label::createWithSystemFont(" ", ui_helper::defaultFont(), 17.0f);
         outLbl->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-        outLbl->setPosition(cx - 186.0f, topY - 32.0f);
+        outLbl->setPosition(cx - 186.0f, topY - 30.0f);
         formContainer->addChild(outLbl, 6);
     };
 
-    const float firstY = panelTop - 82.0f;
-    const float stepY = isRegisterMode ? 76.0f : 90.0f;
+    const float firstY = isRegisterMode ? (panelTop - 76.0f) : (panelTop - 88.0f);
+    const float stepY = isRegisterMode ? 70.0f : 86.0f;
 
     addInputField("账号", firstY, 0, usernameLabel);
     addInputField("密码", firstY - stepY, 1, passwordLabel);
@@ -195,7 +195,7 @@ void LoginScene::rebuildForm() {
     // 主操作按钮：登录 / 注册并登录
     auto* primaryBtn = ui_helper::createButton(
         isRegisterMode ? "注册并登录" : "登录",
-        cocos2d::Size(400.0f, 46.0f),
+        cocos2d::Size(400.0f, 44.0f),
         cocos2d::Color4F(0.20f, 0.42f, 0.28f, 0.96f),
         cocos2d::Color4F(0.50f, 0.85f, 0.58f, 0.95f),
         20.0f,
@@ -209,13 +209,13 @@ void LoginScene::rebuildForm() {
             }
         }
     );
-    primaryBtn->setPosition(cocos2d::Vec2(cx, panelBottom + 94.0f));
+    primaryBtn->setPosition(cocos2d::Vec2(cx, panelBottom + 148.0f));
     formContainer->addChild(primaryBtn, 5);
 
-    // 底部次级按钮行：游客模式（免登录） | 退出程序
+    // 次级按钮：游客模式（免登录）
     auto* guestBtn = ui_helper::createButton(
         "游客模式（免登录）",
-        cocos2d::Size(244.0f, 42.0f),
+        cocos2d::Size(400.0f, 40.0f),
         cocos2d::Color4F(0.18f, 0.30f, 0.46f, 0.95f),
         cocos2d::Color4F(0.54f, 0.74f, 0.94f, 0.95f),
         18.0f,
@@ -225,12 +225,13 @@ void LoginScene::rebuildForm() {
             }
         }
     );
-    guestBtn->setPosition(cocos2d::Vec2(cx - 78.0f, panelBottom + 38.0f));
+    guestBtn->setPosition(cocos2d::Vec2(cx, panelBottom + 94.0f));
     formContainer->addChild(guestBtn, 5);
 
+    // 底部按钮：退出程序
     auto* quitBtn = ui_helper::createButton(
         "退出程序",
-        cocos2d::Size(142.0f, 42.0f),
+        cocos2d::Size(400.0f, 40.0f),
         cocos2d::Color4F(0.42f, 0.18f, 0.18f, 0.96f),
         cocos2d::Color4F(0.86f, 0.44f, 0.40f, 0.95f),
         18.0f,
@@ -238,7 +239,7 @@ void LoginScene::rebuildForm() {
             cocos2d::Director::getInstance()->end();
         }
     );
-    quitBtn->setPosition(cocos2d::Vec2(cx + 129.0f, panelBottom + 38.0f));
+    quitBtn->setPosition(cocos2d::Vec2(cx, panelBottom + 42.0f));
     formContainer->addChild(quitBtn, 5);
 
     updateInputDisplay();
@@ -262,12 +263,12 @@ bool LoginScene::init() {
 
     auto* titleLbl = cocos2d::Label::createWithSystemFont("迷雾尖塔", ui_helper::defaultFont(), 52.0f);
     titleLbl->setColor(cocos2d::Color3B(245, 220, 155));
-    titleLbl->setPosition(cx, cy + 250.0f);
+    titleLbl->setPosition(cx, cy + 275.0f);
     this->addChild(titleLbl, 10);
 
     auto* subTitleLbl = cocos2d::Label::createWithSystemFont("联机卡组构筑冒险", ui_helper::defaultFont(), 20.0f);
     subTitleLbl->setColor(cocos2d::Color3B(185, 198, 220));
-    subTitleLbl->setPosition(cx, cy + 202.0f);
+    subTitleLbl->setPosition(cx, cy + 230.0f);
     this->addChild(subTitleLbl, 10);
 
     formContainer = cocos2d::Node::create();
