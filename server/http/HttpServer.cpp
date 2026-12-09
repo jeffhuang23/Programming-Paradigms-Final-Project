@@ -3,6 +3,7 @@
 #include "http/HttpServer.h"
 #include "auth/Auth.h"
 #include "database/UserRepository.h"
+#include "room/RoomManager.h"
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
@@ -12,17 +13,19 @@
 #include <string>
 
 namespace game::server {
-HTTPServer::HTTPServer(UserRepository& user) : userRepository(user) {
+HTTPServer::HTTPServer(UserRepository& user, const core::GameDatabase& gameDatabase)
+    : userRepository(user),
+      roomManager(gameDatabase) {
     server.Post("/game/register", [this](const auto& req, auto& res) {
         registerUser(req, res);
     });
-    server.Post("/game/login", [this](const auto& req, auto& res){
+    server.Post("/game/login", [this](const auto& req, auto& res) {
         login(req, res);
     });
-    server.Post("/game/logout", [this](const auto& req, auto& res){
+    server.Post("/game/logout", [this](const auto& req, auto& res) {
         logout(req, res);
     });
-    server.WebSocket("/game/ws", [this](const auto& req, auto& ws){
+    server.WebSocket("/game/ws", [this](const auto& req, auto& ws) {
         websocket(req, ws);
     });
 }
@@ -128,9 +131,9 @@ void HTTPServer::logout(const httplib::Request& req, httplib::Response& res) {
     res.set_content(result.dump(), "application/json");
 }
 
-void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& ws){
+void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& ws) {
     std::string message;
-    if(!ws.read(message)){
+    if (!ws.read(message)) {
         return;
     }
     auto user = userRepository.findByToken(message);
@@ -138,17 +141,19 @@ void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& 
         return;
     }
     auto userID = user->id;
-    if(!session.addClient(userID, &ws)){
+    if (!session.addClient(userID, &ws)) {
         return;
     }
-    session.sendMessage(userID, R"({"status": 1})");
-    while(ws.read(message)){
-        session.sendMessage(userID, message);
+    roomManager.onReconnect(userID);
+    ws.send(R"({"status": 1})");
+    while (ws.read(message)) {
+        
     }
+    roomManager.onDisconnect(userID);
     session.removeClient(userID);
 }
 
-bool HTTPServer::start(const std::string& host, int port){
+bool HTTPServer::start(const std::string& host, int port) {
     return server.listen(host, port);
 }
 } // namespace game::server

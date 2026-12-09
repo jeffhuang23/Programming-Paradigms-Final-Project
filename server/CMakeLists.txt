@@ -18,6 +18,8 @@ target_sources(game_server PRIVATE
     room/Room.h
     http/SessionManager.h
     http/SessionManager.cpp
+    room/Room.cpp
+    room/RoomManager.cpp
 )
 
 target_include_directories(game_server PRIVATE
