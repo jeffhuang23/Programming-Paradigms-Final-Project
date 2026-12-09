@@ -12,7 +12,7 @@
 #include <string>
 
 namespace game::server {
-HTTPServer::HTTPServer(UserRepository& user) : user(user) {
+HTTPServer::HTTPServer(UserRepository& user) : userRepository(user) {
     server.Post("/game/register", [this](const auto& req, auto& res) {
         registerUser(req, res);
     });
@@ -21,6 +21,9 @@ HTTPServer::HTTPServer(UserRepository& user) : user(user) {
     });
     server.Post("/game/logout", [this](const auto& req, auto& res){
         logout(req, res);
+    });
+    server.WebSocket("/game/ws", [this](const auto& req, auto& ws){
+        websocket(req, ws);
     });
 }
 
@@ -32,7 +35,7 @@ void HTTPServer::registerUser(const httplib::Request& req, httplib::Response& re
         std::string password = data.at("password").get<std::string>();
         std::string passwordHash = auth::hashPassword(password);
         std::string token = auth::generateToken();
-        if (!user.addUser(username, passwordHash, token)) {
+        if (!userRepository.addUser(username, passwordHash, token)) {
             result = {
                 {"status", 0},
                 {"msg", "用户名已被占用"}
@@ -62,7 +65,7 @@ void HTTPServer::login(const httplib::Request& req, httplib::Response& res) {
         auto data = nlohmann::json::parse(req.body);
         std::string username = data.at("username").get<std::string>();
         std::string password = data.at("password").get<std::string>();
-        auto user = this->user.findByUserName(username);
+        auto user = this->userRepository.findByUserName(username);
         if (!user.has_value()) {
             result = {
                 {"status", 0},
@@ -72,7 +75,7 @@ void HTTPServer::login(const httplib::Request& req, httplib::Response& res) {
         else {
             if (auth::verifyPassword(user->passwordHash, password)) {
                 std::string token = auth::generateToken();
-                this->user.updateToken(user->id, token);
+                this->userRepository.updateToken(user->id, token);
                 result = {
                     {"status", 1},
                     {"token", token}
@@ -102,7 +105,7 @@ void HTTPServer::logout(const httplib::Request& req, httplib::Response& res) {
     try {
         auto data = nlohmann::json::parse(req.body);
         std::string token = data.at("token").get<std::string>();
-        if (user.clearToken(token)) {
+        if (userRepository.clearToken(token)) {
             result = {
                 {"status", 1}
             };
@@ -123,6 +126,26 @@ void HTTPServer::logout(const httplib::Request& req, httplib::Response& res) {
         };
     }
     res.set_content(result.dump(), "application/json");
+}
+
+void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& ws){
+    std::string message;
+    if(!ws.read(message)){
+        return;
+    }
+    auto user = userRepository.findByToken(message);
+    if (!user.has_value()) {
+        return;
+    }
+    auto userID = user->id;
+    if(!session.addClient(userID, &ws)){
+        return;
+    }
+    session.sendMessage(userID, R"({"status": 1})");
+    while(ws.read(message)){
+        session.sendMessage(userID, message);
+    }
+    session.removeClient(userID);
 }
 
 bool HTTPServer::start(const std::string& host, int port){
