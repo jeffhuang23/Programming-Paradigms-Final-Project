@@ -5,6 +5,9 @@
 
 #include "data/GameDatabase.h"
 #include "room/Room.h"
+
+#include <nlohmann/json.hpp>
+
 #include <mutex>
 #include <optional>
 #include <random>
@@ -20,6 +23,7 @@ private:
     std::mutex mut;
     std::mt19937 engine{std::random_device{}()};
     std::unordered_set<int> onlinePlayers;
+    int stateRevision = 0;
 
     std::string generateRoomID();
     Room* findRoomByPlayer(int playerID);
@@ -35,6 +39,7 @@ public:
     bool endTurn(int playerID);
     void onDisconnect(int playerID);
     void onReconnect(int playerID);
+    std::optional<nlohmann::json> getRoomState(int playerID);
 };
 } // namespace game::server
 

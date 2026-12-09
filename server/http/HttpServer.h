@@ -4,6 +4,8 @@
 #define HTTP_SERVER_H
 
 #include <httplib.h>
+#include <nlohmann/json_fwd.hpp>
+#include <optional>
 #include <string>
 
 #include "data/GameDatabase.h"
@@ -22,6 +24,9 @@ private:
     void login(const httplib::Request& req, httplib::Response& res);
     void logout(const httplib::Request& req, httplib::Response& res);
     void websocket(const httplib::Request& req, httplib::ws::WebSocket& ws);
+    void handleCommand(const std::string& command, int userID);
+    std::optional<nlohmann::json> getRoomState(int playerID);
+    void broadcastRoomState(int userID);
 
 public:
     HTTPServer(UserRepository& user, const core::GameDatabase& gameDatabase);

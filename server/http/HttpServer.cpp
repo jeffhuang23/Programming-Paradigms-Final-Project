@@ -145,9 +145,9 @@ void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& 
         return;
     }
     roomManager.onReconnect(userID);
-    ws.send(R"({"status": 1})");
+    session.sendMessage(userID, R"({"status": 1})");
     while (ws.read(message)) {
-        
+        handleCommand(message, userID);
     }
     roomManager.onDisconnect(userID);
     session.removeClient(userID);
@@ -155,5 +155,114 @@ void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& 
 
 bool HTTPServer::start(const std::string& host, int port) {
     return server.listen(host, port);
+}
+
+void HTTPServer::handleCommand(const std::string& command, int userID) {
+    try {
+        auto message = nlohmann::json::parse(command);
+        std::string cmd = message.at("cmd").get<std::string>();
+        const auto& data = message.at("data");
+        if (cmd == "create_room") {
+            nlohmann::json result;
+            auto roomID = roomManager.createRoom(
+                userID,
+                data.at("character").get<int>()
+            );
+            if (roomID.has_value()) {
+                result = {
+                    {"status", 1},
+                    {"room_id", roomID}
+                };
+            }
+            else {
+                result = {
+                    {"status", 0}
+                };
+            }
+            session.sendMessage(userID, result.dump());
+        }
+        else if (cmd == "join_room") {
+            nlohmann::json result;
+            bool success = roomManager.joinRoom(
+                data.at("room_id").get<std::string>(),
+                userID,
+                data.at("character").get<int>()
+            );
+            if (success) {
+                result = {
+                    {"status", 1}
+                };
+            }
+            else {
+                result = {
+                    {"status", 0}
+                };
+            }
+            session.sendMessage(userID, result.dump());
+        }
+        else if (cmd == "leave_room") {
+            nlohmann::json result;
+            if (roomManager.leave(userID)) {
+                result = {
+                    {"status", 1}
+                };
+            }
+            else {
+                result = {
+                    {"status", 0}
+                };
+            }
+            session.sendMessage(userID, result.dump());
+        }
+        else if (cmd == "play_card") {
+            bool success = roomManager.playCard(
+                userID,
+                data.at("card_index").get<int>(),
+                data.contains("target_index") ? data.at("target_index").get<int>() : -1
+            );
+            if (success) {
+                broadcastRoomState(userID);
+            }
+            else {
+                session.sendMessage(userID, R"({"status": 0})");
+            }
+        }
+        else if (cmd == "discard_card") {
+            bool success = roomManager.discardCard(
+                userID,
+                data.at("card_index").get<int>()
+            );
+            if (success) {
+                broadcastRoomState(userID);
+            }
+            else {
+                session.sendMessage(userID, R"({"status": 0})");
+            }
+        }
+        else if (cmd == "end_turn") {
+            bool success = roomManager.endTurn(userID);
+            if (success) {
+                broadcastRoomState(userID);
+            }
+            else {
+                session.sendMessage(userID, R"({"status": 0})");
+            }
+        }
+    }
+    catch (const nlohmann::json::exception&) {
+        return;
+    }
+}
+
+void HTTPServer::broadcastRoomState(int userID) {
+    auto state = roomManager.getRoomState(userID);
+    if (!state) {
+        return;
+    }
+    std::string message = state->dump();
+    for (const auto& member : state->at("members")) {
+        int id = member.at("user_id").get<int>();
+        session.sendMessage(id, message);
+    }
 }
 } // namespace game::server
