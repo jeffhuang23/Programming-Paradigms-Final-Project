@@ -145,12 +145,18 @@ void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& 
         return;
     }
     roomManager.onReconnect(userID);
-    session.sendMessage(userID, R"({"status": 1})");
+    nlohmann::json response = {
+        {"status", 1},
+        {"user_id", userID}
+    };
+    session.sendMessage(userID, response.dump());
+    broadcastRoomState(userID);
     while (ws.read(message)) {
         handleCommand(message, userID);
     }
     roomManager.onDisconnect(userID);
     session.removeClient(userID);
+    broadcastRoomState(userID);
 }
 
 bool HTTPServer::start(const std::string& host, int port) {
@@ -171,7 +177,7 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             if (roomID.has_value()) {
                 result = {
                     {"status", 1},
-                    {"room_id", roomID}
+                    {"room_id", *roomID}
                 };
             }
             else {
@@ -189,9 +195,7 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
                 data.at("character").get<int>()
             );
             if (success) {
-                result = {
-                    {"status", 1}
-                };
+                broadcastRoomState(userID);
             }
             else {
                 result = {

@@ -262,7 +262,6 @@ bool RoomManager::leave(int playerID) {
         auto players = room->getPlayerIDs();
         for (int player : players) {
             playerRooms.erase(player);
-            onlinePlayers.erase(player);
         }
         rooms.erase(roomID);
         return true;
