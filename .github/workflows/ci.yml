@@ -1,0 +1,49 @@
+
+name: Build Linux Server
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize vcpkg
+        run: |
+          git submodule update --init third_party/vcpkg
+          ./third_party/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build build-essential pkg-config
+
+      - name: Configure
+        run: |
+          cmake --preset linux \
+            -DBUILD_CLIENT=OFF \
+            -DBUILD_TESTS=OFF \
+            -DBUILD_CLI=OFF \
+            -DBUILD_SERVER=ON
+
+      - name: Build
+        run: cmake --build build/linux --target game_server --parallel 2
+
+      - name: Package
+        run: tar -czf game-server-linux-x64.tar.gz -C build/linux/server game_server
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-server-linux-x64
+          path: game-server-linux-x64.tar.gz
+          if-no-files-found: error
