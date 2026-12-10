@@ -5,13 +5,19 @@
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
 
-#include <memory>
-
 #include "GameSession.h"
 #include "LocalGameSession.h"
 #include "data/GameDatabase.h"
 #include "network/NetworkClient.h"
 #include "viewmodel/RemoteGameSession.h"
+#include "RemoteGameSession.h"
+#include "network/NetworkClient.h"
+
+#include <nlohmann/json.hpp>
+
+#include <memory>
+#include <string>
+#include <utility>
 
 namespace game::client {
 class GameContext {
