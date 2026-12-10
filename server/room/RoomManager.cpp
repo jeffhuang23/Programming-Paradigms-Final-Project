@@ -243,11 +243,11 @@ bool RoomManager::joinRoom(const std::string& roomID, int playerID, int characte
     if (!rooms.count(roomID)) {
         return false;
     }
-    auto& room = rooms.at(roomID);
-    if (!room.addPlayer(playerID, characterID)) {
+    if (characterID < 1 || characterID > 4) {
         return false;
     }
-    if (characterID < 1 || characterID > 4) {
+    auto& room = rooms.at(roomID);
+    if (!room.addPlayer(playerID, characterID)) {
         return false;
     }
     playerRooms.emplace(playerID, roomID);
