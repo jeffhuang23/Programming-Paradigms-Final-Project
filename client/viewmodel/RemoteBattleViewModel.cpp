@@ -5,45 +5,59 @@
 
 #include <nlohmann/json.hpp>
 namespace game::client {
-RemoteBattleViewModel::RemoteBattleViewModel(NetworkClient& networkClient): networkClient(networkClient){
-
+RemoteBattleViewModel::RemoteBattleViewModel(NetworkClient& networkClient) : networkClient(networkClient) {
 }
 
-BattleState RemoteBattleViewModel::getBattleState() const{
+BattleState RemoteBattleViewModel::getBattleState() const {
     return state;
 }
 
-bool RemoteBattleViewModel::playCard(int cardIndex, int targetIndex){
+bool RemoteBattleViewModel::playCard(int cardIndex, int targetIndex) {
     nlohmann::json message = {
         {"cmd", "play_card"},
-        {"data", {
-            {"card_index", cardIndex},
-            {"target_index", targetIndex}
-        }}
+        {"data", {{"card_index", cardIndex}, {"target_index", targetIndex}}}
     };
-    return networkClient.send(message.dump());
+    if (pending) {
+        return false;
+    }
+    pending = networkClient.send(message.dump());
+    return pending;
 }
 
-bool RemoteBattleViewModel::discardCard(int cardIndex){
+bool RemoteBattleViewModel::discardCard(int cardIndex) {
     nlohmann::json message = {
         {"cmd", "discard_card"},
-        {"data", {
-            {"card_index", cardIndex}
-        }}
+        {"data", {{"card_index", cardIndex}}}
     };
-    return networkClient.send(message.dump());
+    if (pending) {
+        return false;
+    }
+    pending = networkClient.send(message.dump());
+    return pending;
 }
 
-bool RemoteBattleViewModel::endTurn(){
+bool RemoteBattleViewModel::endTurn() {
     nlohmann::json message = {
         {"cmd", "end_turn"},
         {"data", nlohmann::json::object()}
     };
-    return networkClient.send(message.dump());
+    if (pending) {
+        return false;
+    }
+    pending = networkClient.send(message.dump());
+    return pending;
 }
 
-void RemoteBattleViewModel::updateState(BattleState newState){
+void RemoteBattleViewModel::updateState(BattleState newState) {
     state = std::move(newState);
     notifyChange();
 }
+
+bool RemoteBattleViewModel::isPending() const{
+    return pending;
 }
+
+void RemoteBattleViewModel::clearPending(){
+    pending = false;
+}
+} // namespace game::client

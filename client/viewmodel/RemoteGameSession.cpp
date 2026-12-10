@@ -38,6 +38,7 @@ void RemoteGameSession::disconnect() {
     roomStatus = RoomStatus::NONE;
     lastRevision = -1;
     battleVM.updateState(BattleState());
+    battleVM.clearPending();
 }
 
 bool RemoteGameSession::isConnected() {
@@ -84,54 +85,57 @@ RoomStatus RemoteGameSession::getRoomStatus() const {
     return roomStatus;
 }
 
-void RemoteGameSession::update(){
+void RemoteGameSession::update() {
     auto messages = networkClient.getMessage();
 
-    for(const auto& message : messages){
-        try{
+    for (const auto& message : messages) {
+        try {
             handleMessage(nlohmann::json::parse(message));
         }
-        catch(const nlohmann::json::exception& e){
+        catch (const nlohmann::json::exception& e) {
             std::cerr << e.what() << std::endl;
         }
-        catch(const std::invalid_argument& e){
+        catch (const std::invalid_argument& e) {
             std::cerr << e.what() << std::endl;
         }
     }
-    if(!networkClient.isConnected() &&
-       (userID != -1 || !roomID.empty())){
+    if (!networkClient.isConnected() &&
+        (userID != -1 || !roomID.empty())) {
         disconnect();
     }
 }
 
-void RemoteGameSession::handleMessage(const nlohmann::json& message){
-    if(message.contains("type")){
+void RemoteGameSession::handleMessage(const nlohmann::json& message) {
+    if (message.contains("type")) {
         std::string type = message.at("type").get<std::string>();
-        if(type == "state"){
+        if (type == "state") {
             int revision = message.at("revision").get<int>();
-            if(revision <= lastRevision){
+            if (revision <= lastRevision) {
                 return;
             }
             std::string newRoomID = message.at("room_id").get<std::string>();
             std::string status = message.at("status").get<std::string>();
             RoomStatus newRoomStatus;
-            if(status == "WAITING"){
+            if (status == "WAITING") {
                 newRoomStatus = RoomStatus::WAITING;
             }
-            else if(status == "PLAYING"){
+            else if (status == "PLAYING") {
                 newRoomStatus = RoomStatus::PLAYING;
             }
-            else if(status == "PAUSED"){
+            else if (status == "PAUSED") {
                 newRoomStatus = RoomStatus::PAUSED;
             }
-            else if(status == "FINISHED"){
+            else if (status == "FINISHED") {
                 newRoomStatus = RoomStatus::FINISHED;
             }
-            else{
+            else if (type == "battle_ack") {
+                battleVM.clearPending();
+            }
+            else {
                 throw std::invalid_argument("Unknown room status");
             }
             BattleState newState{};
-            if(!message.at("battle").is_null()){
+            if (!message.at("battle").is_null()) {
                 newState = deserializeBattle(
                     message.at("battle"),
                     userID
@@ -143,35 +147,36 @@ void RemoteGameSession::handleMessage(const nlohmann::json& message){
             lastRevision = revision;
             battleVM.updateState(std::move(newState));
         }
-        else if(type == "room_closed"){
+        else if (type == "room_closed") {
             int revision = message.at("revision").get<int>();
-            if(revision <= lastRevision){
+            if (revision <= lastRevision) {
                 return;
             }
             std::string closedRoomID =
                 message.at("room_id").get<std::string>();
             lastRevision = revision;
-            if(roomID == closedRoomID){
+            if (roomID == closedRoomID) {
                 roomID.clear();
                 roomStatus = RoomStatus::NONE;
                 battleVM.updateState(BattleState{});
             }
         }
     }
-    else if(message.contains("status")){
+    else if (message.contains("status")) {
         int status = message.at("status").get<int>();
-        if(status == 1){
-            if(message.contains("user_id")){
+        if (status == 1) {
+            if (message.contains("user_id")) {
                 userID = message.at("user_id").get<int>();
             }
-            else if(message.contains("room_id") && roomID.empty()){
+            else if (message.contains("room_id") && roomID.empty()) {
                 roomID = message.at("room_id").get<std::string>();
                 roomStatus = RoomStatus::WAITING;
             }
         }
-        else if(status == 0){
+        else if (status == 0) {
             std::cerr << "Server rejected operation" << std::endl;
         }
     }
 }
+
 } // namespace game::client

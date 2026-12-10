@@ -11,6 +11,7 @@ class RemoteBattleViewModel : public BattleViewModel {
 private:
     NetworkClient& networkClient;
     BattleState state;
+    bool pending = false;
 
 public:
     RemoteBattleViewModel(NetworkClient& netWorkClient);
@@ -19,6 +20,8 @@ public:
     virtual bool discardCard(int cardIndex) override;
     virtual bool endTurn() override;
     void updateState(BattleState newState);
+    bool isPending() const;
+    void clearPending();
 };
 } // namespace game::client
 

@@ -41,8 +41,7 @@ BattleState LocalBattleViewModel::getBattleState() const {
     state.pendingDiscardCount = adventure.getBattle()->getPlayer(0).getPendingDiscardCount();
     state.result = adventure.getBattle()->getResult();
     for (int i = 0; i < static_cast<int>(state.enemies.size()); ++i) {
-        state.enemies[i].targetIndex =
-            adventure.getBattle()->getEnemyTargetIndex(i);
+        state.enemies[i].targetIndex = adventure.getBattle()->getEnemyTargetIndex(i);
     }
     return state;
 }

@@ -11,7 +11,6 @@
 #include "network/NetworkClient.h"
 #include "viewmodel/RemoteGameSession.h"
 #include "RemoteGameSession.h"
-#include "network/NetworkClient.h"
 
 #include <nlohmann/json.hpp>
 
