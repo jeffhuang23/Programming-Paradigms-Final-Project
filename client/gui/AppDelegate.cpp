@@ -18,7 +18,9 @@ bool AppDelegate::applicationDidFinishLaunching() {
     if (!view) {
         view = cocos2d::GLViewImpl::createWithRect(
             "GameProject",
-            cocos2d::Rect(0, 0, 1280, 720)
+            cocos2d::Rect(0, 0, 1280, 720),
+            1.0f,
+            true
         );
 
         if (!view) {

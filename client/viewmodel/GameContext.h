@@ -1,4 +1,6 @@
 // GameContext.h
+// https://chatgpt.com/s/t_6b1a742525508191b10dcb9756a93ddd
+// 登录登出为 ChatGPT 直接生成，经人工校验后直接使用
 
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
@@ -8,12 +10,18 @@
 #include "GameSession.h"
 #include "LocalGameSession.h"
 #include "data/GameDatabase.h"
+#include "network/NetworkClient.h"
+#include "viewmodel/RemoteGameSession.h"
 
 namespace game::client {
 class GameContext {
 private:
     core::GameDatabase database;
     std::unique_ptr<game::client::GameSession> session;
+    NetworkClient networkClient;
+    std::string token;
+    const std::string httpURL = "http://127.0.0.1:8080";
+    const std::string wsURL = "ws://127.0.0.1:8080/game/ws";
 
 public:
     GameContext() = default;
@@ -41,6 +49,75 @@ public:
 
     LocalGameSession& getLocalSession() {
         return dynamic_cast<LocalGameSession&>(*session);
+    }
+
+    bool login(const std::string& username, const std::string& password) {
+        auto result = networkClient.post(
+            httpURL,
+            "/game/login",
+            {{"username", username}, {"password", password}}
+        );
+        if (result.has_value() && result->at("status").get<int>() == 1) {
+            token = result->at("token").get<std::string>();
+            return true;
+        }
+        return false;
+    }
+
+    bool registerUser(const std::string& username, const std::string& password) {
+        auto result = networkClient.post(
+            httpURL,
+            "/game/register",
+            {{"username", username}, {"password", password}}
+        );
+        if (result.has_value() && result->at("status").get<int>() == 1) {
+            token = result->at("token").get<std::string>();
+            return true;
+        }
+        return false;
+    }
+
+    bool logout() {
+        if (token.empty()) {
+            return false;
+        }
+        auto result = networkClient.post(
+            httpURL,
+            "/game/logout",
+            {{"token", token}}
+        );
+        if (result.has_value() && result->at("status").get<int>() == 1) {
+            exitGame();
+            token.clear();
+            return true;
+        }
+        return false;
+    }
+
+    bool isLoggedIn() const {
+        return !token.empty();
+    }
+
+    bool startRemoteGame() {
+        if (token.empty()) {
+            return false;
+        }
+        auto remoteSession = std::make_unique<RemoteGameSession>();
+        if (!remoteSession->connect(wsURL, token)) {
+            return false;
+        }
+        session = std::move(remoteSession);
+        return true;
+    }
+
+    RemoteGameSession& getRemoteSession() {
+        return dynamic_cast<RemoteGameSession&>(*session);
+    }
+
+    void update() {
+        if (auto remote = dynamic_cast<RemoteGameSession*>(session.get())) {
+            remote->update();
+        }
     }
 };
 } // namespace game::client

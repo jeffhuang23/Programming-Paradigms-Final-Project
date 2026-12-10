@@ -34,6 +34,8 @@ struct CharacterState {
           poison(character.getPoison()),
           alive(character.isAlive()) {
     }
+
+    CharacterState() = default;
 };
 } // namespace game::client
 

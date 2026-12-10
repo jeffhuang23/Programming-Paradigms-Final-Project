@@ -15,6 +15,7 @@
 namespace game::client {
 struct EnemyState : public CharacterState {
     bool enraged = false;
+    int targetIndex = -1;
     std::vector<std::pair<core::EffectType, std::string>> effects;
 
     EnemyState(const core::Enemy& enemy)
@@ -58,6 +59,8 @@ struct EnemyState : public CharacterState {
             effects.push_back(std::make_pair(effect.getType(), effectDescription.str()));
         }
     }
+
+    EnemyState() = default;
 };
 } // namespace game::client
 

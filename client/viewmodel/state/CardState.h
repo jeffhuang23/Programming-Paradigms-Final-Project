@@ -23,6 +23,8 @@ struct CardState {
           type(card.getCardType()),
           exhaust(card.shouldExhaust()) {
     }
+
+    CardState() = default;
 };
 } // namespace game::client
 

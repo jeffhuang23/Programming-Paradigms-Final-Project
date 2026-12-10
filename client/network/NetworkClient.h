@@ -1,0 +1,35 @@
+// NetworkClient.h
+
+#ifndef NETWORK_CLIENT_H
+#define NETWORK_CLIENT_H
+
+#include <httplib.h>
+#include <memory>
+#include <mutex>
+#include <nlohmann/json_fwd.hpp>
+#include <optional>
+#include <string>
+#include <thread>
+#include <vector>
+namespace game::client {
+class NetworkClient{
+private:
+    std::unique_ptr<httplib::ws::WebSocketClient> ws;
+    std::thread receiveThread;
+    std::mutex mut;
+    bool connected = false;
+    std::vector<std::string> messages;
+    void receiveLoop();
+    void setConnected(bool value);
+public:
+    ~NetworkClient();
+    std::optional<nlohmann::json> post(const std::string& url, const std::string& path, const nlohmann::json& data);
+    bool connect(const std::string& url);
+    void disconnect();
+    bool isConnected();
+    bool send(const std::string& message);
+    std::vector<std::string> getMessage();
+};
+}
+
+#endif
