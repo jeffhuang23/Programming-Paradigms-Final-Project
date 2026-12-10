@@ -8,11 +8,20 @@
 
 namespace game::client {
 class ResultScene : public BaseScene {
+private:
+    cocos2d::Label* titleLabel = nullptr;
+    cocos2d::Label* descriptionLabel = nullptr;
+    cocos2d::Sprite* victoryBackground = nullptr;
+    cocos2d::Sprite* defeatBackground = nullptr;
+    int musicId = -1;
+    bool defeatResult = false;
 public:
     CREATE_FUNC(ResultScene);
 
     bool init() override;
     void refresh() override;
+    void onEnter() override;
+    void onExit() override;
 };
 } // namespace game::client
 
