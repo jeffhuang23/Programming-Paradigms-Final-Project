@@ -105,7 +105,7 @@ public:
     }
 
     bool startRemoteGame() {
-        if (token.empty()) {
+        if (token.empty() || hasSession()) {
             return false;
         }
         auto remoteSession = std::make_unique<RemoteGameSession>();

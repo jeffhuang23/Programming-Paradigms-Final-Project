@@ -32,6 +32,7 @@ bool RemoteGameSession::connect(const std::string& url, const std::string& token
 
 void RemoteGameSession::disconnect() {
     networkClient.disconnect();
+    networkClient.getMessage();
     userID = -1;
     roomID.clear();
     roomStatus = RoomStatus::NONE;

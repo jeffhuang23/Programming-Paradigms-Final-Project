@@ -13,11 +13,12 @@ LocalBattleViewModel::LocalBattleViewModel(core::Adventure& adventure) : adventu
 }
 
 // 调用者需要保证此时正处在战斗状态
-BattleState LocalBattleViewModel::getBattleState() const{
+BattleState LocalBattleViewModel::getBattleState() const {
     BattleState state;
     state.round = adventure.getBattle()->getRound();
     for (int i = 0; i < adventure.getBattle()->getPlayerCount(); ++i) {
         state.players.emplace_back(adventure.getBattle()->getPlayer(i));
+        state.players.back().isEnd = adventure.getBattle()->isPlayerEnd(i);
     }
     std::transform(
         adventure.getBattle()->getEnemies().begin(),
@@ -38,10 +39,15 @@ BattleState LocalBattleViewModel::getBattleState() const{
     state.drawPileSize = adventure.getBattle()->getPlayer(0).getDrawPileSize();
     state.discardPileSize = adventure.getBattle()->getPlayer(0).getDiscardPileSize();
     state.pendingDiscardCount = adventure.getBattle()->getPlayer(0).getPendingDiscardCount();
+    state.result = adventure.getBattle()->getResult();
+    for (int i = 0; i < static_cast<int>(state.enemies.size()); ++i) {
+        state.enemies[i].targetIndex =
+            adventure.getBattle()->getEnemyTargetIndex(i);
+    }
     return state;
 }
 
-bool LocalBattleViewModel::playCard(int cardIndex, int targetIndex){
+bool LocalBattleViewModel::playCard(int cardIndex, int targetIndex) {
     if (adventure.playCard(cardIndex, targetIndex)) {
         notifyChange();
         return true;
@@ -49,7 +55,7 @@ bool LocalBattleViewModel::playCard(int cardIndex, int targetIndex){
     return false;
 }
 
-bool LocalBattleViewModel::discardCard(int cardIndex){
+bool LocalBattleViewModel::discardCard(int cardIndex) {
     if (adventure.discardCard(cardIndex)) {
         notifyChange();
         return true;
@@ -57,7 +63,7 @@ bool LocalBattleViewModel::discardCard(int cardIndex){
     return false;
 }
 
-bool LocalBattleViewModel::endTurn(){
+bool LocalBattleViewModel::endTurn() {
     if (adventure.endTurn()) {
         notifyChange();
         return true;
