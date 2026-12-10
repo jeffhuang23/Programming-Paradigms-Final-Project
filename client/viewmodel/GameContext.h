@@ -27,6 +27,7 @@ private:
     std::string token;
     const std::string httpURL = "http://127.0.0.1:8080";
     const std::string wsURL = "ws://127.0.0.1:8080/game/ws";
+    std::string errorMessage;
 
 public:
     GameContext() = default;
@@ -52,37 +53,54 @@ public:
         return database;
     }
 
+    const std::string& getErrorMessage() const {
+        return errorMessage;
+    }
+
     LocalGameSession& getLocalSession() {
         return dynamic_cast<LocalGameSession&>(*session);
     }
 
     bool login(const std::string& username, const std::string& password) {
+        errorMessage.clear();
         auto result = networkClient.post(
             httpURL,
             "/game/login",
             {{"username", username}, {"password", password}}
         );
-        if (result.has_value() && result->at("status").get<int>() == 1) {
+        if (!result.has_value()) {
+            errorMessage = "无法连接服务器";
+            return false;
+        }
+        if (result->at("status").get<int>() == 1) {
             token = result->at("token").get<std::string>();
             return true;
         }
+        errorMessage = result->value("msg", "登录失败");
         return false;
     }
 
     bool registerUser(const std::string& username, const std::string& password) {
+        errorMessage.clear();
         auto result = networkClient.post(
             httpURL,
             "/game/register",
             {{"username", username}, {"password", password}}
         );
-        if (result.has_value() && result->at("status").get<int>() == 1) {
+        if (!result.has_value()) {
+            errorMessage = "无法连接服务器";
+            return false;
+        }
+        if (result->at("status").get<int>() == 1) {
             token = result->at("token").get<std::string>();
             return true;
         }
+        errorMessage = result->value("msg", "注册失败");
         return false;
     }
 
     bool logout() {
+        errorMessage.clear();
         if (token.empty()) {
             return false;
         }
@@ -91,11 +109,16 @@ public:
             "/game/logout",
             {{"token", token}}
         );
-        if (result.has_value() && result->at("status").get<int>() == 1) {
+        if (!result.has_value()) {
+            errorMessage = "无法连接服务器";
+            return false;
+        }
+        if (result->at("status").get<int>() == 1) {
             exitGame();
             token.clear();
             return true;
         }
+         errorMessage = result->value("msg", "登出失败");
         return false;
     }
 
