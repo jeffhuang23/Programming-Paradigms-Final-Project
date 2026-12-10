@@ -162,7 +162,7 @@ void showSpecialStateLines(
     std::vector<BattleTooltipRegion>& regions,
     const std::string& detail,
     float maxWidth,
-    float startY = 608.0f
+    float startY = 594.0f
 ) {
     std::istringstream stream(detail);
     std::string line;
@@ -174,21 +174,26 @@ void showSpecialStateLines(
         auto* label = addBattleCaption(
             parent,
             line,
-            20,
+            24,
             cocos2d::Vec2(0, y),
             maxWidth,
-            25.0f
+            36.0f
         );
         if (label) {
             label->setTextColor(
-                cocos2d::Color4B(255, 215, 0, 255)
+                cocos2d::Color4B(255, 219, 96, 255)
+            );
+            label->enableShadow();
+            auto bounds = label->getBoundingBox();
+            addTooltipRegion(
+                regions,
+                parent,
+                bounds,
+                line,
+                getSpecialTooltip(line)
             );
         }
-        if (label) {
-            addTooltipRegion(regions, parent, label->getBoundingBox(),
-                line, getSpecialTooltip(line));
-        }
-        y -= 26.0f;
+        y -= 32.0f;
     }
 }
 
@@ -201,7 +206,7 @@ void showMageMarks(
     constexpr float SLOT_RADIUS = 19.0f;
     constexpr float SPACING = 46.0f;
     constexpr float ICON_SIZE = 36.0f;
-    constexpr float MARK_Y = 608.0f;
+    constexpr float MARK_Y = 594.0f;
     const std::string directory = "assets/status/RPG_Icons_Pack_OwlishMedia/";
     auto* slots = cocos2d::DrawNode::create();
     if (slots) {
@@ -691,10 +696,10 @@ void showEnemyIntent(
         return;
     }
     const std::string directory = "assets/status/RPG_Icons_Pack_OwlishMedia/";
-    constexpr float ICON_SIZE = 26.0f;
+    constexpr float ICON_SIZE = 28.0f;
     constexpr float ITEM_GAP = 12.0f;
     constexpr float PADDING = 8.0f;
-    constexpr float INTENT_Y = 590.0f;
+    constexpr float INTENT_Y = 594.0f;
     auto* intentNode = cocos2d::Node::create();
     if (!intentNode) {
         return;
@@ -753,12 +758,16 @@ void showEnemyIntent(
         auto* label = addBattleLabel(
             itemNode,
             valueText,
-            22,
+            24,
             cocos2d::Vec2(textX, 0)
         );
         if (!label) {
             continue;
         }
+        label->setTextColor(
+            cocos2d::Color4B(255, 219, 96, 255)
+        );
+        label->enableShadow();
         label->setAnchorPoint(
             cocos2d::Vec2(0, 0.5f)
         );
@@ -769,7 +778,7 @@ void showEnemyIntent(
         itemNode->setPosition(totalWidth, 0);
         intentNode->addChild(itemNode);
         addTooltipRegion(regions, itemNode,
-            cocos2d::Rect(0, -16, itemWidth, 32),
+            cocos2d::Rect(0, -18, itemWidth, 36),
             "", getIntentTooltipText(effect.first, effect.second)
         );
         totalWidth += itemWidth;
@@ -960,6 +969,11 @@ bool BattleScene::init() {
     addChild(playerContainer);
     addChild(enemyContainer);
     addChild(handContainer);
+    relicContainer = cocos2d::Node::create();
+    if (!relicContainer) {
+        return false;
+    }
+    addChild(relicContainer, 10);
     endTurnButton = addBattleButton(
         this,
         "结束回合",
@@ -994,6 +1008,7 @@ void BattleScene::onEnter() {
 }
 
 void BattleScene::onExit() {
+    unschedule("restore_battle_message");
     hideTooltip();
     audio::stopMusic(musicId);
     BaseScene::onExit();
@@ -1053,14 +1068,14 @@ void BattleScene::refresh() {
         std::to_string(state.discardPileSize)
     );
     if (canDiscard) {
-        messageLabel->setString(
-            "请拖动 " + std::to_string(state.pendingDiscardCount) + " 张手牌至弃牌堆"
-        );
+        defaultMessage =
+            "请拖动 " + std::to_string(state.pendingDiscardCount) + " 张手牌至弃牌堆";
     } else if (canOperate) {
-        messageLabel->setString("拖动手牌至合法目标出牌");
+        defaultMessage = "拖动手牌至合法目标出牌";
     } else {
-        messageLabel->setString("当前暂不可操作");
+        defaultMessage = "当前暂不可操作";
     }
+    restoreDefaultMessage();
     addTooltipRegion(tooltipRegions, this, cocos2d::Rect(34, 121, 88, 88),
     "能量：" + energyLabel->getString(), "用于出牌");
     addTooltipRegion(tooltipRegions, this, cocos2d::Rect(40, 0, 76, 100),
@@ -1073,12 +1088,72 @@ void BattleScene::refresh() {
     showPlayers(state.players);
     showEnemies(state.enemies);
     showHand(displayedHand, displayedTheme);
+    showRelics();
     if (canDiscard) {
         dropZones.push_back({
             cocos2d::Rect(1118, 0, 104, 110),
             DropKind::DISCARD_PILE,
             -1
         });
+    }
+}
+
+void BattleScene::showRelics() {
+    relicContainer->removeAllChildren();
+    if (!context || !context->hasSession()) {
+        return;
+    }
+    auto* localSession = dynamic_cast<LocalGameSession*>(&context->getSession());
+    if (!localSession) {
+        return;
+    }
+    auto& vm = localSession->getAdventureViewModel();
+    auto relics = vm.getRelics();
+    if (relics.empty()) {
+        return;
+    }
+    constexpr float LEFT = 20.0f;
+    constexpr float Y = 686.0f;
+    constexpr float AVAILABLE_WIDTH = 480.0f;
+    constexpr float MAX_ICON_SIZE = 44.0f;
+    constexpr float MAX_SPACING = 54.0f;
+    float spacing = std::min(
+        MAX_SPACING,
+        AVAILABLE_WIDTH / static_cast<float>(relics.size())
+    );
+    float iconSize = std::min(
+        MAX_ICON_SIZE,
+        spacing * 0.82f
+    );
+    int index = 0;
+    for (const auto& relic : relics) {
+        float x = LEFT + (index + 0.5f) * spacing;
+        index++;
+        auto* icon = cocos2d::Sprite::create(
+            "assets/" + relic.asset
+        );
+        if (!icon) {
+            continue;
+        }
+        auto size = icon->getContentSize();
+        if (size.width <= 0 || size.height <= 0) {
+            continue;
+        }
+        float scale = std::min(
+            iconSize / size.width,
+            iconSize / size.height
+        );
+        icon->setScale(scale);
+        icon->setPosition(x, Y);
+        icon->getTexture()->setAliasTexParameters();
+        relicContainer->addChild(icon);
+        addTooltipRegion(
+            tooltipRegions,
+            relicContainer,
+            icon->getBoundingBox(),
+            relic.name,
+            relic.description
+        );
     }
 }
 
@@ -1108,6 +1183,19 @@ void BattleScene::showPlayers(
         const auto* mageSpecial = player.alive
             ? std::get_if<MageSpecial>(&player.specialState)
             : nullptr;
+            float playerMaxHeight = 160.0f;
+
+        if (!detail.empty()) {
+            int lines = 1 + static_cast<int>(
+                std::count(detail.begin(), detail.end(), '\n')
+            );
+            float firstY = mageSpecial ? 556.0f : 594.0f;
+            float lastY = firstY - (lines - 1) * 32.0f;
+            playerMaxHeight = std::min(
+                160.0f,
+                lastY - 400.0f
+            );
+        }
         auto area = showCharacter(
             playerContainer,
             player,
@@ -1115,7 +1203,8 @@ void BattleScene::showPlayers(
             slotWidth,
             title,
             mageSpecial ? "" : detail,
-            false
+            false,
+            playerMaxHeight
         );
         if (players.size() == 1 && player.alive) {
             dropZones.push_back({area, DropKind::SELF_TARGET, -1});
@@ -1127,7 +1216,11 @@ void BattleScene::showPlayers(
                 playerContainer->addChild(specialNode, 1);
                 showMageMarks(specialNode, *mageSpecial, tooltipRegions);
                 showSpecialStateLines(
-                    specialNode, tooltipRegions, detail, slotWidth * 0.9f, 578.0f
+                    specialNode,
+                    tooltipRegions,
+                    detail,
+                    slotWidth * 0.9f,
+                    556.0f
                 );
             }
         }
@@ -1192,7 +1285,8 @@ cocos2d::Rect BattleScene::showCharacter(
     float slotWidth,
     const std::string& title,
     const std::string& detail,
-    bool isEnemy
+    bool isEnemy,
+    float playerMaxHeight
 ) {
     float fallbackWidth = std::min(slotWidth * 0.85f, 160.0f);
     cocos2d::Rect hitArea(x - fallbackWidth / 2, 380, fallbackWidth, 160);
@@ -1206,10 +1300,10 @@ cocos2d::Rect BattleScene::showCharacter(
     auto* nameLabel = addBattleCaption(
         characterNode,
         title,
-        26,
-        cocos2d::Vec2(0, isEnemy ? 630 : 645),
+        28,
+        cocos2d::Vec2(0, 632),
         textWidth,
-        34
+        42
     );
     if (nameLabel) {
         if (!character.alive) {
@@ -1218,24 +1312,26 @@ cocos2d::Rect BattleScene::showCharacter(
             );
         } else {
             nameLabel->setTextColor(
-                cocos2d::Color4B(255, 255, 255, 255)
+                cocos2d::Color4B(255, 244, 219, 255)
             );
         }
+        nameLabel->enableShadow();
     }
     if (!detail.empty()) {
         if (isEnemy) {
             auto* detailLabel = addBattleCaption(
                 characterNode,
                 detail,
-                22,
-                cocos2d::Vec2(0, 590),
+                24,
+                cocos2d::Vec2(0, 594),
                 textWidth,
-                32
+                36.0f
             );
             if (detailLabel) {
                 detailLabel->setTextColor(
-                    cocos2d::Color4B(255, 215, 0, 255)
+                    cocos2d::Color4B(255, 219, 96, 255)
                 );
+                detailLabel->enableShadow();
             }
         } else {
             showSpecialStateLines(
@@ -1255,7 +1351,7 @@ cocos2d::Rect BattleScene::showCharacter(
             slotWidth * 0.85f,
             isEnemy ? 360.0f : 240.0f
         );
-        float maxHeight = 160.0f;
+        float maxHeight = playerMaxHeight;
         if (isEnemy) {
             if (character.id == 15) {
                 maxHeight = 190.0f;
@@ -1593,7 +1689,7 @@ void BattleScene::registerDragListener() {
     listener->onTouchCancelled = [this](cocos2d::Touch* touch, cocos2d::Event*) {
         if (dragCard && touch->getID() == dragTouchId) {
             cancelDrag();
-            messageLabel->setString("已取消拖拽");
+            showTemporaryMessage("已取消拖拽");
         }
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(listener, this);
@@ -1621,12 +1717,12 @@ bool BattleScene::beginDrag(cocos2d::Touch* touch) {
         }
         auto target = canDiscard ? CardTarget::INVALID : getCardTarget(displayedHand[i]);
         if (!canDiscard && target == CardTarget::INVALID) {
-            messageLabel->setString("无法识别该卡牌的目标");
+            showTemporaryMessage("无法识别该卡牌的目标");
             return true;
         }
         auto* copy = createFlyingCard(i);
         if (!copy) {
-            messageLabel->setString("卡牌加载失败");
+            showTemporaryMessage("卡牌加载失败");
             return true;
         }
         dragIndex = i;
@@ -1634,6 +1730,7 @@ bool BattleScene::beginDrag(cocos2d::Touch* touch) {
         dragTarget = target;
         dragCard = copy;
         hideTooltip();
+        unschedule("restore_battle_message");
         auto position = convertToNodeSpace(touch->getLocation());
         dragOffset = dragCard->getPosition() - position;
         original->setVisible(false);
@@ -1674,11 +1771,33 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
     }
     if (!chosen) {
         cancelDrag();
-        messageLabel->setString("目标不正确，卡牌已返回手牌");
+        showTemporaryMessage(
+            canDiscard ? "请拖动至弃牌堆" : "目标不正确"
+        );
         return;
     }
     bool discard = chosen->kind == DropKind::DISCARD_PILE;
     int index = dragIndex;
+    if (!discard) {
+        auto state = context->getSession().getBattleViewModel().getBattleState();
+        if (state.players.size() != 1 ||
+            index < 0 ||
+            index >= static_cast<int>(state.hand.size())) {
+            cancelDrag();
+            showTemporaryMessage("当前无法出牌");
+            return;
+        }
+        int cost = 0;
+        std::istringstream costStream(state.hand[index].cost);
+        if ((costStream >> cost) &&
+            costStream.eof() &&
+            cost >= 0 &&
+            state.players[0].energy < cost) {
+            cancelDrag();
+            showTemporaryMessage("能量不足");
+            return;
+        }
+    }
     int targetIndex = (!discard && dragTarget == CardTarget::SINGLE_ENEMY)
         ? chosen->index : -1;
     auto destination = discard ? cocos2d::Vec2(1170, 62)
@@ -1698,8 +1817,9 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
         }
         flyingCard->removeFromParent();
         setBattleButtonAvailable(endTurnButton, canOperate);
-        messageLabel->setString(discard ? "弃牌失败，卡牌已返回手牌"
-            : "出牌失败，请检查能量或目标");
+        showTemporaryMessage(
+            discard ? "弃牌失败" : "出牌失败"
+        );
         return;
     }
     audio::playEffect(audio::PLAY_CARD);
@@ -1727,7 +1847,7 @@ void BattleScene::tryEndTurn() {
     auto& vm = context->getSession().getBattleViewModel();
     bool success = vm.endTurn();
     if (!success) {
-        messageLabel->setString("结束回合失败");
+        showTemporaryMessage("结束回合失败");
         return;
     }
     if (isRunning() && displayedRound > oldRound) {
@@ -1738,6 +1858,32 @@ void BattleScene::tryEndTurn() {
             animateFlyingCard(this, card, cocos2d::Vec2(1170, 62));
         }
     }
+}
+
+void BattleScene::restoreDefaultMessage() {
+    unschedule("restore_battle_message");
+    if (messageLabel) {
+        messageLabel->setString(defaultMessage);
+    }
+}
+
+void BattleScene::showTemporaryMessage(
+    const std::string& message
+) {
+    if (!messageLabel) {
+        return;
+    }
+    unschedule("restore_battle_message");
+    messageLabel->setString(message);
+    scheduleOnce(
+        [this](float) {
+            if (messageLabel && !dragCard) {
+                messageLabel->setString(defaultMessage);
+            }
+        },
+        3.0f,
+        "restore_battle_message"
+    );
 }
 
 } // namespace game::client

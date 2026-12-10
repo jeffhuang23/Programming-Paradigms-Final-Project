@@ -32,6 +32,7 @@ cocos2d::Node* playerContainer = nullptr;
 cocos2d::Node* enemyContainer = nullptr;
 cocos2d::Node* handContainer = nullptr;
 cocos2d::ui::Button* endTurnButton = nullptr;
+cocos2d::Node* relicContainer = nullptr;
 
 bool canOperate = false;
 bool canDiscard = false;
@@ -75,7 +76,7 @@ void moveDrag(cocos2d::Touch* touch);
 void finishDrag(cocos2d::Touch* touch);
 void showPlayers(const std::vector<PlayerState>& players);
 void showEnemies(const std::vector<EnemyState>& enemies);
-
+void showRelics();
 cocos2d::Rect showCharacter(
     cocos2d::Node* container,
     const CharacterState& character,
@@ -83,7 +84,8 @@ cocos2d::Rect showCharacter(
     float slotWidth,
     const std::string& title,
     const std::string& detail,
-    bool isEnemy
+    bool isEnemy,
+    float playerMaxHeight = 160.0f
 );
 
 void showHand(
@@ -91,6 +93,9 @@ void showHand(
     CardTheme theme
 );
 void tryEndTurn();
+std::string defaultMessage = "拖动手牌至合法目标出牌";
+void restoreDefaultMessage();
+void showTemporaryMessage(const std::string& message);
 cocos2d::Node* tooltipContainer = nullptr;
 std::vector<BattleTooltipRegion> tooltipRegions;
 int activeTooltip = -1;

@@ -129,7 +129,7 @@ bool CardView::initWithCard(
 
     auto* nameBackground = addImage(
         "assets/card/type_and_name.png",
-        cocos2d::Vec2(109, 238),
+        cocos2d::Vec2(CARD_WIDTH / 2.0f, 238),
         cocos2d::Size(154, 30),
         3,
         true
@@ -168,7 +168,9 @@ bool CardView::initWithCard(
     if (!nameLabel) {
         return false;
     }
-    nameLabel->setPosition(109, 238);
+    nameLabel->setPosition(CARD_WIDTH / 2.0f, 238);
+    nameLabel->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+    nameLabel->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
     nameLabel->setTextColor(cocos2d::Color4B::BLACK);
     if (nameLabel->getContentSize().width > 140.0f) {
         nameLabel->setScale(
@@ -226,7 +228,9 @@ bool CardView::initWithCard(
     if (!typeLabel) {
         return false;
     }
-    typeLabel->setPosition(100, 94);
+    typeLabel->setPosition(CARD_WIDTH / 2.0f, 94);
+    typeLabel->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+    typeLabel->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
     typeLabel->setTextColor(cocos2d::Color4B::BLACK);
     addChild(typeLabel, 4);
 
@@ -241,7 +245,10 @@ bool CardView::initWithCard(
     if (!descriptionLabel) {
         return false;
     }
-    descriptionLabel->setPosition(100, 44);
+    descriptionLabel->setPosition(CARD_WIDTH / 2.0f, 44);
+    descriptionLabel->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+    descriptionLabel->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
+    descriptionLabel->setVerticalAlignment(cocos2d::TextVAlignment::CENTER);
     descriptionLabel->setTextColor(
         cocos2d::Color4B::BLACK
     );
