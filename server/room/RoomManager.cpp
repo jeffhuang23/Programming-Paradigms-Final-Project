@@ -27,6 +27,7 @@
 #include <string>
 #include <utility>
 #include <algorithm>
+#include <vector>
 namespace game::server {
 static nlohmann::json serializeCharacter(const core::Character& character) {
     return {
@@ -120,9 +121,7 @@ static nlohmann::json serializeEnemy(const core::Enemy& enemy) {
             description << "减少能量";
             break;
         default:
-            description << "Effect("
-                        << static_cast<int>(effect.getType())
-                        << ")";
+            description << "Effect(" << static_cast<int>(effect.getType()) << ")";
             break;
         }
         description << " " << effect.getValue();
@@ -170,7 +169,7 @@ std::optional<nlohmann::json> RoomManager::getRoomState(int playerID) {
     for (int id : playerIDs) {
         state["members"].push_back({
             {"user_id", id},
-            {"online", onlinePlayers.count(id) != 0}
+            {"online", onlinePlayers.count(id)}
         });
     }
     // 等待阶段尚未创建 Battle
@@ -255,7 +254,7 @@ bool RoomManager::joinRoom(const std::string& roomID, int playerID, int characte
     return true;
 }
 
-bool RoomManager::leave(int playerID) {
+std::vector<int> RoomManager::leave(int playerID) {
     std::lock_guard<std::mutex> lock(mut);
     if (auto room = findRoomByPlayer(playerID)) {
         std::string roomID = playerRooms.at(playerID);
@@ -264,9 +263,9 @@ bool RoomManager::leave(int playerID) {
             playerRooms.erase(player);
         }
         rooms.erase(roomID);
-        return true;
+        return players;
     }
-    return false;
+    return {};
 }
 
 Room* RoomManager::findRoomByPlayer(int playerID) {

@@ -198,25 +198,19 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
                 broadcastRoomState(userID);
             }
             else {
-                result = {
-                    {"status", 0}
-                };
+                session.sendMessage(userID, R"({"status": 0})");
             }
-            session.sendMessage(userID, result.dump());
         }
         else if (cmd == "leave_room") {
-            nlohmann::json result;
-            if (roomManager.leave(userID)) {
-                result = {
-                    {"status", 1}
-                };
+            auto players = roomManager.leave(userID);
+            if (players.empty()) {
+                session.sendMessage(userID, R"({"status": 0})");
             }
             else {
-                result = {
-                    {"status", 0}
-                };
+                for (int player : players) {
+                    session.sendMessage(player, R"({"type": "room_closed"})");
+                }
             }
-            session.sendMessage(userID, result.dump());
         }
         else if (cmd == "play_card") {
             bool success = roomManager.playCard(
