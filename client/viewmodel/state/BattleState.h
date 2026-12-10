@@ -12,7 +12,7 @@
 
 namespace game::client {
 struct BattleState {
-    int round;
+    int round = 0;
     std::vector<PlayerState> players;
     std::vector<EnemyState> enemies;
     std::vector<CardState> hand;

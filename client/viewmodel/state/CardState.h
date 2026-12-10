@@ -7,13 +7,13 @@
 #include <string>
 namespace game::client {
 struct CardState {
-    int id;
+    int id = 0;
     std::string name;
     std::string asset;
     std::string description;
     std::string cost;
-    core::CardType type;
-    bool exhaust;
+    core::CardType type = core::CardType::ATTACK;
+    bool exhaust = false;
     CardState(const core::CardInstance& card)
         : id(card.getId()),
           name(card.getName() + (card.isUpgraded() ? "+" : "")),

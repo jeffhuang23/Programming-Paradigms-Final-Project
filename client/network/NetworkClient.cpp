@@ -61,7 +61,7 @@ void NetworkClient::receiveLoop() {
     while (isConnected()) {
         auto result = ws->read(message);
         if (result == httplib::ws::Fail) {
-            return;
+            break;
         }
         if (result == httplib::ws::Text) {
             std::lock_guard<std::mutex> lock(mut);

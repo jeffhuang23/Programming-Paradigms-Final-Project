@@ -2,9 +2,9 @@
 
 #include "viewmodel/LocalBattleViewModel.h"
 #include "adventure/Adventure.h"
-#include "state/CardState.h"
-#include "state/EnemyState.h"
-#include "state/BattleState.h"
+#include "viewmodel/state/CardState.h"
+#include "viewmodel/state/EnemyState.h"
+#include "viewmodel/state/BattleState.h"
 
 #include <algorithm>
 #include <iterator>

@@ -1,5 +1,8 @@
 add_executable(game_client)
 
+find_package(httplib CONFIG REQUIRED)
+find_package(Threads REQUIRED)
+
 target_sources(game_client PRIVATE
     gui/main.cpp
     gui/AppDelegate.h
@@ -45,6 +48,10 @@ target_sources(game_client PRIVATE
     viewmodel/RemoteBattleViewModel.h
     viewmodel/RemoteBattleViewModel.cpp
     network/NetworkClient.h
+    viewmodel/RemoteGameSession.h
+    viewmodel/RemoteGameSession.cpp
+    network/NetworkClient.cpp
+    viewmodel/LocalBattleViewModel.cpp
 )
 
 target_include_directories(game_client PRIVATE
@@ -55,6 +62,8 @@ target_link_libraries(game_client PRIVATE
     game::core
     cocos2d
     nlohmann_json::nlohmann_json
+    httplib::httplib
+    Threads::Threads
 )
 
 if(WIN32)
