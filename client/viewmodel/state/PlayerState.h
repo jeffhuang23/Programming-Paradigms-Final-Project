@@ -36,6 +36,9 @@ struct PlayerState : public CharacterState {
     int attackTimes = 0;
     int nextEnergyPenalty = 0;
     std::variant<IroncladSpecial, SilentSpecial, MageSpecial, WatcherSpecial> specialState;
+    int userID = -1;
+    bool online = true;
+    bool isEnd = false;
 
     PlayerState(const core::Player& player)
         : CharacterState(player),
@@ -56,6 +59,8 @@ struct PlayerState : public CharacterState {
             specialState = SilentSpecial{silent->getInfiniteBlade()};
         }
     }
+
+    PlayerState() = default;
 };
 } // namespace game::client
 

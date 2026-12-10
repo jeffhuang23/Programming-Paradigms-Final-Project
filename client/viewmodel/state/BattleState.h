@@ -8,17 +8,21 @@
 #include "CardState.h"
 #include "EnemyState.h"
 #include "PlayerState.h"
+#include "battle/Battle.h"
 
 namespace game::client {
-struct BattleState{
-    int round;
+struct BattleState {
+    int round = 0;
     std::vector<PlayerState> players;
     std::vector<EnemyState> enemies;
     std::vector<CardState> hand;
-    int drawPileSize;
-    int discardPileSize;
-    int pendingDiscardCount;
+    int drawPileSize = 0;
+    int discardPileSize = 0;
+    int pendingDiscardCount = 0;
+    int localPlayerIndex = 0;
+    bool paused = false;
+    core::BattleResult result = core::BattleResult::ONGOING;
 };
-}
+} // namespace game::client
 
 #endif

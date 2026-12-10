@@ -224,6 +224,7 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             else {
                 session.sendMessage(userID, R"({"status": 0})");
             }
+            session.sendMessage(userID, R"({"type":"battle_ack"})");
         }
         else if (cmd == "discard_card") {
             bool success = roomManager.discardCard(
@@ -236,6 +237,7 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             else {
                 session.sendMessage(userID, R"({"status": 0})");
             }
+            session.sendMessage(userID, R"({"type":"battle_ack"})");
         }
         else if (cmd == "end_turn") {
             bool success = roomManager.endTurn(userID);
@@ -245,6 +247,7 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             else {
                 session.sendMessage(userID, R"({"status": 0})");
             }
+            session.sendMessage(userID, R"({"type":"battle_ack"})");
         }
     }
     catch (const nlohmann::json::exception&) {
