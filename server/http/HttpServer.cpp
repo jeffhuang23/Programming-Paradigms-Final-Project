@@ -201,13 +201,14 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             }
         }
         else if (cmd == "leave_room") {
-            auto players = roomManager.leave(userID);
-            if (players.empty()) {
+            auto result = roomManager.leave(userID);
+            if (!result.has_value()) {
                 session.sendMessage(userID, R"({"status": 0})");
             }
             else {
-                for (int player : players) {
-                    session.sendMessage(player, R"({"type": "room_closed"})");
+                std::string message = result->dump();
+                for (int player : result->at("members")) {
+                    session.sendMessage(player, message);
                 }
             }
         }
