@@ -15,6 +15,9 @@ public:
     virtual bool playCard(int cardIndex, int targetIndex = -1)  = 0;
     virtual bool discardCard(int cardIndex)  = 0;
     virtual bool endTurn()  = 0;
+    virtual bool isPending() const {
+        return false;
+    }
 };
 }
 

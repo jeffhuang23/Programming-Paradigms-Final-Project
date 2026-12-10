@@ -20,7 +20,7 @@ public:
     virtual bool discardCard(int cardIndex) override;
     virtual bool endTurn() override;
     void updateState(BattleState newState);
-    bool isPending() const;
+    bool isPending() const override;
     void clearPending();
 };
 } // namespace game::client

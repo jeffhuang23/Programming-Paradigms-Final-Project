@@ -37,8 +37,8 @@ void RemoteGameSession::disconnect() {
     roomID.clear();
     roomStatus = RoomStatus::NONE;
     lastRevision = -1;
-    battleVM.updateState(BattleState());
     battleVM.clearPending();
+    battleVM.updateState(BattleState());
 }
 
 bool RemoteGameSession::isConnected() {
@@ -94,9 +94,13 @@ void RemoteGameSession::update() {
         }
         catch (const nlohmann::json::exception& e) {
             std::cerr << e.what() << std::endl;
+            disconnect();
+            return;
         }
         catch (const std::invalid_argument& e) {
             std::cerr << e.what() << std::endl;
+            disconnect();
+            return;
         }
     }
     if (!networkClient.isConnected() &&
@@ -128,9 +132,6 @@ void RemoteGameSession::handleMessage(const nlohmann::json& message) {
             else if (status == "FINISHED") {
                 newRoomStatus = RoomStatus::FINISHED;
             }
-            else if (type == "battle_ack") {
-                battleVM.clearPending();
-            }
             else {
                 throw std::invalid_argument("Unknown room status");
             }
@@ -158,8 +159,12 @@ void RemoteGameSession::handleMessage(const nlohmann::json& message) {
             if (roomID == closedRoomID) {
                 roomID.clear();
                 roomStatus = RoomStatus::NONE;
+                battleVM.clearPending();
                 battleVM.updateState(BattleState{});
             }
+        }
+        else if (type == "battle_ack") {
+            battleVM.clearPending();
         }
     }
     else if (message.contains("status")) {
