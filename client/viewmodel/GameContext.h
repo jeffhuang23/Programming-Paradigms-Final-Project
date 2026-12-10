@@ -25,8 +25,8 @@ private:
     std::unique_ptr<game::client::GameSession> session;
     NetworkClient networkClient;
     std::string token;
-    const std::string httpURL = "http://127.0.0.1:8080";
-    const std::string wsURL = "ws://127.0.0.1:8080/game/ws";
+    const std::string httpURL = "https://game.shicirecite.cn";
+    const std::string wsURL = "wss://game.shicirecite.cn/game/ws";
     std::string errorMessage;
 
 public:
