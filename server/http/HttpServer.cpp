@@ -188,7 +188,6 @@ void HTTPServer::handleCommand(const std::string& command, int userID) {
             session.sendMessage(userID, result.dump());
         }
         else if (cmd == "join_room") {
-            nlohmann::json result;
             bool success = roomManager.joinRoom(
                 data.at("room_id").get<std::string>(),
                 userID,

@@ -9,12 +9,13 @@
 #include <nlohmann/json.hpp>
 
 #include <mutex>
+#include <nlohmann/json_fwd.hpp>
 #include <optional>
 #include <random>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
-#include <vector>
+
 namespace game::server {
 class RoomManager {
 private:
@@ -34,7 +35,7 @@ public:
     RoomManager(const core::GameDatabase& gameDatabase);
     std::optional<std::string> createRoom(int playerID, int characterID);
     bool joinRoom(const std::string& roomID, int playerID, int characterID);
-    std::vector<int> leave(int playerID);
+    std::optional<nlohmann::json> leave(int playerID);
     bool playCard(int playerID, int cardIndex, int targetIndex = -1);
     bool discardCard(int playerID, int cardIndex);
     bool endTurn(int playerID);

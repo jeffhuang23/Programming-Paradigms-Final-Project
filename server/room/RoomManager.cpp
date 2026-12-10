@@ -21,6 +21,7 @@
 
 #include <iomanip>
 #include <mutex>
+#include <nlohmann/json_fwd.hpp>
 #include <optional>
 #include <random>
 #include <sstream>
@@ -28,6 +29,7 @@
 #include <utility>
 #include <algorithm>
 #include <vector>
+
 namespace game::server {
 static nlohmann::json serializeCharacter(const core::Character& character) {
     return {
@@ -52,7 +54,8 @@ static nlohmann::json serializeCard(const core::CardInstance& card) {
         {"asset", card.getAsset()},
         {"description", card.getDescription()},
         {"cost", card.getCostType() == core::CostType::ALL_ENERGY
-                     ? "X" : std::to_string(card.getCost())},
+                     ? "X"
+                     : std::to_string(card.getCost())},
         {"type", static_cast<int>(card.getCardType())},
         {"exhaust", card.shouldExhaust()}
     };
@@ -128,10 +131,7 @@ static nlohmann::json serializeEnemy(const core::Enemy& enemy) {
         if (effect.getRepeat() == core::RepeatType::TRIPLE) {
             description << " x3";
         }
-        state["effects"].push_back(nlohmann::json::array({
-            static_cast<int>(effect.getType()),
-            description.str()
-        }));
+        state["effects"].push_back(nlohmann::json::array({static_cast<int>(effect.getType()), description.str()}));
     }
     return state;
 }
@@ -167,10 +167,7 @@ std::optional<nlohmann::json> RoomManager::getRoomState(int playerID) {
     // 房间成员信息，包括等待阶段
     state["members"] = nlohmann::json::array();
     for (int id : playerIDs) {
-        state["members"].push_back({
-            {"user_id", id},
-            {"online", onlinePlayers.count(id)}
-        });
+        state["members"].push_back({{"user_id", id}, {"online", onlinePlayers.count(id) != 0}});
     }
     // 等待阶段尚未创建 Battle
     auto battle = room->getBattle();
@@ -228,6 +225,9 @@ std::optional<std::string> RoomManager::createRoom(int playerID, int characterID
     if (playerRooms.count(playerID)) {
         return std::nullopt;
     }
+    if (characterID < 1 || characterID > 4) {
+        return std::nullopt;
+    }
     std::string roomID = generateRoomID();
     Room room(gameDatabase, roomID, playerID, characterID);
     rooms.emplace(roomID, std::move(room));
@@ -243,8 +243,11 @@ bool RoomManager::joinRoom(const std::string& roomID, int playerID, int characte
     if (!rooms.count(roomID)) {
         return false;
     }
-    auto &room = rooms.at(roomID);
+    auto& room = rooms.at(roomID);
     if (!room.addPlayer(playerID, characterID)) {
+        return false;
+    }
+    if (characterID < 1 || characterID > 4) {
         return false;
     }
     playerRooms.emplace(playerID, roomID);
@@ -254,18 +257,24 @@ bool RoomManager::joinRoom(const std::string& roomID, int playerID, int characte
     return true;
 }
 
-std::vector<int> RoomManager::leave(int playerID) {
+std::optional<nlohmann::json> RoomManager::leave(int playerID) {
     std::lock_guard<std::mutex> lock(mut);
     if (auto room = findRoomByPlayer(playerID)) {
         std::string roomID = playerRooms.at(playerID);
         auto players = room->getPlayerIDs();
+        nlohmann::json result = {
+            {"type", "room_closed"},
+            {"room_id", roomID},
+            {"revision", ++stateRevision},
+            {"members", players}
+        };
         for (int player : players) {
             playerRooms.erase(player);
         }
         rooms.erase(roomID);
-        return players;
+        return result;
     }
-    return {};
+    return std::nullopt;
 }
 
 Room* RoomManager::findRoomByPlayer(int playerID) {
