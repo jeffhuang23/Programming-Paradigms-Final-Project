@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "cocos2d.h"
+#include "gui/SceneAudio.h"
 #include "ui/CocosGUI.h"
 #include "viewmodel/state/CardState.h"
 #include "viewmodel/state/PlayerState.h"
@@ -55,6 +56,11 @@ inline void ensureAssetSearchPaths() {
     }
 }
 
+inline constexpr const char* BGM_MAIN_MENU = "assets/music/BGM/main_menu/defeat.ogg";
+inline constexpr const char* BGM_MAP = "assets/music/BGM/map/Exploration.mp3";
+inline constexpr const char* BGM_EVENT = "assets/music/BGM/event/cave_in_game.ogg";
+inline constexpr const char* BGM_CAMPFIRE = "assets/music/BGM/campfire/a_small_fire_will_do.ogg";
+
 inline std::string resolveAssetPath(const std::string& asset) {
     if (asset.empty()) {
         return "";
@@ -78,6 +84,40 @@ inline std::string resolveAssetPath(const std::string& asset) {
         return prefixed;
     }
     return "";
+}
+
+inline int& sharedMenuMusicId() {
+    static int id = game::client::audio::Engine::INVALID_AUDIO_ID;
+    return id;
+}
+
+inline void stopMenuMusic() {
+    game::client::audio::stopMusic(sharedMenuMusicId());
+}
+
+inline void playSceneMusic(int& musicId, const std::string& assetPath, bool loop = true) {
+    if (assetPath != BGM_MAIN_MENU) {
+        stopMenuMusic();
+    }
+    const std::string resolved = resolveAssetPath(assetPath);
+    if (!resolved.empty()) {
+        game::client::audio::playMusic(musicId, resolved.c_str(), loop);
+    }
+}
+
+inline void ensureMenuMusic() {
+    int& id = sharedMenuMusicId();
+    if (id == game::client::audio::Engine::INVALID_AUDIO_ID ||
+        game::client::audio::Engine::getState(id) != game::client::audio::Engine::AudioState::PLAYING) {
+        playSceneMusic(id, BGM_MAIN_MENU, true);
+    }
+}
+
+inline void playClickSound() {
+    const std::string resolved = resolveAssetPath(game::client::audio::SELECT_CARD);
+    if (!resolved.empty()) {
+        game::client::audio::playEffect(resolved.c_str());
+    }
 }
 
 inline void addBackground(
@@ -162,6 +202,7 @@ inline cocos2d::ui::Layout* createButton(
         }
         else if (type == cocos2d::ui::Widget::TouchEventType::ENDED) {
             widget->setScale(1.0f);
+            playClickSound();
             if (onClick) {
                 onClick();
             }
@@ -183,7 +224,17 @@ inline void showToast(cocos2d::Node* parent, const std::string& message) {
     banner->setName("toast_banner");
     banner->setPosition(visibleSize.width * 0.5f, 110.0f);
 
-    const cocos2d::Size boxSize(540.0f, 48.0f);
+    auto* lbl = cocos2d::Label::createWithSystemFont(message, defaultFont(), 20.0f);
+    lbl->setColor(cocos2d::Color3B(255, 240, 190));
+    lbl->setMaxLineWidth(visibleSize.width - 140.0f);
+    lbl->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
+    lbl->setPosition(0.0f, 0.0f);
+
+    const auto lblSize = lbl->getContentSize();
+    const cocos2d::Size boxSize(
+        std::clamp(lblSize.width + 48.0f, 360.0f, visibleSize.width - 80.0f),
+        std::max(48.0f, lblSize.height + 24.0f)
+    );
     auto* panel = createBorderedPanel(
         boxSize,
         cocos2d::Color4F(0.10f, 0.12f, 0.18f, 0.94f),
@@ -191,12 +242,8 @@ inline void showToast(cocos2d::Node* parent, const std::string& message) {
         2.0f
     );
     panel->setPosition(-boxSize.width * 0.5f, -boxSize.height * 0.5f);
-    banner->addChild(panel);
-
-    auto* lbl = cocos2d::Label::createWithSystemFont(message, defaultFont(), 20.0f);
-    lbl->setColor(cocos2d::Color3B(255, 240, 190));
-    lbl->setPosition(0.0f, 0.0f);
-    banner->addChild(lbl);
+    banner->addChild(panel, 0);
+    banner->addChild(lbl, 1);
 
     parent->addChild(banner, 200);
     banner->runAction(cocos2d::Sequence::create(

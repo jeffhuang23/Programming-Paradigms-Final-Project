@@ -5,13 +5,19 @@
 #define MAIN_MENU_SCENE_H
 
 #include "BaseScene.h"
+#include "gui/SceneAudio.h"
 
 namespace game::client {
 class MainMenuScene : public BaseScene {
+private:
+    int musicId = audio::Engine::INVALID_AUDIO_ID;
+
 public:
     CREATE_FUNC(MainMenuScene);
 
     bool init() override;
+    void onEnter() override;
+    void onExit() override;
     void refresh() override;
 };
 } // namespace game::client

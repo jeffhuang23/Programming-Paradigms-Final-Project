@@ -28,6 +28,12 @@ bool EventScene::init() {
     return true;
 }
 
+void EventScene::onExit() {
+    audio::stopMusic(musicId);
+    currentBgmPath.clear();
+    BaseScene::onExit();
+}
+
 void EventScene::refresh() {
     if (dynamicLayer == nullptr || context == nullptr || scene == nullptr || !context->hasSession()) {
         return;
@@ -39,6 +45,11 @@ void EventScene::refresh() {
     const auto deck = vm.getDeck();
     const auto relics = vm.getRelics();
     const auto eventState = vm.getEventState();
+    const std::string targetBgm = (eventState.name == "篝火") ? ui_helper::BGM_CAMPFIRE : ui_helper::BGM_EVENT;
+    if (musicId == audio::Engine::INVALID_AUDIO_ID || currentBgmPath != targetBgm) {
+        currentBgmPath = targetBgm;
+        ui_helper::playSceneMusic(musicId, targetBgm, true);
+    }
 
     ui_helper::createTopBar(
         dynamicLayer,

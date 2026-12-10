@@ -336,6 +336,15 @@ bool LoginScene::init() {
     return true;
 }
 
+void LoginScene::onEnter() {
+    BaseScene::onEnter();
+    ui_helper::ensureMenuMusic();
+}
+
+void LoginScene::onExit() {
+    BaseScene::onExit();
+}
+
 void LoginScene::refresh() {
 }
 

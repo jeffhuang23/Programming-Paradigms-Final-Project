@@ -4,17 +4,22 @@
 #ifndef EVENT_SCENE_H
 #define EVENT_SCENE_H
 
+#include <string>
 #include "BaseScene.h"
+#include "gui/SceneAudio.h"
 
 namespace game::client {
 class EventScene : public BaseScene {
 private:
+    int musicId = audio::Engine::INVALID_AUDIO_ID;
+    std::string currentBgmPath;
     cocos2d::Node* dynamicLayer = nullptr;
 
 public:
     CREATE_FUNC(EventScene);
 
     bool init() override;
+    void onExit() override;
     void refresh() override;
 };
 } // namespace game::client

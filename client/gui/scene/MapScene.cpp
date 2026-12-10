@@ -47,6 +47,16 @@ bool MapScene::init() {
     return true;
 }
 
+void MapScene::onEnter() {
+    BaseScene::onEnter();
+    ui_helper::playSceneMusic(musicId, ui_helper::BGM_MAP, true);
+}
+
+void MapScene::onExit() {
+    audio::stopMusic(musicId);
+    BaseScene::onExit();
+}
+
 void MapScene::refresh() {
     if (dynamicLayer == nullptr || context == nullptr || scene == nullptr || !context->hasSession()) {
         return;
