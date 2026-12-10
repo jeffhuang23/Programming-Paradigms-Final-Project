@@ -123,7 +123,11 @@ bool ResultScene::init() {
 
 void ResultScene::onEnter() {
     BaseScene::onEnter();
-    audio::playMusic(musicId, defeatResult ? audio::DEFEAT : audio::VICTORY, false);
+    audio::playMusic(
+        musicId,
+        defeatResult ? audio::DEFEAT : audio::VICTORY,
+        !defeatResult
+    );
 }
 
 void ResultScene::onExit() {

@@ -129,7 +129,7 @@ bool RewardScene::init() {
 
 void RewardScene::onEnter() {
     BaseScene::onEnter();
-    audio::playMusic(musicId, audio::VICTORY, false);
+    audio::playMusic(musicId, audio::VICTORY, true);
 }
 
 void RewardScene::onExit() {
