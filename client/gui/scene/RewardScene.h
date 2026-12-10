@@ -5,14 +5,27 @@
 #define REWARD_SCENE_H
 
 #include "BaseScene.h"
+#include "gui/component/CardView.h"
+#include <vector>
 
 namespace game::client {
 class RewardScene : public BaseScene {
+private:
+    cocos2d::Label* descriptionLabel = nullptr;
+    cocos2d::Node* cardContainer = nullptr;
+    int musicId = -1;
+
+    void showRewards(
+        const std::vector<CardState>& rewards,
+        CardTheme theme
+    );
 public:
     CREATE_FUNC(RewardScene);
 
     bool init() override;
     void refresh() override;
+    void onEnter() override;
+    void onExit() override;
 };
 } // namespace game::client
 

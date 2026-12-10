@@ -12,6 +12,7 @@ target_sources(game_client PRIVATE
     gui/scene/EventScene.cpp
     gui/scene/RewardScene.cpp
     gui/scene/ResultScene.cpp
+    gui/component/CardView.cpp
 )
 
 target_include_directories(game_client PRIVATE

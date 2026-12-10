@@ -5,15 +5,108 @@
 #define BATTLE_SCENE_H
 
 #include "BaseScene.h"
+#include "ui/UIButton.h"
+#include "gui/component/CardView.h"
+
+#include <string>
+#include <vector>
 
 namespace game::client {
+
+struct BattleTooltipRegion {
+    cocos2d::Node* node; 
+    cocos2d::Rect area;
+    std::string title;
+    std::string description;
+};    
+
 class BattleScene : public BaseScene {
+private:
+cocos2d::Label* roundLabel = nullptr;
+cocos2d::Label* energyLabel = nullptr;
+cocos2d::Node* energyGemContainer = nullptr;
+cocos2d::Label* drawPileLabel = nullptr;
+cocos2d::Label* discardPileLabel = nullptr;
+cocos2d::Label* messageLabel = nullptr;
+cocos2d::Node* playerContainer = nullptr;
+cocos2d::Node* enemyContainer = nullptr;
+cocos2d::Node* handContainer = nullptr;
+cocos2d::ui::Button* endTurnButton = nullptr;
+
+bool canOperate = false;
+bool canDiscard = false;
+bool backgroundInitialized = false;
+int musicId = -1;
+bool bossBattle = false;
+
+enum class CardTarget {
+    INVALID,
+    SELF,
+    SINGLE_ENEMY,
+    ALL_OR_RANDOM_ENEMIES
+};
+enum class DropKind {
+    SELF_TARGET,
+    ENEMY_TARGET,
+    DISCARD_PILE
+};
+struct DropZone {
+    cocos2d::Rect area;
+    DropKind kind;
+    int index;
+};
+std::vector<DropZone> dropZones;
+std::vector<CardState> displayedHand;
+CardTheme displayedTheme = CardTheme::Ironclad;
+int displayedRound = 0;
+CardView* dragCard = nullptr;
+int dragIndex = -1;
+int dragTouchId = -1;
+cocos2d::Vec2 dragOffset;
+CardTarget dragTarget = CardTarget::INVALID;
+CardTarget getCardTarget(const CardState& card) const;
+bool isValidDrop(const DropZone& zone) const;
+CardView* createFlyingCard(int cardIndex);
+void clearDragState();
+void cancelDrag();
+void registerDragListener();
+bool beginDrag(cocos2d::Touch* touch);
+void moveDrag(cocos2d::Touch* touch);
+void finishDrag(cocos2d::Touch* touch);
+void showPlayers(const std::vector<PlayerState>& players);
+void showEnemies(const std::vector<EnemyState>& enemies);
+
+cocos2d::Rect showCharacter(
+    cocos2d::Node* container,
+    const CharacterState& character,
+    float x,
+    float slotWidth,
+    const std::string& title,
+    const std::string& detail,
+    bool isEnemy
+);
+
+void showHand(
+    const std::vector<CardState>& hand,
+    CardTheme theme
+);
+void tryEndTurn();
+cocos2d::Node* tooltipContainer = nullptr;
+std::vector<BattleTooltipRegion> tooltipRegions;
+int activeTooltip = -1;
+cocos2d::Size tooltipSize;
+void registerTooltipListener();
+void hideTooltip();
+void updateTooltip(const cocos2d::Vec2& worldPosition);
 public:
     CREATE_FUNC(BattleScene);
 
     bool init() override;
     void refresh() override;
+    void onEnter() override;
+    void onExit() override;
 };
+
 } // namespace game::client
 
 #endif
