@@ -72,6 +72,7 @@ bool CharacterSelectScene::init() {
         cocos2d::Color4F(0.54f, 0.88f, 0.60f, 0.95f),
         22.0f,
         [this]() {
+            ui_helper::stopMenuMusic();
             if (scene != nullptr) {
                 scene->startLocalGame(selectedPlayerID);
             }
@@ -197,6 +198,15 @@ void CharacterSelectScene::rebuildCards() {
 
         contentContainer->addChild(card);
     }
+}
+
+void CharacterSelectScene::onEnter() {
+    BaseScene::onEnter();
+    ui_helper::ensureMenuMusic();
+}
+
+void CharacterSelectScene::onExit() {
+    BaseScene::onExit();
 }
 
 void CharacterSelectScene::refresh() {

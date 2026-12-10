@@ -5,11 +5,13 @@
 #define CHARACTER_SELECT_SCENE_H
 
 #include "BaseScene.h"
+#include "gui/SceneAudio.h"
 
 namespace game::client {
 class CharacterSelectScene : public BaseScene {
 private:
     int selectedPlayerID = 1;
+    int musicId = audio::Engine::INVALID_AUDIO_ID;
     cocos2d::Node* contentContainer = nullptr;
 
     void rebuildCards();
@@ -18,6 +20,8 @@ public:
     CREATE_FUNC(CharacterSelectScene);
 
     bool init() override;
+    void onEnter() override;
+    void onExit() override;
     void refresh() override;
 };
 } // namespace game::client

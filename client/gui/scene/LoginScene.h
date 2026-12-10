@@ -6,6 +6,7 @@
 
 #include <string>
 #include "BaseScene.h"
+#include "gui/SceneAudio.h"
 
 namespace game::client {
 class LoginScene : public BaseScene {
@@ -19,6 +20,7 @@ private:
     std::string passwordText;
     std::string confirmPasswordText;
     int activeField = 0; // 0: username, 1: password, 2: confirmPassword
+    int musicId = audio::Engine::INVALID_AUDIO_ID;
 
     void rebuildForm();
     void updateInputDisplay();
@@ -27,6 +29,8 @@ public:
     CREATE_FUNC(LoginScene);
 
     bool init() override;
+    void onEnter() override;
+    void onExit() override;
     void refresh() override;
 };
 } // namespace game::client

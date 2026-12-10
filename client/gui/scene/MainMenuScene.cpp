@@ -91,6 +91,15 @@ bool MainMenuScene::init() {
     return true;
 }
 
+void MainMenuScene::onEnter() {
+    BaseScene::onEnter();
+    ui_helper::ensureMenuMusic();
+}
+
+void MainMenuScene::onExit() {
+    BaseScene::onExit();
+}
+
 void MainMenuScene::refresh() {
 }
 
