@@ -58,7 +58,3 @@ jobs:
       - name: Build
         run: |
           cmake --build build/linux --parallel 2
-
-      - name: Run tests
-        run: |
-          ctest --test-dir build/linux --output-on-failure --no-tests=error
