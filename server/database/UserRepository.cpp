@@ -4,6 +4,7 @@
 #include <SQLiteCpp/SQLiteCpp.h>
 #include <SQLiteCpp/Statement.h>
 
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -21,6 +22,7 @@ UserRepository::UserRepository(Database& db) : db(db) {
 }
 
 bool UserRepository::addUser(const std::string& username, const std::string& passwordHash, const std::string& token) {
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(),R"(
         INSERT INTO users (username, password_hash, token)
         VALUES (?, ?, ?)
@@ -33,6 +35,7 @@ bool UserRepository::addUser(const std::string& username, const std::string& pas
 }
 
 std::optional<User> UserRepository::findByUserName(const std::string& username){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "SELECT id, username, password_hash, token FROM users WHERE username = ?");
     query.bind(1, username);
     while (query.executeStep()) {
@@ -47,6 +50,7 @@ std::optional<User> UserRepository::findByUserName(const std::string& username){
 }
 
 std::optional<User> UserRepository::findByID(int id){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "SELECT id, username, password_hash, token FROM users WHERE id = ?");
     query.bind(1, id);
     while (query.executeStep()) {
@@ -61,6 +65,7 @@ std::optional<User> UserRepository::findByID(int id){
 }
 
 std::optional<User> UserRepository::findByToken(const std::string& token){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "SELECT id, username, password_hash, token FROM users WHERE token = ?");
     query.bind(1, token);
     while (query.executeStep()) {
@@ -75,6 +80,7 @@ std::optional<User> UserRepository::findByToken(const std::string& token){
 }
 
 bool UserRepository::updateToken(int id, const std::string& token){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "UPDATE users SET token = ? WHERE id = ?");
     query.bind(1, token);
     query.bind(2, id);
@@ -82,12 +88,14 @@ bool UserRepository::updateToken(int id, const std::string& token){
 }
 
 bool UserRepository::clearToken(const std::string& token){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "UPDATE users SET token = NULL WHERE token = ?");
     query.bind(1,token);
     return query.exec() == 1;
 }
 
 bool UserRepository::updatePassword(int id, const std::string& passwordHash){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "UPDATE users SET password_hash = ? WHERE id = ?");
     query.bind(1,passwordHash);
     query.bind(2,id);
@@ -95,6 +103,7 @@ bool UserRepository::updatePassword(int id, const std::string& passwordHash){
 }
 
 bool UserRepository::deleteUser(int id){
+    std::lock_guard<std::mutex> lock(mut);
     SQLite::Statement query(db.getConnection(), "DELETE FROM users WHERE id = ?");
     query.bind(1,id);
     return query.exec() == 1;

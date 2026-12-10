@@ -5,6 +5,7 @@
 
 #include <SQLiteCpp/SQLiteCpp.h>
 
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -15,6 +16,7 @@ namespace game::server {
 class UserRepository {
 private:
     Database& db;
+    std::mutex mut;
 
 public:
     UserRepository(Database& db);
