@@ -3,7 +3,6 @@
 #ifndef NETWORK_CLIENT_H
 #define NETWORK_CLIENT_H
 
-#include <httplib.h>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
@@ -11,6 +10,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+namespace httplib::ws {
+    class WebSocketClient;
+    }
 namespace game::client {
 class NetworkClient{
 private:
@@ -22,6 +24,7 @@ private:
     void receiveLoop();
     void setConnected(bool value);
 public:
+    NetworkClient();
     ~NetworkClient();
     std::optional<nlohmann::json> post(const std::string& url, const std::string& path, const nlohmann::json& data);
     bool connect(const std::string& url);

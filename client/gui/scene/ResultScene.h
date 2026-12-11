@@ -15,6 +15,7 @@ private:
     cocos2d::Sprite* defeatBackground = nullptr;
     int musicId = -1;
     bool defeatResult = false;
+    bool resultReady = false;
 public:
     CREATE_FUNC(ResultScene);
 

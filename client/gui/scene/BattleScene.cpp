@@ -329,6 +329,21 @@ void setBattleButtonAvailable(
     }
 }
 
+bool isBattleActionAvailable(const BattleState& state) {
+    int localIndex = state.localPlayerIndex;
+    if (localIndex < 0 ||
+        localIndex >= static_cast<int>(state.players.size())) {
+        return false;
+    }
+    const auto& player = state.players[localIndex];
+    return player.alive &&
+           player.online &&
+           !player.isEnd &&
+           !state.paused &&
+           state.round > 0 &&
+           state.result == core::BattleResult::ONGOING;
+}
+
 std::string getSpecialStateText(
     const PlayerState& player
 ) {
@@ -690,7 +705,8 @@ void showEnemyIntent(
     const EnemyState& enemy,
     float x,
     float slotWidth,
-    std::vector<BattleTooltipRegion>& regions
+    std::vector<BattleTooltipRegion>& regions,
+    const std::string& targetText
 ) {
     if (!enemy.alive || enemy.effects.empty()) {
         return;
@@ -733,6 +749,14 @@ void showEnemyIntent(
 
                 valueText = "-" + valueText;
             }
+        }
+        bool singleTarget =
+            effect.first != core::EffectType::BLOCK &&
+            effect.first != core::EffectType::HEAL &&
+            effect.first != core::EffectType::STRENGTH &&
+            effect.first != core::EffectType::ALL_POISON;
+        if (singleTarget && !targetText.empty()) {
+            valueText += "（" + targetText + "）";
         }
         float textX = 0.0f;
         if (icon) {
@@ -777,9 +801,16 @@ void showEnemyIntent(
         }
         itemNode->setPosition(totalWidth, 0);
         intentNode->addChild(itemNode);
-        addTooltipRegion(regions, itemNode,
+        std::string tooltipText = getIntentTooltipText(effect.first, effect.second);
+        if (singleTarget && !targetText.empty()) {
+            tooltipText += "\n目标：" + targetText;
+        }
+        addTooltipRegion(
+            regions,
+            itemNode,
             cocos2d::Rect(0, -18, itemWidth, 36),
-            "", getIntentTooltipText(effect.first, effect.second)
+            "",
+            tooltipText
         );
         totalWidth += itemWidth;
     }
@@ -1036,21 +1067,30 @@ void BattleScene::refresh() {
         backgroundInitialized = true;
     }
     displayedRound = state.round;
-    bool localPlayerAlive = state.players.size() == 1 && state.players[0].alive;
-    canOperate = localPlayerAlive && state.pendingDiscardCount == 0;
-    canDiscard = localPlayerAlive && state.pendingDiscardCount > 0;
+    int localIndex = state.localPlayerIndex;
+    bool validPlayer =
+        localIndex >= 0 &&
+        localIndex < static_cast<int>(state.players.size());
+    const auto* localPlayer = validPlayer
+        ? &state.players[localIndex]
+        : nullptr;
+    bool pending = vm.isPending();
+    bool available = !pending && isBattleActionAvailable(state);
+    canOperate = available && state.pendingDiscardCount == 0;
+    canDiscard = available && state.pendingDiscardCount > 0;
     setBattleButtonAvailable(endTurnButton, canOperate);
     roundLabel->setString(
         "第 " + std::to_string(state.round) + " 回合"
     );
     CardTheme theme = CardTheme::Ironclad;
-    if (state.players.size() == 1) {
-        const auto& player = state.players[0];
-        theme = CardView::themeForPlayer(player.id);
+
+    if (localPlayer) {
+        theme = CardView::themeForPlayer(localPlayer->id);
+    
         updateEnergyGem(
             energyGemContainer,
             energyLabel,
-            player.energy,
+            localPlayer->energy,
             theme
         );
     } else {
@@ -1067,9 +1107,25 @@ void BattleScene::refresh() {
     discardPileLabel->setString(
         std::to_string(state.discardPileSize)
     );
-    if (canDiscard) {
+    if (state.result != core::BattleResult::ONGOING) {
+        defaultMessage = "战斗已结束";
+    } else if (!localPlayer) {
+        defaultMessage = "等待战斗数据";
+    } else if (!localPlayer->alive) {
+        defaultMessage = "你已死亡";
+    } else if (state.paused) {
+        defaultMessage = "战斗暂停，等待玩家重新连接";
+    } else if (!localPlayer->online) {
+        defaultMessage = "当前连接已断开";
+    } else if (pending) {
+        defaultMessage = "等待服务器响应";
+    } else if (localPlayer->isEnd) {
+        defaultMessage = "已结束回合，等待队友";
+    } else if (canDiscard) {
         defaultMessage =
-            "请拖动 " + std::to_string(state.pendingDiscardCount) + " 张手牌至弃牌堆";
+            "请拖动 " +
+            std::to_string(state.pendingDiscardCount) +
+            " 张手牌至弃牌堆";
     } else if (canOperate) {
         defaultMessage = "拖动手牌至合法目标出牌";
     } else {
@@ -1085,8 +1141,12 @@ void BattleScene::refresh() {
         "已弃置的卡牌");
     displayedHand = state.hand;
     displayedTheme = theme;
-    showPlayers(state.players);
-    showEnemies(state.enemies);
+    showPlayers(state.players, localIndex);
+    showEnemies(
+        state.enemies,
+        state.players,
+        localIndex
+    );
     showHand(displayedHand, displayedTheme);
     showRelics();
     if (canDiscard) {
@@ -1103,12 +1163,48 @@ void BattleScene::showRelics() {
     if (!context || !context->hasSession()) {
         return;
     }
-    auto* localSession = dynamic_cast<LocalGameSession*>(&context->getSession());
-    if (!localSession) {
-        return;
+    struct RelicDisplay {
+        std::string name;
+        std::string description;
+        std::string asset;
+    };
+    std::vector<RelicDisplay> relics;
+    auto& session = context->getSession();
+    if (auto* localSession =
+        dynamic_cast<LocalGameSession*>(&session)) {
+        auto& vm = localSession->getAdventureViewModel();
+        for (const auto& relic : vm.getRelics()) {
+            relics.push_back({
+                relic.name,
+                relic.description,
+                relic.asset
+            });
+        }
     }
-    auto& vm = localSession->getAdventureViewModel();
-    auto relics = vm.getRelics();
+    else if (dynamic_cast<RemoteGameSession*>(&session)) {
+        auto state = session.getBattleViewModel().getBattleState();
+        int localIndex = state.localPlayerIndex;
+        if (localIndex < 0 ||
+            localIndex >= static_cast<int>(state.players.size())) {
+            return;
+        }
+        int playerID = state.players[localIndex].id;
+        const auto& database = context->getDatabase();
+        try {
+            const auto& playerDefinition = database.getPlayerDefinition(playerID);
+            const auto& relicDefinition =
+                database.getRelicDefinition(
+                    playerDefinition.initial_relic
+                );
+            relics.push_back({
+                relicDefinition.name,
+                relicDefinition.description,
+                relicDefinition.asset
+            });
+        } catch (const std::out_of_range&) {
+            return;
+        }
+    }
     if (relics.empty()) {
         return;
     }
@@ -1158,7 +1254,8 @@ void BattleScene::showRelics() {
 }
 
 void BattleScene::showPlayers(
-    const std::vector<PlayerState>& players
+    const std::vector<PlayerState>& players,
+    int localPlayerIndex
 ) {
     playerContainer->removeAllChildren();
     if (players.empty()) {
@@ -1172,7 +1269,16 @@ void BattleScene::showPlayers(
         float x = left + (index + 0.5f) * slotWidth;
         std::string title = player.name;
         if (players.size() > 1) {
-            title = "玩家" + std::to_string(index + 1) + "：" + player.name;
+            title = (index == localPlayerIndex
+                ? "自己："
+                : "队友：") + player.name;
+            if (player.alive) {
+                if (!player.online) {
+                    title += "（离线）";
+                } else if (player.isEnd) {
+                    title += "（已结束）";
+                }
+            }
         }
         std::string detail;
         if (player.alive) {
@@ -1183,7 +1289,7 @@ void BattleScene::showPlayers(
         const auto* mageSpecial = player.alive
             ? std::get_if<MageSpecial>(&player.specialState)
             : nullptr;
-            float playerMaxHeight = 160.0f;
+        float playerMaxHeight = 160.0f;
 
         if (!detail.empty()) {
             int lines = 1 + static_cast<int>(
@@ -1206,7 +1312,34 @@ void BattleScene::showPlayers(
             false,
             playerMaxHeight
         );
-        if (players.size() == 1 && player.alive) {
+        if (players.size() > 1 && player.alive) {
+            std::string energyText =
+                "能量：" + std::to_string(player.energy);
+        
+            auto* playerEnergyLabel = addBattleCaption(
+                playerContainer,
+                energyText,
+                20,
+                cocos2d::Vec2(x + 100.0f, 340),
+                80.0f,
+                28.0f
+            );
+
+            if (playerEnergyLabel) {
+                playerEnergyLabel->setTextColor(
+                    cocos2d::Color4B(255, 219, 96, 255)
+                );
+                playerEnergyLabel->enableShadow();
+                addTooltipRegion(
+                    tooltipRegions,
+                    playerContainer,
+                    playerEnergyLabel->getBoundingBox(),
+                    energyText,
+                    "该玩家当前剩余的能量"
+                );
+            }
+        }
+        if (index == localPlayerIndex && player.alive) {
             dropZones.push_back({area, DropKind::SELF_TARGET, -1});
         }
         if (mageSpecial) {
@@ -1229,7 +1362,9 @@ void BattleScene::showPlayers(
 }
 
 void BattleScene::showEnemies(
-    const std::vector<EnemyState>& enemies
+    const std::vector<EnemyState>& enemies,
+    const std::vector<PlayerState>& players,
+    int localPlayerIndex
 ) {
     enemyContainer->removeAllChildren();
 
@@ -1264,12 +1399,26 @@ void BattleScene::showEnemies(
             true
         );
         if (enemy.alive && !enemy.effects.empty()) {
+            std::string targetText;
+            if (players.size() > 1) {
+                int targetIndex = enemy.targetIndex;
+                if (targetIndex >= 0 &&
+                    targetIndex < static_cast<int>(players.size()) &&
+                    players[targetIndex].alive) {
+                    targetText = targetIndex == localPlayerIndex
+                        ? "自己"
+                        : "队友";
+                } else {
+                    targetText = "目标未定";
+                }
+            }
             showEnemyIntent(
                 enemyContainer,
                 enemy,
                 x,
                 slotWidth,
-                tooltipRegions
+                tooltipRegions,
+                targetText
             );
         }
         if (enemy.alive) {
@@ -1569,7 +1718,12 @@ void BattleScene::cancelDrag() {
         dragCard->removeFromParent();
     }
     clearDragState();
-    setBattleButtonAvailable(endTurnButton, canOperate);
+    bool available =
+        canOperate &&
+        context &&
+        context->hasSession() &&
+        !context->getSession().getBattleViewModel().isPending();
+    setBattleButtonAvailable(endTurnButton, available);
 }
 
 void BattleScene::registerTooltipListener() {
@@ -1696,7 +1850,14 @@ void BattleScene::registerDragListener() {
 }
 
 bool BattleScene::beginDrag(cocos2d::Touch* touch) {
-    if ((!canOperate && !canDiscard) || dragCard || !context) {
+    if ((!canOperate && !canDiscard) ||
+        dragCard ||
+        !context ||
+        !context->hasSession()) {
+        return false;
+    }
+    auto& vm = context->getSession().getBattleViewModel();
+    if (vm.isPending()) {
         return false;
     }
     auto handPosition = handContainer->convertToNodeSpace(touch->getLocation());
@@ -1761,6 +1922,10 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
     if (!dragCard || touch->getID() != dragTouchId) {
         return;
     }
+    if (!context || !context->hasSession()) {
+        cancelDrag();
+        return;
+    }
     auto position = convertToNodeSpace(touch->getLocation());
     const DropZone* chosen = nullptr;
     for (const auto& zone : dropZones) {
@@ -1778,37 +1943,125 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
     }
     bool discard = chosen->kind == DropKind::DISCARD_PILE;
     int index = dragIndex;
+    
+    auto& vm = context->getSession().getBattleViewModel();
+    auto state = vm.getBattleState();
+    
+    if (vm.isPending()) {
+        cancelDrag();
+        lockPendingAction();
+        return;
+    }
+    
+    // 检查当前玩家是否仍然可以操作
+    if (!isBattleActionAvailable(state)) {
+        cancelDrag();
+        showTemporaryMessage("当前暂不可操作");
+        return;
+    }
+    
+    // 检查手牌下标和回合
+    if (state.round != displayedRound ||
+        index < 0 ||
+        index >= static_cast<int>(state.hand.size()) ||
+        index >= static_cast<int>(displayedHand.size())) {
+        cancelDrag();
+        showTemporaryMessage("战斗状态已变化，请重新选择");
+        return;
+    }
+    
+    const auto& card = state.hand[index];
+    const auto& player = state.players[state.localPlayerIndex];
+    
+    // 检查手牌是否发生变化
+    if (card.id != displayedHand[index].id ||
+        card.name != displayedHand[index].name ||
+        card.cost != displayedHand[index].cost) {
+        cancelDrag();
+        showTemporaryMessage("手牌已变化，请重新选择");
+        return;
+    }
+    
+    // 检查弃牌状态
+    if (discard && state.pendingDiscardCount <= 0) {
+        cancelDrag();
+        showTemporaryMessage("当前不需要弃牌");
+        return;
+    }
+    
+    if (!discard && state.pendingDiscardCount > 0) {
+        cancelDrag();
+        showTemporaryMessage("请先完成弃牌");
+        return;
+    }
+    
+    int targetIndex =
+        (!discard && dragTarget == CardTarget::SINGLE_ENEMY)
+        ? chosen->index : -1;
+    
     if (!discard) {
-        auto state = context->getSession().getBattleViewModel().getBattleState();
-        if (state.players.size() != 1 ||
-            index < 0 ||
-            index >= static_cast<int>(state.hand.size())) {
-            cancelDrag();
-            showTemporaryMessage("当前无法出牌");
-            return;
-        }
+        // 检查能量
         int cost = 0;
-        std::istringstream costStream(state.hand[index].cost);
+        std::istringstream costStream(card.cost);
+    
         if ((costStream >> cost) &&
             costStream.eof() &&
             cost >= 0 &&
-            state.players[0].energy < cost) {
+            player.energy < cost) {
             cancelDrag();
             showTemporaryMessage("能量不足");
             return;
         }
+    
+        // 检查敌人是否仍然存活
+        if (chosen->kind == DropKind::ENEMY_TARGET) {
+            int enemyIndex = chosen->index;
+    
+            if (enemyIndex < 0 ||
+                enemyIndex >= static_cast<int>(state.enemies.size()) ||
+                !state.enemies[enemyIndex].alive) {
+                cancelDrag();
+                showTemporaryMessage("目标已失效");
+                return;
+            }
+        }
+        const auto* mageSpecial =
+            std::get_if<MageSpecial>(&player.specialState);
+    
+        if (mageSpecial && mageSpecial->marks.empty()) {
+            const auto& definition =
+                context->getDatabase().getCardDefinition(card.id);
+    
+            for (const auto& effect : definition.effects) {
+                if (effect.type == "evoke_mark") {
+                    cancelDrag();
+                    showTemporaryMessage("没有可释放的印记");
+                    return;
+                }
+            }
+        }
     }
-    int targetIndex = (!discard && dragTarget == CardTarget::SINGLE_ENEMY)
-        ? chosen->index : -1;
+    if (dynamic_cast<RemoteGameSession*>(&context->getSession())) {
+        cancelDrag();
+        bool sent = discard
+            ? vm.discardCard(index)
+            : vm.playCard(index, targetIndex);
+        if (!sent) {
+            showTemporaryMessage(
+                discard ? "弃牌请求发送失败" : "出牌请求发送失败"
+            );
+            return;
+        }
+        lockPendingAction();
+        return;
+    }
     auto destination = discard ? cocos2d::Vec2(1170, 62)
         : cocos2d::Vec2(chosen->area.getMidX(), chosen->area.getMidY());
     auto* flyingCard = dragCard;
     flyingCard->setPosition(position + dragOffset);
     clearDragState();
-
     retain();
     autorelease();
-    auto& vm = context->getSession().getBattleViewModel();
     bool success = discard ? vm.discardCard(index) : vm.playCard(index, targetIndex);
     if (!success) {
         auto* original = handContainer->getChildByTag(index);
@@ -1831,7 +2084,31 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
 }
 
 void BattleScene::tryEndTurn() {
-    if (!canOperate || dragCard) {
+    if (!canOperate ||
+        dragCard ||
+        !context ||
+        !context->hasSession()) {
+        return;
+    }
+    auto& vm = context->getSession().getBattleViewModel();
+    auto state = vm.getBattleState();
+    if (vm.isPending()) {
+        lockPendingAction();
+        return;
+    }
+    if (!isBattleActionAvailable(state) ||
+        state.pendingDiscardCount > 0 ||
+        state.round != displayedRound) {
+        showTemporaryMessage("当前无法结束回合");
+        return;
+    }
+    if (dynamic_cast<RemoteGameSession*>(&context->getSession())) {
+        if (!vm.endTurn()) {
+            showTemporaryMessage("结束回合请求发送失败");
+            return;
+        }
+
+        lockPendingAction();
         return;
     }
     int oldRound = displayedRound;
@@ -1844,7 +2121,6 @@ void BattleScene::tryEndTurn() {
     }
     retain();
     autorelease();
-    auto& vm = context->getSession().getBattleViewModel();
     bool success = vm.endTurn();
     if (!success) {
         showTemporaryMessage("结束回合失败");
@@ -1858,6 +2134,14 @@ void BattleScene::tryEndTurn() {
             animateFlyingCard(this, card, cocos2d::Vec2(1170, 62));
         }
     }
+}
+
+void BattleScene::lockPendingAction() {
+    canOperate = false;
+    canDiscard = false;
+    setBattleButtonAvailable(endTurnButton, false);
+    defaultMessage = "等待服务器响应";
+    restoreDefaultMessage();
 }
 
 void BattleScene::restoreDefaultMessage() {
