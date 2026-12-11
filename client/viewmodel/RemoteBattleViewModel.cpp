@@ -59,5 +59,6 @@ bool RemoteBattleViewModel::isPending() const{
 
 void RemoteBattleViewModel::clearPending(){
     pending = false;
+    notifyChange();
 }
 } // namespace game::client

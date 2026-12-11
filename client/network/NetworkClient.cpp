@@ -11,9 +11,12 @@
 #include <thread>
 #include <utility>
 namespace game::client {
-NetworkClient::~NetworkClient() {
-    disconnect();
-}
+
+    NetworkClient::NetworkClient() = default;
+    
+    NetworkClient::~NetworkClient() {
+        disconnect();
+    }
 
 void NetworkClient::setConnected(bool value) {
     std::lock_guard<std::mutex> lock(mut);

@@ -123,11 +123,13 @@ bool ResultScene::init() {
 
 void ResultScene::onEnter() {
     BaseScene::onEnter();
-    audio::playMusic(
-        musicId,
-        defeatResult ? audio::DEFEAT : audio::VICTORY,
-        !defeatResult
-    );
+    if (resultReady) {
+        audio::playMusic(
+            musicId,
+            defeatResult ? audio::DEFEAT : audio::VICTORY,
+            !defeatResult
+        );
+    }
 }
 
 void ResultScene::onExit() {
@@ -136,9 +138,28 @@ void ResultScene::onExit() {
 }
 
 void ResultScene::refresh() {
-    auto& vm = context->getLocalSession().getAdventureViewModel();
-    auto state = vm.getState();
-    bool isDefeat = state == core::AdventureState::LOSE;
+    bool isVictory = false;
+    bool isDefeat = false;
+    bool multiplayer = false;
+    if (context && context->hasSession()) {
+        auto& session = context->getSession();
+        if (auto* localSession =
+            dynamic_cast<LocalGameSession*>(&session)) {
+            auto& vm = localSession->getAdventureViewModel();
+            auto state = vm.getState();
+            isVictory = state == core::AdventureState::WIN;
+            isDefeat = state == core::AdventureState::LOSE;
+        }
+        else if (dynamic_cast<RemoteGameSession*>(&session)) {
+            multiplayer = true;
+            auto& vm = session.getBattleViewModel();
+            auto state = vm.getBattleState();
+            isVictory = state.result == core::BattleResult::WIN;
+            isDefeat = state.result == core::BattleResult::LOSE;
+        }
+    }
+    bool resultChanged = resultReady != (isVictory || isDefeat) || defeatResult != isDefeat;
+    resultReady = isVictory || isDefeat;
     defeatResult = isDefeat;
     if (victoryBackground) {
         victoryBackground->setVisible(
@@ -152,26 +173,51 @@ void ResultScene::refresh() {
         );
     }
 
-    if (state == core::AdventureState::WIN) {
-        titleLabel->setString("冒险胜利");
+    if (isVictory) {
+        titleLabel->setString(
+            multiplayer ? "合作胜利" : "冒险胜利"
+        );
         titleLabel->setTextColor(
             cocos2d::Color4B(255, 215, 0, 255)
         );
         descriptionLabel->setString(
-            "成功完成本次冒险"
+            multiplayer
+                ? "成功与队友击败首领"
+                : "成功完成本次冒险"
         );
-    } else if (state == core::AdventureState::LOSE) {
-        titleLabel->setString("冒险失败");
+    } else if (isDefeat) {
+        titleLabel->setString(
+            multiplayer ? "合作失败" : "冒险失败"
+        );
         titleLabel->setTextColor(
             cocos2d::Color4B(220, 80, 80, 255)
         );
         descriptionLabel->setString(
-            "本次冒险已结束"
+            multiplayer
+                ? "本次合作挑战已结束"
+                : "本次冒险已结束"
         );
+    } else {
+        titleLabel->setString("战斗结算");
+        titleLabel->setTextColor(
+            cocos2d::Color4B(230, 230, 230, 255)
+        );
+        descriptionLabel->setString("暂无结算结果");
     }
     descriptionLabel->setTextColor(
         cocos2d::Color4B(230, 230, 230, 255)
     );
+    if (isRunning() && resultChanged) {
+        if (resultReady) {
+            audio::playMusic(
+                musicId,
+                defeatResult ? audio::DEFEAT : audio::VICTORY,
+                !defeatResult
+            );
+        } else {
+            audio::stopMusic(musicId);
+        }
+    }
 }
 
 } // namespace game::client

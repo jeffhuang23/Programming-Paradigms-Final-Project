@@ -74,8 +74,15 @@ void registerDragListener();
 bool beginDrag(cocos2d::Touch* touch);
 void moveDrag(cocos2d::Touch* touch);
 void finishDrag(cocos2d::Touch* touch);
-void showPlayers(const std::vector<PlayerState>& players);
-void showEnemies(const std::vector<EnemyState>& enemies);
+void showPlayers(
+    const std::vector<PlayerState>& players,
+    int localPlayerIndex
+);
+void showEnemies(
+    const std::vector<EnemyState>& enemies,
+    const std::vector<PlayerState>& players,
+    int localPlayerIndex
+);
 void showRelics();
 cocos2d::Rect showCharacter(
     cocos2d::Node* container,
@@ -93,6 +100,7 @@ void showHand(
     CardTheme theme
 );
 void tryEndTurn();
+void lockPendingAction();
 std::string defaultMessage = "拖动手牌至合法目标出牌";
 void restoreDefaultMessage();
 void showTemporaryMessage(const std::string& message);
