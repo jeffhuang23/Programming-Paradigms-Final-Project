@@ -36,9 +36,10 @@ private:
     void startBattle(int encounterID);
     void startEvent(int eventID);
     void checkBattleResult();
+    void generateRandomMap();
 
 public:
-    Adventure(const GameDatabase& database, int playerID);
+    Adventure(const GameDatabase& database, int playerID, bool randomMap = true);
     std::vector<int> getAvailableNodes() const;
     void selectNode(int nodeID);
     bool playCard(int cardIndex, int targetIndex = -1);
