@@ -69,3 +69,25 @@ target_link_libraries(game_client PRIVATE
 if(WIN32)
     cocos_copy_target_dll(game_client)
 endif()
+
+if(APPLE)
+    set_target_properties(game_client PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "Slay the Summit"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.chenxuanhuang.slaythesummit"
+        OUTPUT_NAME "Slay the Summit"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    )
+
+    add_custom_target(copy_game_assets
+        COMMAND ${CMAKE_COMMAND} -E rm -rf
+            "$<TARGET_BUNDLE_CONTENT_DIR:game_client>/Resources/assets"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${PROJECT_SOURCE_DIR}/assets"
+            "$<TARGET_BUNDLE_CONTENT_DIR:game_client>/Resources/assets"
+        DEPENDS game_client
+        COMMENT "Copying game assets into macOS bundle"
+        VERBATIM
+    )
+endif()
