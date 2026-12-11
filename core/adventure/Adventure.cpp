@@ -1,15 +1,20 @@
 // Adventure.cpp
 
+#include <algorithm>
 #include <memory>
+#include <random>
 #include <vector>
 
 #include "adventure/Adventure.h"
+#include "adventure/MapNode.h"
+#include "data/MapDefinition.h"
 #include "enemy/Enemy.h"
 #include "player/Ironclad.h"
 #include "player/Mage.h"
 #include "player/Silent.h"
 #include "player/Watcher.h"
 #include "utils/Logger.h"
+#include "utils/Random.h"
 
 namespace game::core {
 
@@ -18,7 +23,7 @@ namespace game::core {
 // 2. 根据 playerID 获取 PlayerDefinition。
 // 3. 根据 playerID 创建对应的职业对象，使用 unique_ptr 保存
 // 4. 遍历 database.getMapDefinitions()，构造所有 MapNode 对象并存入 map。
-Adventure::Adventure(const GameDatabase& database, int playerID)
+Adventure::Adventure(const GameDatabase& database, int playerID, bool randomMap)
     : database(database) {
     const auto& definition = database.getPlayerDefinition(playerID);
     if (playerID == 1) {
@@ -33,10 +38,100 @@ Adventure::Adventure(const GameDatabase& database, int playerID)
     else if (playerID == 4) {
         player = std::make_unique<Watcher>(definition, database);
     }
-    for (const auto& entry : database.getMapDefinitions()) {
-        map.emplace_back(entry.second);
+    if (!randomMap) {
+        for (const auto& entry : database.getMapDefinitions()) {
+            map.emplace_back(entry.second);
+        }
+    }
+    else {
+        generateRandomMap();
     }
     logger::log->info("[Adventure] Create adventure with playerID {}", playerID);
+}
+
+void Adventure::generateRandomMap() {
+    auto randint = [](int a, int b) {
+        return std::uniform_int_distribution<int>(a, b)(random::engine);
+    };
+    auto contain = [](const auto& vec, const auto& value) -> bool{
+        return std::find(vec.begin(), vec.end(), value) != vec.end();
+    };
+    std::vector<std::vector<MapDefinition>> layers(5);
+    layers[4] = {database.getMapDefinition(7)};
+    layers[3] = {database.getMapDefinition(6)};
+    layers[2] = std::vector<MapDefinition>(randint(1, 3), database.getMapDefinition(5));
+    int firstID = randint(3, 4);
+    layers[1] = {database.getMapDefinition(firstID), database.getMapDefinition(7 - firstID)};
+    if (randint(0, 1)) {
+        layers[1].push_back(layers[1][0]);
+    }
+    std::shuffle(layers[1].begin(), layers[1].end(), random::engine);
+    layers[0] = std::vector<MapDefinition>(randint(1, 3), database.getMapDefinition(1));
+    int id = 1;
+    for (auto& layer : layers) {
+        for (auto& node : layer) {
+            node.id = id++;
+            node.next_id.clear();
+        }
+    }
+    layers[3][0].next_id.push_back(layers[4][0].id);
+    for (auto& node : layers[2]) {
+        node.next_id.push_back(layers[3][0].id);
+        layers[1][randint(0, static_cast<int>(layers[1].size()) - 1)].next_id.push_back(node.id);
+    }
+    for (auto& node : layers[1]) {
+        if(node.next_id.empty()){
+            node.next_id.push_back(layers[2][randint(0, static_cast<int>(layers[2].size()) - 1)].id);
+        }
+        for(auto& nextNode: layers[2]){
+            if(contain(node.next_id, nextNode.id)){
+                continue;
+            }
+            if(!randint(0, 2)){
+                node.next_id.push_back(nextNode.id);
+            }
+        }
+        layers[0][randint(0, static_cast<int>(layers[0].size()) - 1)].next_id.push_back(node.id);
+    }
+    for (auto& node : layers[0]) {
+        if(node.next_id.empty()){
+            node.next_id.push_back(layers[1][randint(0, static_cast<int>(layers[1].size()) - 1)].id);
+        }
+        for(auto& nextNode: layers[1]){
+            if(contain(node.next_id, nextNode.id)){
+                continue;
+            }
+            if(!randint(0, 2)){
+                node.next_id.push_back(nextNode.id);
+            }
+        }
+    }
+    for(int i=0; i<5;i++){
+        auto& layer = layers[i];
+        if(layer.size() == 1){
+            layer[0].column = 1;
+            layer[0].level = i+1;
+        }
+        else if(layer.size()==2){
+            layer[0].column=0;
+            layer[1].column=2;
+            layer[0].level = i+1;
+            layer[1].level = i+1;
+        }
+        else {
+            layer[0].column=0;
+            layer[1].column=1;
+            layer[2].column=2;
+            layer[0].level = i+1;
+            layer[1].level = i+1;
+            layer[2].level = i+1;
+        }
+    }
+    for(auto& layer: layers){
+        for(auto& node: layer){
+            map.emplace_back(node);
+        }
+    }
 }
 
 // 获取当前可以进入的地图节点 ID。
