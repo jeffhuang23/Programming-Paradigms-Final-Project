@@ -23,6 +23,7 @@ private:
     void registerUser(const httplib::Request& req, httplib::Response& res);
     void login(const httplib::Request& req, httplib::Response& res);
     void logout(const httplib::Request& req, httplib::Response& res);
+    void findRoom(const httplib::Request& req, httplib::Response& res);
     void websocket(const httplib::Request& req, httplib::ws::WebSocket& ws);
     void handleCommand(const std::string& command, int userID);
     std::optional<nlohmann::json> getRoomState(int playerID);

@@ -42,6 +42,7 @@ public:
     void onDisconnect(int playerID);
     void onReconnect(int playerID);
     std::optional<nlohmann::json> getRoomState(int playerID);
+    nlohmann::json listRoom();
 };
 } // namespace game::server
 
