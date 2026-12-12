@@ -22,6 +22,7 @@ private:
     std::string roomID;
     RoomStatus roomStatus = RoomStatus::NONE;
     int lastRevision = -1;
+    int rejectionCount = 0;
     void handleMessage(const nlohmann::json& message);
 
 public:
@@ -36,6 +37,7 @@ public:
     int getUserID() const;
     std::string getRoomID() const;
     RoomStatus getRoomStatus() const;
+    int getRejectionCount() const;
     void update();
 };
 }
