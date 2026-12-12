@@ -1,10 +1,12 @@
 // GameDatabase.cpp
 
 #include <fstream>
-
-#include <nlohmann/json.hpp>
+#include <cstdlib>    // std::getenv
+#include <stdexcept>  // std::runtime_error
 #include <string>
 #include <unordered_map>
+
+#include <nlohmann/json.hpp>
 
 #include "data/GameDatabase.h"
 #include "utils/Logger.h"
@@ -13,6 +15,15 @@ namespace game::core {
 
 template <typename DefinitionType>
 static void loadData(std::string path, std::string key, std::unordered_map<int, DefinitionType>& definitions) {
+    #ifdef __ANDROID__
+    const char* root = std::getenv("SLAY_ASSET_ROOT");
+
+    if (!root) {
+        throw std::runtime_error("Android asset root not initialized");
+    }
+
+    path = std::string(root) + "/" + path;
+#endif
     logger::log->debug("[GameDatabase] Loading {}", path);
     std::ifstream file(path);
     nlohmann::json data;

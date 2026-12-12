@@ -15,7 +15,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
     auto* view = director->getOpenGLView();
 
 // 初始化游戏窗口
-#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 
     if (!view) {
         return false;
