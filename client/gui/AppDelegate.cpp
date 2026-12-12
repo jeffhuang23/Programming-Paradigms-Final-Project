@@ -14,7 +14,13 @@ bool AppDelegate::applicationDidFinishLaunching() {
     auto* director = cocos2d::Director::getInstance();
     auto* view = director->getOpenGLView();
 
-    // 初始化游戏窗口
+// 初始化游戏窗口
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+
+    if (!view) {
+        return false;
+    }
+#else
     if (!view) {
         view = cocos2d::GLViewImpl::createWithRect(
             "GameProject",
@@ -29,6 +35,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
 
         director->setOpenGLView(view);
     }
+#endif
 
     // 设置设计分辨率及屏幕适配策略
     view->setDesignResolutionSize(

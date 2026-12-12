@@ -55,6 +55,24 @@
                 "BUILD_CLIENT": "OFF",
                 "BUILD_TESTS": "OFF"
             }
+        },
+        {
+            "name": "ios",
+            "inherits": "base",
+            "generator": "Xcode",
+            "binaryDir": "${sourceDir}/build/ios",
+            "cacheVariables": {
+                "CMAKE_SYSTEM_NAME": "iOS",
+                "CMAKE_OSX_SYSROOT": "iphoneos",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "17.0",
+                "VCPKG_TARGET_TRIPLET": "arm64-ios",
+                "VCPKG_HOST_TRIPLET": "arm64-osx",
+                "BUILD_CLIENT": "ON",
+                "BUILD_SERVER": "OFF",
+                "BUILD_TESTS": "OFF",
+                "BUILD_CLI": "OFF"
+            }
         }
     ]
 }
