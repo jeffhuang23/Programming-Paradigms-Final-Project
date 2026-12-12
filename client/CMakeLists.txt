@@ -60,6 +60,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         platform/ios/AppController.mm
         platform/ios/RootViewController.h
         platform/ios/RootViewController.mm
+        platform/ios/SceneDelegate.h
+        platform/ios/SceneDelegate.mm
     )
 else()
     target_sources(game_client PRIVATE
