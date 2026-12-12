@@ -105,6 +105,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set_target_properties(game_client PROPERTIES
         MACOSX_BUNDLE TRUE
         OUTPUT_NAME "Slay the Summit"
+        XCODE_ATTRIBUTE_SKIP_INSTALL "NO"
+        XCODE_ATTRIBUTE_INSTALL_PATH "/Applications"
         MACOSX_BUNDLE_GUI_IDENTIFIER
             "com.chenxuanhuang.slaythesummit"
         MACOSX_BUNDLE_INFO_PLIST
@@ -118,6 +120,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         XCODE_ATTRIBUTE_CODE_SIGN_STYLE "Automatic"
         XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME
             "AppIcon"
+        XCODE_ATTRIBUTE_INFOPLIST_FILE
+            "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist"
     )
 
     set(IOS_RESOURCES
