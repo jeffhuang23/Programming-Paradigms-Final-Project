@@ -165,8 +165,16 @@ elseif(APPLE)
         OUTPUT_NAME "Slay the Summit"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_ICON_FILE "AppIcon.icns"
+    )
+    set_source_files_properties(
+    platform/macos/AppIcon.icns
+    PROPERTIES MACOSX_PACKAGE_LOCATION Resources
     )
 
+    target_sources(game_client PRIVATE
+        platform/macos/AppIcon.icns
+    )
     add_custom_target(copy_game_assets
         COMMAND ${CMAKE_COMMAND} -E rm -rf
             "$<TARGET_BUNDLE_CONTENT_DIR:game_client>/Resources/assets"
