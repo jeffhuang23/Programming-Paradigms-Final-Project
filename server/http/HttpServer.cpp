@@ -25,6 +25,9 @@ HTTPServer::HTTPServer(UserRepository& user, const core::GameDatabase& gameDatab
     server.Post("/game/logout", [this](const auto& req, auto& res) {
         logout(req, res);
     });
+    server.Post("/game/rooms", [this](const auto& req, auto& res) {
+        findRoom(req, res);
+    });
     server.WebSocket("/game/ws", [this](const auto& req, auto& ws) {
         websocket(req, ws);
     });
@@ -129,6 +132,11 @@ void HTTPServer::logout(const httplib::Request& req, httplib::Response& res) {
         };
     }
     res.set_content(result.dump(), "application/json");
+}
+
+void HTTPServer::findRoom(const httplib::Request& req, httplib::Response& res) {
+    res.set_content(roomManager.listRoom().dump(), "application/json");
+    res.status = 200;
 }
 
 void HTTPServer::websocket(const httplib::Request& req, httplib::ws::WebSocket& ws) {

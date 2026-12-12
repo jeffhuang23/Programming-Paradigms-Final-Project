@@ -15,8 +15,10 @@
 #include <nlohmann/json.hpp>
 
 #include <memory>
+#include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace game::client {
 class GameContext {
@@ -118,8 +120,28 @@ public:
             token.clear();
             return true;
         }
-         errorMessage = result->value("msg", "登出失败");
+        errorMessage = result->value("msg", "登出失败");
         return false;
+    }
+
+    std::vector<std::string> getRooms() {
+        errorMessage.clear();
+        auto result = networkClient.post(
+            httpURL,
+            "/game/rooms",
+            nlohmann::json::object()
+        );
+        if (!result.has_value()) {
+            errorMessage = "无法连接服务器";
+            return {};
+        }
+        try {
+            return result->at("rooms").get<std::vector<std::string>>();
+        }
+        catch (const nlohmann::json::exception&) {
+            errorMessage = "无法连接服务器";
+            return {};
+        }
     }
 
     bool isLoggedIn() const {

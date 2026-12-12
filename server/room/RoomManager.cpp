@@ -339,4 +339,15 @@ void RoomManager::onReconnect(int playerID) {
         }
     }
 }
+
+nlohmann::json RoomManager::listRoom() {
+    std::lock_guard<std::mutex> lock(mut);
+    auto result = nlohmann::json::array();
+    for (auto& [id, room] : rooms) {
+        if (room.getStatus() == RoomStatus::WAITING && allPlayersOnline(room)) {
+            result.push_back(id);
+        }
+    }
+    return {{"rooms", result}};
+}
 } // namespace game::server
