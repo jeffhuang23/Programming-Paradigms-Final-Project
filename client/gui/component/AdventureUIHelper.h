@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <cstdint>
 
 #include "cocos2d.h"
 #include "gui/SceneAudio.h"
@@ -124,7 +125,7 @@ inline void addBackground(
     cocos2d::Node* parent,
     const std::string& assetPath,
     const cocos2d::Color4B& fallbackColor,
-    GLubyte dimAlpha = 140
+    uint8_t dimAlpha = 140
 ) {
     const auto visibleSize = cocos2d::Director::getInstance()->getVisibleSize();
     const auto origin = cocos2d::Director::getInstance()->getVisibleOrigin();
