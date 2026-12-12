@@ -1,0 +1,15 @@
+diff --git a/cmake/Modules/CocosConfigDepend.cmake b/cmake/Modules/CocosConfigDepend.cmake
+index 8919459869..ea7430c7c9 100644
+--- a/cmake/Modules/CocosConfigDepend.cmake
++++ b/cmake/Modules/CocosConfigDepend.cmake
+@@ -81,8 +81,8 @@ macro(cocos2dx_depend)
+                  ${AV_FOUNDATION_LIBRARY}
+                  ${WEBKIT_LIBRARY}
+                  ${COCOS_APPLE_LIBS}
+-                 "/usr/lib/libz.dylib"
+-                 "/usr/lib/libiconv.dylib"
++                 z
++                 iconv
+                  )
+         endif()
+     endif()
