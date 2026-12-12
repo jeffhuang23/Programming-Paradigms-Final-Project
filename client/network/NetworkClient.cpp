@@ -43,12 +43,12 @@ bool NetworkClient::connect(const std::string& url) {
     disconnect();
     ws = std::make_unique<httplib::ws::WebSocketClient>(url);
     ws->set_connection_timeout(5);
-    ws->set_read_timeout(0, 200000);
     ws->set_write_timeout(5);
     if (!ws->connect()) {
         ws.reset();
         return false;
     }
+    ws->set_read_timeout(0, 200000);
     mut.lock();
     messages.clear();
     connected = true;

@@ -37,6 +37,7 @@ void RemoteGameSession::disconnect() {
     roomID.clear();
     roomStatus = RoomStatus::NONE;
     lastRevision = -1;
+    rejectionCount = 0;
     battleVM.clearPending();
     battleVM.updateState(BattleState());
 }
@@ -83,6 +84,10 @@ std::string RemoteGameSession::getRoomID() const {
 
 RoomStatus RemoteGameSession::getRoomStatus() const {
     return roomStatus;
+}
+
+int RemoteGameSession::getRejectionCount() const {
+    return rejectionCount;
 }
 
 void RemoteGameSession::update() {
@@ -179,6 +184,7 @@ void RemoteGameSession::handleMessage(const nlohmann::json& message) {
             }
         }
         else if (status == 0) {
+            ++rejectionCount;
             std::cerr << "Server rejected operation" << std::endl;
         }
     }

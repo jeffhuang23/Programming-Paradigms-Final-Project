@@ -7,23 +7,24 @@
 #include <string>
 #include "BaseScene.h"
 #include "gui/SceneAudio.h"
+#include "ui/CocosGUI.h"
 
 namespace game::client {
 class LoginScene : public BaseScene {
 private:
     bool isRegisterMode = false;
     cocos2d::Node* formContainer = nullptr;
-    cocos2d::Label* usernameLabel = nullptr;
-    cocos2d::Label* passwordLabel = nullptr;
-    cocos2d::Label* confirmPasswordLabel = nullptr;
+    cocos2d::ui::EditBox* usernameBox = nullptr;
+    cocos2d::ui::EditBox* passwordBox = nullptr;
+    cocos2d::ui::EditBox* confirmPasswordBox = nullptr;
     std::string usernameText;
     std::string passwordText;
     std::string confirmPasswordText;
-    int activeField = 0; // 0: username, 1: password, 2: confirmPassword
     int musicId = audio::Engine::INVALID_AUDIO_ID;
 
     void rebuildForm();
-    void updateInputDisplay();
+    void syncCachedInputs();
+    void submitAuth();
 
 public:
     CREATE_FUNC(LoginScene);
