@@ -30,6 +30,8 @@ target_sources(game_client PRIVATE
     gui/scene/RewardScene.cpp
     gui/scene/ResultScene.h
     gui/scene/ResultScene.cpp
+    gui/scene/RoomDiscoveryScene.h
+    gui/scene/RoomDiscoveryScene.cpp
     gui/component/CardView.cpp
     viewmodel/ObservableViewModel.h
     viewmodel/AdventureViewModel.h
@@ -38,6 +40,8 @@ target_sources(game_client PRIVATE
     viewmodel/GameContext.h
     viewmodel/GameSession.h
     viewmodel/LocalGameSession.h
+    viewmodel/RoomDiscoveryViewModel.h
+    viewmodel/RoomDiscoveryViewModel.cpp
     viewmodel/state/BattleState.h
     viewmodel/state/CardState.h
     viewmodel/state/CharacterState.h

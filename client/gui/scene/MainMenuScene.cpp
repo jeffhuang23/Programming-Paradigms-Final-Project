@@ -48,13 +48,15 @@ bool MainMenuScene::init() {
     this->addChild(singleBtn, 10);
 
     auto* multiBtn = ui_helper::createButton(
-        "联机模式（敬请期待）",
+        "联机模式",
         cocos2d::Size(300.0f, 58.0f),
-        cocos2d::Color4F(0.22f, 0.24f, 0.32f, 0.92f),
-        cocos2d::Color4F(0.52f, 0.56f, 0.68f, 0.90f),
-        21.0f,
+        cocos2d::Color4F(0.20f, 0.42f, 0.34f, 0.95f),
+        cocos2d::Color4F(0.52f, 0.85f, 0.68f, 0.95f),
+        24.0f,
         [this]() {
-            ui_helper::showToast(this, "联机模式尚未接入网络模块，敬请期待！");
+            if (scene != nullptr) {
+                scene->showRoomDiscovery();
+            }
         }
     );
     multiBtn->setPosition(cocos2d::Vec2(cx, cy - 28.0f));
