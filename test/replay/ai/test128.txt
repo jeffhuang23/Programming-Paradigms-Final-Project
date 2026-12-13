@@ -1,0 +1,92 @@
+seed 6419
+player 3
+node 1
+play 3 0
+# result 1
+play 2 -1
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 4
+play 1 0
+# result 1
+skip
+node 4
+option 1 4
+expect deck_size 9
+expect player_hp 75
+node 5
+play 1 -1
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect energy 2
+reward 0
+node 6
+option 0 -1
+expect player_hp 75
+node 7
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 2 -1
+# result 1
+expect energy 2
+play 2 -1
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+expect energy 2
+play 2 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 2
+end
+# result 1
+expect statewin

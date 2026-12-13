@@ -1,0 +1,109 @@
+seed 3618
+player 4
+node 1
+play 5 -1
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+reward 0
+node 3
+play 5 -1
+# result 1
+play 0 1
+# result 1
+play 0 1
+# result 1
+play 0 1
+# result 1
+end
+# result 1
+play 0 1
+# result 1
+play 3 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+expect enemy_hp 0 13
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+reward 2
+node 5
+play 5 -1
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+play 1 -1
+# result 1
+play 1 -1
+# result 0
+end
+# result 1
+expect player_hp 21
+play 4 0
+# result 1
+expect enemy_hp 0 35
+play 1 0
+# result 1
+end
+# result 1
+play 1 -1
+# result 1
+play 2 -1
+# result 0
+end
+# result 1
+expect player_hp 15
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 3
+play 1 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 4
+play 1 0
+# result 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 24
+node 7
+play 5 -1
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 3 -1
+# result 0
+play 3 -1
+# result 0
+end
+# result 1
+expect statelose

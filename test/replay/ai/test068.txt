@@ -1,0 +1,116 @@
+seed 6783
+player 2
+node 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+expect enemy_hp 0 7
+play 0 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+reward 0
+node 4
+option 1 -1
+expect player_hp 48
+expect relic_count 2
+node 5
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 31
+play 3 0
+# result 1
+end
+# result 1
+expect player_hp 41
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 2 -1
+# result 1
+expect energy 0
+discard 0
+# result 1
+end
+# result 1
+play 4 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 3 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+expect player_hp 34
+play 0 0
+# result 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 55
+node 7
+play 1 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 3 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 43
+play 3 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 31
+play 4 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+expect statewin

@@ -1,0 +1,124 @@
+seed 9790
+player 4
+node 1
+play 5 -1
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 16
+play 3 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+expect energy 1
+reward 1
+node 4
+option 0 -1
+expect max_hp 77
+node 5
+play 5 -1
+# result 1
+play 4 0
+# result 1
+expect enemy_hp 0 30
+play 2 0
+# result 1
+play 2 0
+# result 0
+play 0 -1
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 61
+node 7
+play 5 -1
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 42
+play 1 0
+# result 1
+play 2 -1
+# result 0
+play 2 -1
+# result 0
+end
+# result 1
+play 1 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 4 -1
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+play 1 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+play 2 0
+# result 1
+play 1 -1
+# result 0
+end
+# result 1
+play 1 -1
+# result 1
+expect energy 2
+play 1 -1
+# result 0
+play 1 -1
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 0
+play 1 -1
+# result 0
+end
+# result 1
+expect player_hp 5
+play 1 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+expect statelose
+expect deck_size 12

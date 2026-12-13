@@ -1,0 +1,106 @@
+seed 4265
+player 2
+node 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 10
+play 1 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+reward 2
+node 4
+option 0 9
+expect deck_size 13
+expect deck_size 13
+node 5
+play 6 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 3 0
+# result 1
+expect enemy_hp 0 27
+end
+# result 1
+play 0 0
+# result 1
+play 3 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 43
+play 1 0
+# result 1
+play 1 0
+# result 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 64
+node 7
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+expect player_hp 55
+play 2 0
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 96
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 55
+play 1 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+play 1 -1
+# result 1
+discard 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+expect statewin
+expect deck_size 14

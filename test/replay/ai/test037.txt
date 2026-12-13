@@ -1,0 +1,156 @@
+seed 6411
+player 1
+node 1
+play 4 0
+# result 1
+play 2 0
+# result 1
+skip
+node 4
+option 1 9
+expect deck_size 9
+expect player_hp 80
+node 5
+play 0 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 60
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 36
+play 0 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 32
+end
+# result 1
+expect player_hp 58
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 58
+play 0 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 8
+play 2 0
+# result 1
+play 0 0
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 4
+play 1 0
+# result 1
+expect enemy_hp 0 4
+play 1 0
+# result 1
+skip
+node 6
+option 1 3
+expect upgraded_count 1
+node 7
+play 2 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 114
+play 1 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 60
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 36
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 19
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect statelose
+expect deck_size 9
