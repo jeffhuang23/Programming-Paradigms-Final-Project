@@ -1,0 +1,140 @@
+seed 5217
+player 1
+node 2
+play 1 0
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 2 0
+# result 1
+expect enemy_hp 0 2
+play 0 0
+# result 1
+play 1 0
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+skip
+node 3
+play 3 1
+# result 1
+play 2 1
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+skip
+node 5
+play 3 0
+# result 1
+expect enemy_hp 0 38
+play 3 0
+# result 1
+end
+# result 1
+expect player_hp 62
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+skip
+node 6
+option 0 -1
+expect player_hp 80
+node 7
+play 0 0
+# result 1
+play 3 0
+# result 1
+play 3 0
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 82
+end
+# result 1
+play 2 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+expect player_hp 56
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 2 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 16
+end
+# result 1
+play 0 0
+# result 1
+play 1 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 15
+play 0 0
+# result 1
+play 0 0
+# result 1
+expect statewin

@@ -1,0 +1,196 @@
+seed 9376
+player 3
+node 2
+play 0 0
+# result 1
+play 2 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 2 0
+# result 1
+reward 2
+node 3
+play 0 0
+# result 1
+play 1 -1
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+expect player_hp 68
+play 4 -1
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+expect player_hp 61
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 1 -1
+# result 0
+play 0 -1
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 0
+play 0 1
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+expect player_hp 49
+play 1 1
+# result 1
+play 1 1
+# result 1
+reward 2
+node 5
+play 0 -1
+# result 1
+play 3 0
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+expect enemy_hp 0 22
+play 1 0
+# result 0
+end
+# result 1
+play 2 0
+# result 1
+expect enemy_hp 0 16
+play 1 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 0 -1
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect energy 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 57
+node 7
+play 3 0
+# result 1
+end
+# result 1
+expect player_hp 45
+play 4 -1
+# result 1
+play 1 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 0
+end
+# result 1
+expect player_hp 45
+play 3 0
+# result 1
+play 1 -1
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 69
+play 0 0
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 60
+play 0 -1
+# result 1
+end
+# result 1
+play 1 -1
+# result 1
+play 1 0
+# result 1
+play 1 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+play 2 0
+# result 1
+play 1 0
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+play 0 0
+# result 1
+play 0 -1
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+play 1 -1
+# result 1
+play 2 -1
+# result 1
+expect statewin

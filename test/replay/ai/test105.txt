@@ -1,0 +1,114 @@
+seed 2245
+player 3
+node 2
+play 2 0
+# result 1
+expect enemy_hp 0 16
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+reward 2
+node 3
+play 3 -1
+# result 1
+play 0 0
+# result 1
+play 1 -1
+# result 1
+end
+# result 1
+play 3 1
+# result 1
+play 0 1
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+play 0 1
+# result 1
+play 1 1
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+end
+# result 1
+play 1 0
+# result 1
+play 1 0
+# result 1
+reward 1
+node 5
+play 2 0
+# result 1
+play 2 0
+# result 1
+play 0 -1
+# result 1
+expect energy 0
+end
+# result 1
+expect player_hp 39
+play 2 0
+# result 1
+play 2 0
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+expect player_hp 25
+play 1 0
+# result 1
+reward 2
+node 6
+option 0 -1
+expect player_hp 47
+node 7
+play 3 0
+# result 1
+play 1 -1
+# result 1
+play 0 -1
+# result 1
+play 0 -1
+# result 0
+end
+# result 1
+expect player_hp 35
+play 3 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+expect enemy_hp 0 58
+play 0 0
+# result 1
+end
+# result 1
+play 0 0
+# result 1
+end
+# result 1
+play 3 0
+# result 1
+end
+# result 1
+expect statewin
+expect deck_size 13
