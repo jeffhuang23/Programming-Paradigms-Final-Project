@@ -174,9 +174,7 @@ void ResultScene::refresh() {
     }
 
     if (isVictory) {
-        titleLabel->setString(
-            multiplayer ? "合作胜利" : "冒险胜利"
-        );
+        titleLabel->setString("冒险成功");
         titleLabel->setTextColor(
             cocos2d::Color4B(255, 215, 0, 255)
         );
@@ -186,9 +184,7 @@ void ResultScene::refresh() {
                 : "成功完成本次冒险"
         );
     } else if (isDefeat) {
-        titleLabel->setString(
-            multiplayer ? "合作失败" : "冒险失败"
-        );
+        titleLabel->setString("冒险失败");
         titleLabel->setTextColor(
             cocos2d::Color4B(220, 80, 80, 255)
         );
@@ -203,6 +199,12 @@ void ResultScene::refresh() {
             cocos2d::Color4B(230, 230, 230, 255)
         );
         descriptionLabel->setString("暂无结算结果");
+    }
+    if (multiplayer && scene &&
+        !scene->getExitRoomMessage().empty()) {
+        descriptionLabel->setString(
+            scene->getExitRoomMessage()
+        );
     }
     descriptionLabel->setTextColor(
         cocos2d::Color4B(230, 230, 230, 255)
