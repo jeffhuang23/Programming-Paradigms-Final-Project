@@ -1952,15 +1952,11 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
         lockPendingAction();
         return;
     }
-    
-    // 检查当前玩家是否仍然可以操作
     if (!isBattleActionAvailable(state)) {
         cancelDrag();
         showTemporaryMessage("当前暂不可操作");
         return;
     }
-    
-    // 检查手牌下标和回合
     if (state.round != displayedRound ||
         index < 0 ||
         index >= static_cast<int>(state.hand.size()) ||
@@ -1972,8 +1968,7 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
     
     const auto& card = state.hand[index];
     const auto& player = state.players[state.localPlayerIndex];
-    
-    // 检查手牌是否发生变化
+
     if (card.id != displayedHand[index].id ||
         card.name != displayedHand[index].name ||
         card.cost != displayedHand[index].cost) {
@@ -1982,7 +1977,6 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
         return;
     }
     
-    // 检查弃牌状态
     if (discard && state.pendingDiscardCount <= 0) {
         cancelDrag();
         showTemporaryMessage("当前不需要弃牌");
@@ -2000,7 +1994,6 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
         ? chosen->index : -1;
     
     if (!discard) {
-        // 检查能量
         int cost = 0;
         std::istringstream costStream(card.cost);
     
@@ -2013,7 +2006,6 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
             return;
         }
     
-        // 检查敌人是否仍然存活
         if (chosen->kind == DropKind::ENEMY_TARGET) {
             int enemyIndex = chosen->index;
     
@@ -2051,6 +2043,10 @@ void BattleScene::finishDrag(cocos2d::Touch* touch) {
                 discard ? "弃牌请求发送失败" : "出牌请求发送失败"
             );
             return;
+        }
+        auto* original = handContainer->getChildByTag(index);
+        if (original) {
+            original->setVisible(false);
         }
         lockPendingAction();
         return;

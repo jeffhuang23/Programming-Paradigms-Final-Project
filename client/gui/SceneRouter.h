@@ -17,6 +17,10 @@ private:
     bool selectingCharacter = false;
     bool browsingRooms = false;
     bool remoteUpdateScheduled = false;
+    bool exitingRemoteRoom = false;
+    float exitRoomElapsed = 0.0f;
+    int exitRoomRejectionCount = 0;
+    std::string exitRoomMessage;
     RoomDiscoveryViewModel roomDiscoveryVM;
 
     template<typename T> void showScene();
@@ -40,6 +44,9 @@ public:
     void leaveRemoteRoom();
     void startLocalGame(int playerID);
     void exitGame();
+    const std::string& getExitRoomMessage() const {
+        return exitRoomMessage;
+    }
 };
 
 } // namespace game::client
