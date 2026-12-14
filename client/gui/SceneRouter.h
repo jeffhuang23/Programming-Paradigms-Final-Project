@@ -41,6 +41,8 @@ public:
     void showRoomDiscovery();
     void createRemoteRoom();
     void joinRemoteRoom(const std::string& roomID);
+    void acceptReconnect();
+    void declineReconnect();
     void leaveRemoteRoom();
     void startLocalGame(int playerID);
     void exitGame();

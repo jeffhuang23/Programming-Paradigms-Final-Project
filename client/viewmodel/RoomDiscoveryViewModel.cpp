@@ -125,6 +125,12 @@ void RoomDiscoveryViewModel::setStatusMessage(const std::string& message) {
     notifyChange();
 }
 
+std::string RoomDiscoveryViewModel::consumeRoomClosedNotice() {
+    std::string msg = std::move(roomClosedNotice);
+    roomClosedNotice.clear();
+    return msg;
+}
+
 bool RoomDiscoveryViewModel::isLoggedIn() const {
     return context.isLoggedIn();
 }
@@ -191,6 +197,15 @@ bool RoomDiscoveryViewModel::ensureRemoteConnected() {
 }
 
 bool RoomDiscoveryViewModel::createRoom() {
+    autoCheckingReconnect = false;
+    autoCheckElapsed = 0.0f;
+    reconnectPromptPending = false;
+    reconnectPromptRoomID.clear();
+    reconnectPromptStatus = RoomStatus::NONE;
+    decliningReconnect = false;
+    declineReconnectElapsed = 0.0f;
+    localLeaveRequested = false;
+    roomClosedNotice.clear();
     if (!ensureRemoteConnected()) {
         return false;
     }
@@ -219,6 +234,15 @@ bool RoomDiscoveryViewModel::createRoom() {
 }
 
 bool RoomDiscoveryViewModel::joinRoom(const std::string& roomID) {
+    autoCheckingReconnect = false;
+    autoCheckElapsed = 0.0f;
+    reconnectPromptPending = false;
+    reconnectPromptRoomID.clear();
+    reconnectPromptStatus = RoomStatus::NONE;
+    decliningReconnect = false;
+    declineReconnectElapsed = 0.0f;
+    localLeaveRequested = false;
+    roomClosedNotice.clear();
     const std::string trimmed = trimCopy(roomID);
     if (trimmed.empty()) {
         statusMessage = "请输入或选择一个房间号";
@@ -253,13 +277,93 @@ bool RoomDiscoveryViewModel::joinRoom(const std::string& roomID) {
     return true;
 }
 
+bool RoomDiscoveryViewModel::beginAutoReconnectCheck() {
+    if (!context.isLoggedIn()) {
+        return false;
+    }
+    pendingAction = PendingAction::NONE;
+    pendingJoinRoomID.clear();
+    if (!ensureRemoteConnected()) {
+        autoCheckingReconnect = false;
+        return false;
+    }
+    autoCheckingReconnect = true;
+    autoCheckElapsed = 0.0f;
+    reconnectPromptPending = false;
+    reconnectPromptRoomID.clear();
+    reconnectPromptStatus = RoomStatus::NONE;
+    decliningReconnect = false;
+    declineReconnectElapsed = 0.0f;
+    localLeaveRequested = false;
+    roomClosedNotice.clear();
+    return true;
+}
+
+bool RoomDiscoveryViewModel::hasReconnectPrompt() const {
+    return reconnectPromptPending;
+}
+
+bool RoomDiscoveryViewModel::shouldStayInLobbyForReconnect() {
+    if (autoCheckingReconnect) {
+        if (auto* remote = getRemoteSessionPtr()) {
+            if (remote->getRoomStatus() != RoomStatus::NONE && !remote->getRoomID().empty()) {
+                autoCheckingReconnect = false;
+                reconnectPromptPending = true;
+                reconnectPromptRoomID = remote->getRoomID();
+                reconnectPromptStatus = remote->getRoomStatus();
+            }
+        }
+    }
+    return autoCheckingReconnect || reconnectPromptPending || decliningReconnect;
+}
+
+const std::string& RoomDiscoveryViewModel::getReconnectPromptRoomID() const {
+    return reconnectPromptRoomID;
+}
+
+RoomStatus RoomDiscoveryViewModel::getReconnectPromptStatus() const {
+    return reconnectPromptStatus;
+}
+
+void RoomDiscoveryViewModel::acceptReconnectPrompt() {
+    reconnectPromptPending = false;
+    autoCheckingReconnect = false;
+}
+
+bool RoomDiscoveryViewModel::declineReconnectPrompt() {
+    reconnectPromptPending = false;
+    autoCheckingReconnect = false;
+    reconnectPromptRoomID.clear();
+    reconnectPromptStatus = RoomStatus::NONE;
+    auto* remote = getRemoteSessionPtr();
+    if (remote != nullptr && !remote->getRoomID().empty()) {
+        decliningReconnect = true;
+        declineReconnectElapsed = 0.0f;
+        localLeaveRequested = true;
+        remote->leaveRoom();
+        statusMessage = "正在退出原房间...";
+    }
+    else {
+        decliningReconnect = false;
+        declineReconnectElapsed = 0.0f;
+        statusMessage = "已退出原暂停房间，可创建或加入其他房间";
+    }
+    notifyChange();
+    return true;
+}
+
 bool RoomDiscoveryViewModel::leaveRoom() {
     pendingAction = PendingAction::NONE;
     pendingJoinRoomID.clear();
+    autoCheckingReconnect = false;
+    autoCheckElapsed = 0.0f;
+    reconnectPromptPending = false;
 
     auto* remote = getRemoteSessionPtr();
     if (remote != nullptr && !remote->getRoomID().empty()) {
+        localLeaveRequested = true;
         if (!remote->leaveRoom()) {
+            localLeaveRequested = false;
             statusMessage = "发送离开房间请求失败";
             notifyChange();
             return false;
@@ -274,9 +378,18 @@ bool RoomDiscoveryViewModel::leaveRoom() {
 void RoomDiscoveryViewModel::resetPending() {
     pendingAction = PendingAction::NONE;
     pendingJoinRoomID.clear();
+    autoCheckingReconnect = false;
+    autoCheckElapsed = 0.0f;
+    reconnectPromptPending = false;
+    reconnectPromptRoomID.clear();
+    reconnectPromptStatus = RoomStatus::NONE;
+    decliningReconnect = false;
+    declineReconnectElapsed = 0.0f;
+    localLeaveRequested = false;
+    roomClosedNotice.clear();
 }
 
-bool RoomDiscoveryViewModel::pollRemote() {
+bool RoomDiscoveryViewModel::pollRemote(float dt) {
     auto* remote = getRemoteSessionPtr();
     if (remote == nullptr) {
         return false;
@@ -317,11 +430,25 @@ bool RoomDiscoveryViewModel::pollRemote() {
         }
     }
 
-    const bool connected = remote->isConnected();
-    const bool authenticated = remote->isAuthenticated();
-    const std::string roomID = remote->getRoomID();
-    const RoomStatus roomStatus = remote->getRoomStatus();
-    const int rejectionCount = remote->getRejectionCount();
+    if (autoCheckingReconnect) {
+        if (!remote->isConnected()) {
+            autoCheckingReconnect = false;
+        }
+        else if (remote->getRoomStatus() != RoomStatus::NONE && !remote->getRoomID().empty()) {
+            autoCheckingReconnect = false;
+            reconnectPromptPending = true;
+            reconnectPromptRoomID = remote->getRoomID();
+            reconnectPromptStatus = remote->getRoomStatus();
+            changed = true;
+        }
+        else {
+            autoCheckElapsed += dt;
+            if ((remote->isAuthenticated() && autoCheckElapsed >= 1.0f) ||
+                autoCheckElapsed >= 4.0f) {
+                autoCheckingReconnect = false;
+            }
+        }
+    }
 
     auto syncRoomsSilently = [this]() {
         auto fetched = context.getRooms();
@@ -333,6 +460,25 @@ bool RoomDiscoveryViewModel::pollRemote() {
             }
         }
     };
+
+    if (decliningReconnect) {
+        declineReconnectElapsed += dt;
+        if (!remote->isConnected() ||
+            (remote->getRoomStatus() == RoomStatus::NONE && remote->getRoomID().empty()) ||
+            declineReconnectElapsed >= 5.0f) {
+            decliningReconnect = false;
+            declineReconnectElapsed = 0.0f;
+            syncRoomsSilently();
+            statusMessage = "已退出原暂停房间，可创建或加入其他房间";
+            changed = true;
+        }
+    }
+
+    const bool connected = remote->isConnected();
+    const bool authenticated = remote->isAuthenticated();
+    const std::string roomID = remote->getRoomID();
+    const RoomStatus roomStatus = remote->getRoomStatus();
+    const int rejectionCount = remote->getRejectionCount();
 
     if (rejectionCount != lastRejectionCount) {
         lastRejectionCount = rejectionCount;
@@ -346,17 +492,28 @@ bool RoomDiscoveryViewModel::pollRemote() {
         roomID != lastRoomID ||
         roomStatus != lastRoomStatus) {
         if (!connected && lastConnected) {
+            autoCheckingReconnect = false;
+            reconnectPromptPending = false;
             statusMessage = "与联机服务器的连接已断开";
             pendingAction = PendingAction::NONE;
             pendingJoinRoomID.clear();
         }
-        else if (roomStatus == RoomStatus::WAITING && !roomID.empty() &&
-                 (lastRoomStatus != RoomStatus::WAITING || lastRoomID != roomID)) {
-            statusMessage = "已进入房间 " + roomID + "，等待队友加入...";
+        else if (roomStatus != RoomStatus::NONE && !roomID.empty()) {
+            if (roomStatus == RoomStatus::WAITING &&
+                (lastRoomStatus != RoomStatus::WAITING || lastRoomID != roomID)) {
+                statusMessage = "已进入房间 " + roomID + "，等待队友加入...";
+            }
         }
         else if (roomStatus == RoomStatus::NONE && lastRoomStatus != RoomStatus::NONE && !lastRoomID.empty()) {
             syncRoomsSilently();
-            statusMessage = "已离开房间";
+            if (localLeaveRequested) {
+                localLeaveRequested = false;
+                statusMessage = "已离开房间";
+            }
+            else {
+                roomClosedNotice = "队友已退出对局，当前房间已关闭";
+                statusMessage = roomClosedNotice;
+            }
         }
 
         lastConnected = connected;
