@@ -3,6 +3,7 @@
 #ifndef NETWORK_CLIENT_H
 #define NETWORK_CLIENT_H
 
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
@@ -21,6 +22,7 @@ private:
     std::mutex mut;
     bool connected = false;
     std::vector<std::string> messages;
+    std::deque<std::string> outgoingMessages;
     void receiveLoop();
     void setConnected(bool value);
 public:
