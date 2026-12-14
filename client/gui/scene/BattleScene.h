@@ -32,7 +32,9 @@ cocos2d::Node* playerContainer = nullptr;
 cocos2d::Node* enemyContainer = nullptr;
 cocos2d::Node* handContainer = nullptr;
 cocos2d::ui::Button* endTurnButton = nullptr;
+cocos2d::ui::Button* exitBattleButton = nullptr;
 cocos2d::Node* relicContainer = nullptr;
+cocos2d::Node* exitConfirmOverlay = nullptr;
 
 bool canOperate = false;
 bool canDiscard = false;
@@ -101,6 +103,8 @@ void showHand(
 );
 void tryEndTurn();
 void lockPendingAction();
+void showExitConfirmDialog();
+void hideExitConfirmDialog();
 std::string defaultMessage = "拖动手牌至合法目标出牌";
 void restoreDefaultMessage();
 void showTemporaryMessage(const std::string& message);

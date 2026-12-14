@@ -71,7 +71,7 @@ void SceneRouter::startRemotePolling() {
                 stopRemotePolling();
                 return;
             }
-            bool changed = roomDiscoveryVM.pollRemote();
+            bool changed = roomDiscoveryVM.pollRemote(dt);
             if (exitingRemoteRoom) {
                 auto* remote = roomDiscoveryVM.getRemoteSessionPtr();
                 if (!remote || !remote->isConnected()) {
@@ -179,6 +179,10 @@ void SceneRouter::run() {
     }
 
     if (auto* remote = dynamic_cast<RemoteGameSession*>(&context.getSession())) {
+        if (roomDiscoveryVM.shouldStayInLobbyForReconnect()) {
+            showScene<RoomDiscoveryScene>();
+            return;
+        }
         switch (remote->getRoomStatus()) {
         case RoomStatus::PLAYING:
         case RoomStatus::PAUSED:
@@ -252,6 +256,9 @@ void SceneRouter::showRoomDiscovery() {
     browsingRooms = true;
     selectingCharacter = false;
     roomDiscoveryVM.refreshRooms();
+    if (context.isLoggedIn() && roomDiscoveryVM.beginAutoReconnectCheck()) {
+        bindRemoteSessionCallbacks();
+    }
     run();
 }
 
@@ -273,6 +280,23 @@ void SceneRouter::joinRemoteRoom(const std::string& roomID) {
     if (roomDiscoveryVM.joinRoom(roomID)) {
         bindRemoteSessionCallbacks();
     }
+}
+
+void SceneRouter::acceptReconnect() {
+    if (exitingRemoteRoom) {
+        return;
+    }
+    exitRoomMessage.clear();
+    roomDiscoveryVM.acceptReconnectPrompt();
+    run();
+}
+
+void SceneRouter::declineReconnect() {
+    if (exitingRemoteRoom) {
+        return;
+    }
+    exitRoomMessage.clear();
+    roomDiscoveryVM.declineReconnectPrompt();
 }
 
 void SceneRouter::leaveRemoteRoom() {

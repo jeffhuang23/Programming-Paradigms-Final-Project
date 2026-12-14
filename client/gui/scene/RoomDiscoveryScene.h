@@ -15,9 +15,11 @@ private:
     cocos2d::Node* roomListContainer = nullptr;
     cocos2d::Label* statusLabel = nullptr;
     cocos2d::Node* rightContentContainer = nullptr;
+    cocos2d::Node* reconnectModalOverlay = nullptr;
 
     void rebuildRoomList();
     void rebuildRightPanel();
+    void updateReconnectPromptOverlay();
 
 public:
     CREATE_FUNC(RoomDiscoveryScene);

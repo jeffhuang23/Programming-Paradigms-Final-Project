@@ -508,6 +508,103 @@ void RoomDiscoveryScene::rebuildRightPanel() {
     }
 }
 
+void RoomDiscoveryScene::updateReconnectPromptOverlay() {
+    if (reconnectModalOverlay != nullptr) {
+        reconnectModalOverlay->removeFromParent();
+        reconnectModalOverlay = nullptr;
+    }
+    if (scene == nullptr) {
+        return;
+    }
+    auto& vm = scene->getRoomDiscoveryViewModel();
+    const std::string closedNotice = vm.consumeRoomClosedNotice();
+    if (!closedNotice.empty()) {
+        ui_helper::showToast(this, closedNotice);
+    }
+    if (!vm.hasReconnectPrompt()) {
+        return;
+    }
+
+    const auto visibleSize = cocos2d::Director::getInstance()->getVisibleSize();
+    auto* overlay = cocos2d::ui::Layout::create();
+    overlay->setContentSize(visibleSize);
+    overlay->setBackGroundColorType(cocos2d::ui::Layout::BackGroundColorType::SOLID);
+    overlay->setBackGroundColor(cocos2d::Color3B(8, 10, 18));
+    overlay->setBackGroundColorOpacity(185);
+    overlay->setTouchEnabled(true);
+    overlay->setSwallowTouches(true);
+    this->addChild(overlay, 500);
+    reconnectModalOverlay = overlay;
+
+    const float modalW = 540.0f;
+    const float modalH = 264.0f;
+    const float cx = visibleSize.width * 0.5f;
+    const float cy = visibleSize.height * 0.5f;
+
+    auto* panel = ui_helper::createBorderedPanel(
+        cocos2d::Size(modalW, modalH),
+        cocos2d::Color4F(0.10f, 0.13f, 0.21f, 0.98f),
+        cocos2d::Color4F(0.95f, 0.78f, 0.32f, 0.98f),
+        2.5f
+    );
+    panel->setPosition(cx - modalW * 0.5f, cy - modalH * 0.5f);
+    overlay->addChild(panel, 1);
+
+    auto* titleLbl = cocos2d::Label::createWithSystemFont(
+        "检测到未完成的联机房间",
+        ui_helper::defaultFont(),
+        26.0f
+    );
+    titleLbl->setColor(cocos2d::Color3B(248, 224, 155));
+    titleLbl->setPosition(cx, cy + 84.0f);
+    overlay->addChild(titleLbl, 2);
+
+    const std::string bodyText =
+        "房间号：" + vm.getReconnectPromptRoomID() +
+        "\n是否返回暂停的对局继续游戏？\n选择「否」将退出原房间，之后可自由加入或创建其他房间。";
+    auto* bodyLbl = cocos2d::Label::createWithSystemFont(
+        bodyText,
+        ui_helper::defaultFont(),
+        17.0f
+    );
+    bodyLbl->setColor(cocos2d::Color3B(215, 222, 236));
+    bodyLbl->setDimensions(modalW - 56.0f, 110.0f);
+    bodyLbl->setHorizontalAlignment(cocos2d::TextHAlignment::CENTER);
+    bodyLbl->setVerticalAlignment(cocos2d::TextVAlignment::CENTER);
+    bodyLbl->setPosition(cx, cy + 10.0f);
+    overlay->addChild(bodyLbl, 2);
+
+    auto* yesBtn = ui_helper::createButton(
+        "是，返回对局",
+        cocos2d::Size(200.0f, 46.0f),
+        cocos2d::Color4F(0.20f, 0.44f, 0.28f, 0.96f),
+        cocos2d::Color4F(0.54f, 0.88f, 0.60f, 0.95f),
+        18.0f,
+        [this]() {
+            if (scene != nullptr) {
+                scene->acceptReconnect();
+            }
+        }
+    );
+    yesBtn->setPosition(cocos2d::Vec2(cx - 118.0f, cy - 82.0f));
+    overlay->addChild(yesBtn, 3);
+
+    auto* noBtn = ui_helper::createButton(
+        "否，退出原房间",
+        cocos2d::Size(200.0f, 46.0f),
+        cocos2d::Color4F(0.42f, 0.20f, 0.20f, 0.96f),
+        cocos2d::Color4F(0.86f, 0.45f, 0.42f, 0.95f),
+        18.0f,
+        [this]() {
+            if (scene != nullptr) {
+                scene->declineReconnect();
+            }
+        }
+    );
+    noBtn->setPosition(cocos2d::Vec2(cx + 118.0f, cy - 82.0f));
+    overlay->addChild(noBtn, 3);
+}
+
 void RoomDiscoveryScene::onEnter() {
     BaseScene::onEnter();
     ui_helper::ensureMenuMusic();
@@ -527,7 +624,11 @@ void RoomDiscoveryScene::refresh() {
     if (scene == nullptr) {
         return;
     }
-    const auto& vm = scene->getRoomDiscoveryViewModel();
+    auto& vm = scene->getRoomDiscoveryViewModel();
+    const std::string closedNotice = vm.consumeRoomClosedNotice();
+    if (!closedNotice.empty()) {
+        ui_helper::showToast(this, closedNotice);
+    }
 
     if (accountStatusLabel != nullptr) {
         if (vm.isLoggedIn()) {
@@ -546,6 +647,7 @@ void RoomDiscoveryScene::refresh() {
 
     rebuildRoomList();
     rebuildRightPanel();
+    updateReconnectPromptOverlay();
 }
 
 } // namespace game::client

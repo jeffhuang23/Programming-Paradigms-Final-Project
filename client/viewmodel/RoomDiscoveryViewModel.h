@@ -30,6 +30,15 @@ private:
 
     PendingAction pendingAction = PendingAction::NONE;
     std::string pendingJoinRoomID;
+    bool autoCheckingReconnect = false;
+    float autoCheckElapsed = 0.0f;
+    bool reconnectPromptPending = false;
+    std::string reconnectPromptRoomID;
+    RoomStatus reconnectPromptStatus = RoomStatus::NONE;
+    bool decliningReconnect = false;
+    float declineReconnectElapsed = 0.0f;
+    bool localLeaveRequested = false;
+    std::string roomClosedNotice;
 
     bool lastConnected = false;
     bool lastAuthenticated = false;
@@ -58,6 +67,7 @@ public:
 
     const std::string& getStatusMessage() const;
     void setStatusMessage(const std::string& message);
+    std::string consumeRoomClosedNotice();
 
     bool isLoggedIn() const;
     RemoteGameSession* getRemoteSessionPtr() const;
@@ -66,11 +76,19 @@ public:
     std::string getCurrentRoomID() const;
     RoomStatus getCurrentRoomStatus() const;
 
+    bool beginAutoReconnectCheck();
+    bool hasReconnectPrompt() const;
+    bool shouldStayInLobbyForReconnect();
+    const std::string& getReconnectPromptRoomID() const;
+    RoomStatus getReconnectPromptStatus() const;
+    void acceptReconnectPrompt();
+    bool declineReconnectPrompt();
+
     bool createRoom();
     bool joinRoom(const std::string& roomID);
     bool leaveRoom();
     void resetPending();
-    bool pollRemote();
+    bool pollRemote(float dt = 0.05f);
 };
 
 } // namespace game::client
