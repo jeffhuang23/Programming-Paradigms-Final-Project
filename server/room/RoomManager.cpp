@@ -314,7 +314,24 @@ void RoomManager::onDisconnect(int playerID) {
     std::lock_guard<std::mutex> lock(mut);
     onlinePlayers.erase(playerID);
     if (auto room = findRoomByPlayer(playerID)) {
-        room->pause();
+        auto players = room->getPlayerIDs();
+        bool anyOnline = std::any_of(
+            players.begin(),
+            players.end(),
+            [this](int id) {
+                return onlinePlayers.count(id) != 0;
+            }
+        );
+        if (!anyOnline) {
+            std::string roomID = room->getID();
+            for (int p : players) {
+                playerRooms.erase(p);
+            }
+            rooms.erase(roomID);
+        }
+        else {
+            room->pause();
+        }
     }
 }
 
