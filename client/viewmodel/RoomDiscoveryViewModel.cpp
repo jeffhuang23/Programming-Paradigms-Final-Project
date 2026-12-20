@@ -1,4 +1,5 @@
 // RoomDiscoveryViewModel.cpp
+// pollRemote() 及断线重连状态流转由 Antigravity (Gemini) 辅助生成；联机实测发现退房后旧房间残留列表及服务端拒绝无提示问题，补充 rejectionCount 监听与 syncRoomsSilently() 静默刷新，经人工审核与实测更正后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "viewmodel/RoomDiscoveryViewModel.h"
 

@@ -1,4 +1,5 @@
 // NetworkClient.cpp
+// connect()、send()、receiveLoop()、disconnect() 及构造函数中的 SIGPIPE 忽略由 Antigravity (Gemini) 辅助修复：更正了 connect() 前设置 200ms 读超时导致 TLS/WS 握手失败的问题，以及多线程并发操作 OpenSSL SSL* 引发断网恢复瞬间段错误的问题，经人工审核与实测更正后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "network/NetworkClient.h"
 #include <deque>
