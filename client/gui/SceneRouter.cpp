@@ -1,4 +1,5 @@
 // SceneRouter.cpp
+// startRemotePolling()、stopRemotePolling() 及 exitingRemoteRoom 退房等待与超时逻辑由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"

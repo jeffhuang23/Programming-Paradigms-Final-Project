@@ -1,4 +1,5 @@
 // Battle.cpp
+// playCard()、executeEffect()、enemyTurn()、endTurn() 及 finishBattle() 结算边界逻辑由 Antigravity (Gemini) 辅助生成，经人工审核及 25 局回放与 46 项边界测试验证无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include <cstddef>
 #include <random>
