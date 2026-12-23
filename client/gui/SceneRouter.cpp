@@ -1,4 +1,5 @@
 // SceneRouter.cpp
+// startRemotePolling()、stopRemotePolling() 及 exitingRemoteRoom 退房等待与超时逻辑由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"
@@ -71,7 +72,7 @@ void SceneRouter::startRemotePolling() {
                 stopRemotePolling();
                 return;
             }
-            bool changed = roomDiscoveryVM.pollRemote();
+            bool changed = roomDiscoveryVM.pollRemote(dt);
             if (exitingRemoteRoom) {
                 auto* remote = roomDiscoveryVM.getRemoteSessionPtr();
                 if (!remote || !remote->isConnected()) {
@@ -179,6 +180,10 @@ void SceneRouter::run() {
     }
 
     if (auto* remote = dynamic_cast<RemoteGameSession*>(&context.getSession())) {
+        if (roomDiscoveryVM.shouldStayInLobbyForReconnect()) {
+            showScene<RoomDiscoveryScene>();
+            return;
+        }
         switch (remote->getRoomStatus()) {
         case RoomStatus::PLAYING:
         case RoomStatus::PAUSED:
@@ -252,6 +257,9 @@ void SceneRouter::showRoomDiscovery() {
     browsingRooms = true;
     selectingCharacter = false;
     roomDiscoveryVM.refreshRooms();
+    if (context.isLoggedIn() && roomDiscoveryVM.beginAutoReconnectCheck()) {
+        bindRemoteSessionCallbacks();
+    }
     run();
 }
 
@@ -273,6 +281,23 @@ void SceneRouter::joinRemoteRoom(const std::string& roomID) {
     if (roomDiscoveryVM.joinRoom(roomID)) {
         bindRemoteSessionCallbacks();
     }
+}
+
+void SceneRouter::acceptReconnect() {
+    if (exitingRemoteRoom) {
+        return;
+    }
+    exitRoomMessage.clear();
+    roomDiscoveryVM.acceptReconnectPrompt();
+    run();
+}
+
+void SceneRouter::declineReconnect() {
+    if (exitingRemoteRoom) {
+        return;
+    }
+    exitRoomMessage.clear();
+    roomDiscoveryVM.declineReconnectPrompt();
 }
 
 void SceneRouter::leaveRemoteRoom() {

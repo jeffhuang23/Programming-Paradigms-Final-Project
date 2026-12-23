@@ -1,3 +1,6 @@
+// AdventureUIHelper.h
+// ensureAssetSearchPaths()、resolveAssetPath()、sharedMenuMusicId()、ensureMenuMusic() 及 createDeckOverlay() 由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
+
 #ifndef ADVENTURE_UI_HELPER_H
 #define ADVENTURE_UI_HELPER_H
 

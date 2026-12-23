@@ -1,6 +1,7 @@
 // RemoteGameSession.cpp
 // https://chatgpt.com/s/t_6b1a731469fc819193e05434b9a93020
 // handelMessage() 函数为 ChatGPT 直接生成，经人工核验后直接使用
+// rejectionCount 及 getRejectionCount() 拒绝计数反馈逻辑由 Antigravity (Gemini) 辅助补充，解决服务端返回 status == 0 时前端无提示问题，经人工审核与联机实测更正后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "viewmodel/RemoteGameSession.h"
 #include "viewmodel/state/BattleState.h"
