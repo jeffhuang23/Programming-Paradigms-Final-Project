@@ -28,7 +28,6 @@ target_include_directories(game_server PRIVATE
 
 target_link_libraries(game_server PRIVATE
     game::core
-    asio::asio
     SQLiteCpp
     nlohmann_json::nlohmann_json
     spdlog::spdlog

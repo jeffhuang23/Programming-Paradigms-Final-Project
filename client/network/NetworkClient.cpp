@@ -1,6 +1,7 @@
 // NetworkClient.cpp
 
 #include "network/NetworkClient.h"
+#include "platform/CCFileUtils.h"
 #include <httplib.h>
 #include <memory>
 #include <mutex>
@@ -12,11 +13,11 @@
 #include <utility>
 namespace game::client {
 
-    NetworkClient::NetworkClient() = default;
-    
-    NetworkClient::~NetworkClient() {
-        disconnect();
-    }
+NetworkClient::NetworkClient() = default;
+
+NetworkClient::~NetworkClient() {
+    disconnect();
+}
 
 void NetworkClient::setConnected(bool value) {
     std::lock_guard<std::mutex> lock(mut);
@@ -42,6 +43,8 @@ bool NetworkClient::isConnected() {
 bool NetworkClient::connect(const std::string& url) {
     disconnect();
     ws = std::make_unique<httplib::ws::WebSocketClient>(url);
+    auto caPath = cocos2d::FileUtils::getInstance()->fullPathForFilename("assets/certs/cacert.pem");
+    ws->set_ca_cert_path(caPath);
     ws->set_connection_timeout(5);
     ws->set_write_timeout(5);
     if (!ws->connect()) {
@@ -94,17 +97,24 @@ std::optional<nlohmann::json> NetworkClient::post(
     const nlohmann::json& data
 ) {
     httplib::Client client(url);
+    auto caPath = cocos2d::FileUtils::getInstance()->fullPathForFilename("assets/certs/cacert.pem");
+    client.set_ca_cert_path(caPath);
     client.set_connection_timeout(5);
     client.set_read_timeout(5);
     client.set_write_timeout(5);
     auto result = client.Post(path, data.dump(), "application/json");
     if (!result) {
+        std::cerr << "[HTTP] Request failed: "
+                  << httplib::to_string(result.error())
+                  << std::endl;
         return std::nullopt;
     }
     try {
         return nlohmann::json::parse(result->body);
     }
-    catch (const nlohmann::json::exception&) {
+    catch (const nlohmann::json::exception& e) {
+        std::cerr << "[HTTP] JSON parse failed: "
+                  << e.what() << std::endl;
         return std::nullopt;
     }
 }
