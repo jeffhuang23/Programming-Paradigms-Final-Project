@@ -1,0 +1,22 @@
+flowchart TD
+    H["Human Testing · 50 Games"] --> CLI[CLI Game]
+    AI["DeepSeek-Flash-1017 · 192 Games"] --> CLI
+
+    CLI <--> CORE[Shared Core]
+
+    CLI -->|Record| LOG["Replay Logs"]
+
+    LOG -.-> SEED[Random Seed]
+    LOG -.-> CMD[Action Sequence]
+    LOG -.-> EXP[Expected Results]
+
+    LOG -->|50 Manual Games| GTEST["GoogleTest · ReplayTest"]
+    LOG -->|192 AI Games| ARCHIVE[AI Replay Archive]
+
+    GTEST -->|Replay and Assert| CORE
+
+    subgraph Environment[Reproduction Environment]
+        MSVC[Windows / MSVC]
+    end
+
+    MSVC -.->|Consistent Random Sequence| GTEST

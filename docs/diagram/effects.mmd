@@ -1,0 +1,36 @@
+flowchart TD
+    B[Card] -->|Composition| A[Effect]
+    C[Relic] -->|Composition| A
+    D[Enemy] -->|Composition| A
+    E[Event] -->|Composition| A
+    A -.->|Lookup by EffectType| F[EffectTable]
+    F -.->|Bind Handler| A
+    A -->|Execute| G["Handler · std::function"]
+    G --> H["damage()"]
+    G --> I["block()"]
+    G ~~~ J["···"]
+    G --> K["heal()"]
+    H --> L[Character]
+    I --> L
+    K --> L
+    style J fill:none,stroke:none
+    subgraph sub1[Objects]
+        B
+        C
+        D
+        E
+    end
+    subgraph sub2[Execution]
+        H
+        I
+        J
+        K
+        G
+    end
+    subgraph sub3[Target]
+        L
+    end
+    subgraph sub4[Effect Abstraction]
+        A
+        F
+    end

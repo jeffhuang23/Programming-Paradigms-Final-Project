@@ -1,0 +1,36 @@
+flowchart TD
+    Adventure -->|Owns| Player
+    Adventure -->|Composition| Battle
+    Adventure -->|Composition| Event
+    Adventure -->|Composition| MapNode
+
+    Battle -.->|References| Player
+    Battle -->|Composition| Enemy
+
+    Player -.->|Inherits| Character
+    Enemy -.->|Inherits| Character
+
+    Ironclad -.->|Inherits| Player
+    Silent -.->|Inherits| Player
+    Mage -.->|Inherits| Player
+    Watcher -.->|Inherits| Player
+
+    Player -->|Composition| CardInstance
+    Player -->|Composition| RelicInstance
+
+    CardInstance -->|Composition| CardUpgrade
+    Event -->|Composition| EventOption
+    RelicInstance -->|Composition| RelicEffect
+
+    Adventure -.->|References| GameDatabase
+    Player -.->|References| GameDatabase
+
+    subgraph Characters[Character Hierarchy]
+        Character
+        Player
+        Enemy
+        Ironclad
+        Silent
+        Mage
+        Watcher
+    end

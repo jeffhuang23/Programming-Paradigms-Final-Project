@@ -1,0 +1,47 @@
+flowchart TD
+    HTTP[HTTPServer] -->|Composition| H["httplib::Server"]
+    HTTP -->|Composition| SM[SessionManager]
+    HTTP -->|Composition| RM[RoomManager]
+    HTTP -.->|References| UR[UserRepository]
+    HTTP -.->|Uses| AUTH["auth Namespace"]
+
+    SM -.->|References| WS["httplib::ws::WebSocket"]
+
+    RM -->|Composition| ROOM[Room]
+    RM -.->|References| GDB[GameDatabase]
+
+    ROOM -->|Owns| PLAYER[Player]
+    ROOM -->|Owns| BATTLE[Battle]
+    ROOM -.->|References| GDB
+
+    BATTLE -.->|References| PLAYER
+
+    UR -.->|References| DB[Database]
+    UR -.->|Returns| USER[User]
+    DB -->|Composition| SQL["SQLite::Database"]
+
+    subgraph Communication[Communication Layer]
+        HTTP
+        H
+        SM
+        WS
+    end
+
+    subgraph RoomManagement[Room Management]
+        RM
+        ROOM
+    end
+
+    subgraph Persistence[Authentication and Persistence]
+        AUTH
+        UR
+        USER
+        DB
+        SQL
+    end
+
+    subgraph Core[Shared Core]
+        GDB
+        PLAYER
+        BATTLE
+    end
