@@ -20,14 +20,12 @@ enum class CardTheme {
 class CardView : public cocos2d::Node {
 private:
     cocos2d::Sprite* artwork = nullptr;
-
     cocos2d::Label* nameLabel = nullptr;
     cocos2d::Label* costLabel = nullptr;
     cocos2d::Label* typeLabel = nullptr;
     cocos2d::Label* descriptionLabel = nullptr;
-
     cocos2d::ui::Button* clickButton = nullptr;
-
+    
     std::function<void()> onClick;
 
     cocos2d::Sprite* addImage(
