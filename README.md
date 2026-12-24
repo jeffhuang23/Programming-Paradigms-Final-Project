@@ -148,7 +148,27 @@ Android 平台采用以下工具链与 SDK 配置：
 
 战斗中一方掉线时，另一方等待；掉线玩家使用原账号重新进入联机大厅，可按提示返回未完成的房间。若双方均离线，服务端会删除房间。主动退出房间与暂时断线的处理不同。
 
-### 4.3 游戏功能扩展
+### 4.3 核心战斗与效果结算规则
+
+**伤害与护盾。** [普通攻击伤害](core/effect/CharacterEffects.cpp)先将基础值与攻击者力量相加。攻击者处于虚弱状态时乘以 0.75，处于愤怒姿态的观者造成的伤害再乘以 2。受击方若为愤怒姿态的[观者](core/player/Watcher.cpp)，承受的伤害也乘以 2。随后由 [Character::applyDamage()](core/entity/Character.cpp) 处理易伤（乘以 1.5），最后统一向下取整，最低为 0。
+
+护盾可累加，受击时先扣护盾，溢出部分扣除生命值。例如，基础伤害为 6、力量为 1 的虚弱角色攻击有易伤和 3 点护盾的普通目标，伤害为 ⌊(6 + 1) × 0.75 × 1.5⌋ = 7，目标失去全部护盾和 4 点生命值。[玩家](core/entity/Player.cpp)在自身新回合开始时清空护盾，存活敌人的护盾在敌方行动阶段开始时统一清空。
+
+**中毒。** 施毒时将效果值和来源的中毒加成累加到目标身上，[静默猎手](core/player/Silent.cpp)每次额外施加 1 层。回合末，存活角色按当前层数直接失去等量生命值，再减少 1 层。该过程跳过护盾及伤害倍率。消耗中毒造成攻击伤害的效果则先清空目标的中毒层数，以原层数乘以效果值作为基础伤害，再按普通攻击规则结算。
+
+**遗物与回合顺序。** [Battle::triggerRelics()](core/battle/Battle.cpp) 按玩家持有遗物的先后顺序遍历，每件遗物内部按[配置顺序](core/relic/Relic.cpp)执行与当前时机匹配的效果。前一个效果产生的状态立即生效。战斗结束时停止后续普通效果，胜利遗物由结算流程单独处理。
+
+| 触发时机 | 执行顺序与示例 |
+| :--- | :--- |
+| 战斗开始 | 先初始化角色并开始第一回合，再按玩家顺序触发开场遗物。例如聚能晶石在首回合能量重置后增加 1 点能量。 |
+| 打出攻击牌 | 先按卡牌效果列表依次执行，每次执行后处理静电释放等反应并检查胜负。随后按牌计数，多段攻击只计一张。战斗仍在进行时，本回合第三张攻击牌触发淬火宝戒，优先向原目标施毒；无有效目标时随机选择存活敌人。 |
+| 玩家结束回合 | 若当前玩家是魔法师，先触发全部印记。各玩家在结束自己的回合时，虚弱和易伤层数各减 1，最低为 0。所有存活玩家均结束回合后，敌方行动。 |
+| 敌方行动结束 | 先为本回合未出攻击牌的存活玩家触发相应遗物（如红葡萄回复 3 点生命值），再依次结算玩家和敌人的中毒。每名角色结算中毒后立即检查胜负，若战斗结束则停止。否则继续衰减敌人状态、清理玩家手牌，进入下一回合。 |
+| 战斗胜利 | 仅当参战玩家为一人且仍存活时执行胜利遗物效果，例如燃血结晶回复 6 点生命值。 |
+
+上述顺序见 [Battle.cpp](core/battle/Battle.cpp) 的 `startBattle()`、`playCard()`、`endTurn()`、`roundEnd()` 和 `finishBattle()`，遗物数值见 [relics.json](assets/data/relics.json)。
+
+### 4.4 游戏功能扩展
 
 | 扩展功能 | 实现说明 | 源码位置或核查方式 |
 | :--- | :--- | :--- |
@@ -157,7 +177,7 @@ Android 平台采用以下工具链与 SDK 配置：
 | 随机分支路线 | 根据节点模板生成各层节点，打乱部分节点的顺序并随机连接相邻层。 | [Adventure.cpp](core/adventure/Adventure.cpp) 中的 `generateRandomMap()` |
 | 房间发现 | 服务端只列出成员均在线且处于等待状态的房间，客户端支持按房间号筛选。 | [RoomManager.cpp](server/room/RoomManager.cpp)、[RoomDiscoveryScene.cpp](client/gui/scene/RoomDiscoveryScene.cpp) |
 | 断线重连 | 按用户 ID 查找仍保留的房间，全员恢复在线后继续战斗。 | `RoomManager::onDisconnect()`、`onReconnect()` 与 [Room.cpp](server/room/Room.cpp) |
-| 种子与操作回放 | CLI 记录游戏过程，GoogleTest 读取日志并校验结果。当前 GUI 未提供输入种子、导入日志或逐步复盘的入口。 | [CLI](cli/main.cpp)、[回放测试](test/ReplayTest.cpp)，详见第 7 章。 |
+| 种子与操作回放 | CLI 记录游戏过程，GoogleTest 读取日志并校验结果。当前 GUI 未提供输入种子、导入日志或逐步复盘的入口。 | [CLI](cli/main.cpp)、[回放测试](test/ReplayTest.cpp)，详见第 8 章。 |
 
 ## 5. 系统架构与程序设计
 
@@ -197,15 +217,6 @@ flowchart TD
 ```
 
 图中的 `SinglePlayer` 与 `MultiPlayer` 表示两条运行路径，`ObservableObject` 对应源码中的 `ObservableViewModel`。单机模式由客户端推进冒险，联机模式由服务端维护战斗，二者均使用 [核心库](core/CMakeLists.txt) 中的 `Battle` 结算出牌、回合和胜负。客户端负责资源展示和输入，服务端负责身份、房间与状态分发。JSON 保存游戏定义，SQLite 保存用户及登录相关数据。
-
-各模块根据所处理的问题采用不同的程序设计范式。
-
-| 程序设计范式 | 主要应用 | 解决的问题 |
-| :--- | :--- | :--- |
-| 过程式编程 | [战斗结算](core/battle/Battle.cpp)按规则依次检查操作、执行效果、检查胜负；[回放器](test/ReplayTest.cpp)逐行解析并核对指令。 | 把有先后依赖的步骤和提前终止条件集中在调用流程中。 |
-| 面向对象编程 | 通过组合划分冒险、角色和战斗的生命周期，通过虚接口替换职业行为及会话实现。 | 复用公共规则，同时保留职业和运行模式之间的差异。 |
-| 泛型编程 | 数据加载、场景切换与容器遍历共用模板或泛型算法。 | 由类型决定具体操作，避免为每种数据和场景重复实现控制流程。 |
-| 部分函数式编程思想 | 将效果处理函数、状态回调和数据转换函数作为参数传递、保存或调用。 | 调用方可独立于具体行为组织执行流程。战斗仍会修改对象状态。 |
 
 ### 5.2 核心层面向对象设计
 
@@ -252,7 +263,7 @@ flowchart TD
 
 [Battle](core/battle/Battle.h) 按值保存敌人，以 `std::vector<Player*>` 非拥有地引用参战玩家。单机由 `Adventure` 持有玩家，联机由 `Room` 持有玩家，两个入口都可向战斗提供同一种玩家列表。[Player](core/entity/Player.h) 管理牌组及遗物，[CardInstance](core/card/Card.h) 保存效果与可选升级信息。修改某张牌的升级状态无需改写全局卡牌定义。
 
-**规则封装与运行时多态。** [Character](core/entity/Character.h) 为 `Player` 和 `Enemy` 提供生命值、格挡及状态操作。职业类通过 `override` 覆盖有差异的虚函数。例如，[中毒处理函数](core/effect/CharacterEffects.cpp) 通过 `source.getPoisonBonus()` 查询额外层数，[静默猎手](core/player/Silent.cpp) 返回 1；[观者](core/player/Watcher.cpp) 在愤怒姿态下将传入伤害加倍，再调用 `Character::applyDamage()`。这样，伤害结算仍共用基类逻辑，调用方无需逐一判断职业。基类虚析构函数保证通过基类指针销毁派生对象时执行相应的析构过程。
+**规则封装与运行时多态。** [Character](core/entity/Character.h) 为 `Player` 和 `Enemy` 提供生命值、格挡及状态操作。职业类通过 `override` 覆盖有差异的虚函数。例如，静默猎手覆盖 `getPoisonBonus()`，观者在 `applyDamage()` 中处理姿态修正后再调用基类实现（见第 4.3 节）。这样，伤害结算仍共用基类逻辑，调用方无需逐一判断职业。基类虚析构函数保证通过基类指针销毁派生对象时执行相应的析构过程。
 
 ### 5.3 Effect 统一行为抽象
 
@@ -443,16 +454,7 @@ virtual BattleViewModel& getBattleViewModel() = 0;
 
 [LocalGameSession](client/viewmodel/LocalGameSession.h) 先构造 `Adventure`，再让冒险与战斗两个 ViewModel 引用同一对象。[RemoteGameSession](client/viewmodel/RemoteGameSession.h) 持有 WebSocket 通信对象和远端战斗 ViewModel。场景通过会话的虚函数取得基类引用，再由战斗接口的虚函数分派至本地结算或网络发送。返回引用不会复制战斗状态的管理对象，其有效期受会话限制。
 
-[GameContext.h](client/viewmodel/GameContext.h) 以 `std::unique_ptr<GameSession>` 独占当前会话。`startRemoteGame()` 先在局部创建远端会话，连接步骤成功后才移交所有权。
-
-```cpp
-if (!remoteSession->connect(wsURL, token)) {
-    return false;
-}
-session = std::move(remoteSession);
-```
-
-失败返回时局部智能指针自动释放对象；退出游戏时 `session.reset()` 通过虚析构函数释放具体会话。`GameContext` 和 `LocalGameSession` 用 `= delete` 禁止拷贝构造和拷贝赋值，避免复制管理对象后内部引用仍指向原会话。需要模式专属操作时，`GameContext::update()` 利用 RTTI 和指针形式的 `dynamic_cast` 识别远端会话，转换失败即跳过更新。
+[GameContext](client/viewmodel/GameContext.h) 管理当前会话，退出游戏时释放会话及其持有的对象。会话所有权的转移见第 6.6 节。
 
 ### 5.6 MVVM 状态更新机制（单机与联机）
 
@@ -574,17 +576,6 @@ sequenceDiagram
 
 > **图与源码的差异（待确认）：** 图中发送端标为入队，当前 `NetworkClient::send()` 直接返回 `ws->send(message)` 的结果，仅接收侧显式缓存消息。图中轮询由路由器进入 `GameContext`，当前调度器每 0.05 秒调用一次 `RoomDiscoveryViewModel::pollRemote()`，再由它调用 `context.update()`。
 
-**线程与异常处理。** [NetworkClient.cpp](client/network/NetworkClient.cpp) 在接收线程写入消息，在轮询时批量取走消息。`getMessage()` 的关键操作如下。
-
-```cpp
-std::lock_guard<std::mutex> lock(mut);
-auto result = std::move(messages);
-messages.clear();
-return result;
-```
-
-锁对象利用 RAII 在离开作用域时自动解锁，消息解析在锁外完成。析构时 `disconnect()` 关闭连接并等待接收线程结束。HTTP 请求失败或响应正文无法解析时，`post()` 返回空的 `std::optional`；远端会话捕获 JSON 异常或非法房间状态引发的 `std::invalid_argument` 后断开连接。
-
 ### 5.7 服务端架构
 
 ```mermaid
@@ -646,7 +637,7 @@ flowchart TD
 | [Room](server/room/Room.cpp) | 持有玩家和战斗实例。第二名玩家加入后加载编号为 4 的首领遭遇，将用户 ID 转换为战斗中的玩家下标后调用核心接口。 |
 | [UserRepository](server/database/UserRepository.cpp) 与 [Database](server/database/Database.cpp) | 封装用户和令牌的数据库访问。房间与战斗留在服务端进程内存中，重启后无法通过用户表还原战局。 |
 
-### 5.8 数据驱动与泛型编程
+### 5.8 数据驱动设计
 
 ```mermaid
 flowchart LR
@@ -683,6 +674,36 @@ flowchart LR
     end
 ```
 
+**静态定义与运行时实例。** [GameDatabase](core/data/GameDatabase.cpp) 从 [JSON 配置目录](assets/data/) 读取卡牌、敌人、玩家、遗物、事件、地图和遭遇七类数据。每个文件中的数组按对应的 [Definition 类型](core/data/)反序列化，再以整数 ID 存入各自的索引表。同类定义出现重复 ID 时，后项会覆盖前项。加载流程的模板实现见第 6.3 节。
+
+以卡牌为例，[CardInstance](core/card/Card.cpp) 从 `CardDefinition` 读取费用等初始属性，依次将效果定义构造成 `Effect`，并根据 `effect_index` 判断是否存在升级方案。升级时只修改该实例指定效果的数值、名称、描述和升级标记。同一 ID 的两张牌可以分别处于已升级和未升级状态。调整现有效果的基础数值只需修改配置，新增效果行为仍需按第 5.3 节扩展实现。
+
+## 6. 程序设计范式与 C++ 语言特性
+
+| C++ 语言或标准库特性 | 源码中的应用 | 解决的设计问题 |
+| :--- | :--- | :--- |
+| 函数分解、条件分支与提前返回 | `Battle::endTurn()` 分阶段推进回合。 | 避免玩家尚未全部结束回合或胜负已定时继续执行后续阶段。 |
+| 组合、继承与虚函数 | 具体会话持有的战斗 ViewModel 通过基类引用提供给场景。 | 单机和联机共享出牌接口，分别处理本地结算与远端请求。 |
+| 函数模板与成员函数模板 | `loadData<DefinitionType>()`、`showScene<T>()` | 将类型差异与固定的加载、切换步骤分离。 |
+| 函数对象与 Lambda | `Effect` 保存处理函数，`ObservableViewModel` 保存通知回调。 | 调用方无需依赖具体效果实现或界面类。 |
+| STL 容器、迭代器与算法 | `std::transform` 将牌组元素转换为 `CardState`。 | 集中定义对象到界面数据的映射，避免场景重复遍历牌组。 |
+| 智能指针、移动语义与 RAII | `std::unique_ptr` 管理会话，`std::lock_guard` 管理消息队列的锁。 | 明确资源的持有者和释放时机，覆盖提前返回路径。 |
+| 可选值、变体与异常处理 | `std::optional` 表示结果缺失，`std::variant` 区分职业状态，远端会话捕获解析异常。 | 区分合法的不同状态、无返回值和无效的网络消息。 |
+
+### 6.1 过程式编程与流程控制
+
+[Battle::endTurn()](core/battle/Battle.cpp) 先检查战斗是否仍在进行，再检查玩家的存活状态、结束标记和待弃牌数。若仍有存活队友未结束回合，函数设置当前玩家的结束标记后返回成功。只有最后一名存活玩家结束回合才依次调用 `enemyTurn()`、`roundEnd()` 和 `roundBegin()`。前两个阶段结束后均检查胜负，使第 4.3 节中的结算顺序可以直接从调用流程追踪。
+
+[回放器](test/ReplayTest.cpp) 同样按顺序处理输入，利用 `pendingResult` 记录上一条战斗指令是否仍需核对结果，避免把一条操作的预期值误用于下一条操作。
+
+### 6.2 面向对象编程与运行时多态
+
+组合决定对象由谁管理，虚接口决定调用哪一种实现。第 5.2 节中的 `Battle` 只引用玩家，因而能同时服务于 `Adventure` 和 `Room`。玩家的牌组由 `Player` 封装，外部通过 `getMasterDeck() const` 取得常量引用，读取牌组无需复制，也不能通过该引用修改牌组。
+
+[本地](client/viewmodel/LocalBattleViewModel.h)和[远端](client/viewmodel/RemoteBattleViewModel.h)战斗 ViewModel 用 `override` 实现同一组纯虚函数，签名不匹配时编译器可直接报错。场景经 `GameSession::getBattleViewModel()` 取得基类引用后，调用 `playCard()` 时由对象的实际类型选择实现。需要访问模式专属接口时，`GameContext::update()` 利用 RTTI 和指针形式的 `dynamic_cast` 识别远端会话，转换失败即跳过更新。
+
+### 6.3 泛型编程与模板复用
+
 **统一加载七类定义。** [GameDatabase.cpp](core/data/GameDatabase.cpp) 在文件作用域定义 `loadData<DefinitionType>()` 函数模板。构造函数传入文件路径、数组键名和目标容器，编译器由 `std::unordered_map<int, DefinitionType>` 推导元素类型。七类定义共用以下循环。
 
 ```cpp
@@ -691,9 +712,17 @@ for (auto item : data.at(key)) {
 }
 ```
 
-卡牌、敌人、玩家、遗物、事件、地图和遭遇的字段差异由[各自的定义类型](core/data/)处理。查询函数如 `getCardDefinition(int id) const` 返回常量引用，供运行时对象读取初始值，避免复制整份定义。加载时同一 ID 的后项会覆盖前项，维护配置时应检查 ID 唯一性。
+模板将文件读取、数组遍历和 ID 索引集中在一处，具体字段的转换交给 `item.get<DefinitionType>()`。查询接口 `getCardDefinition(int id) const` 返回常量引用，使多个实例能读取同一份静态定义。
 
 **复用场景切换流程。** [SceneRouter::showScene<T>()](client/gui/SceneRouter.cpp) 是成员函数模板。若 `dynamic_cast<T*>(current)` 成功，则直接刷新当前场景；否则调用 `T::create()`、`bind()` 和 `refresh()`，再根据是否已有场景选择首次运行或替换。场景类型在编译时确定，当前场景能否复用在运行时判断。
+
+### 6.4 函数式编程思想与回调
+
+第 5.3 节的 `Effect` 和第 5.6 节的 `ObservableViewModel` 都将函数作为值保存，但绑定时机不同。前者在构造时按效果类型查表，后者通过 `setOnChange(std::function<void()> callback)` 接收路由器传入的函数对象。路由器传入 `[this]() { run(); }`，ViewModel 只需在状态改变时调用它。回调捕获的是路由器指针，调用时路由器必须仍然有效。
+
+这两处利用了函数可传递、保存和延后调用的特性。战斗效果会改变角色状态，回调也会触发场景刷新，项目只在行为组织和数据转换中采用部分函数式编程思想。
+
+### 6.5 STL 容器、泛型算法与 Lambda 表达式
 
 **从游戏对象生成界面状态。** [AdventureViewModel::getDeck()](client/viewmodel/AdventureViewModel.h) 将转换函数传给 `std::transform`，以迭代器指定输入范围，通过 `std::back_inserter` 逐项追加结果。
 
@@ -710,9 +739,39 @@ std::transform(
 
 泛型 Lambda 以常量引用读取牌组元素。转换地图时，`[current, &available]` 按值保存当前节点编号，按引用读取本次遍历的可达集合，用 `std::find` 判断节点能否选择；转换奖励时，`[this]` 使函数能通过成员 `database` 将卡牌 ID 转为展示数据。上述转换均在调用期间完成，界面无需自行遍历核心对象。
 
-## 6. 项目构建与软件交付
+### 6.6 现代 C++ 资源管理与拷贝控制
 
-### 6.1 构建步骤
+**会话所有权。** [GameContext.h](client/viewmodel/GameContext.h) 以 `std::unique_ptr<GameSession>` 独占当前会话。`startRemoteGame()` 先在局部创建远端会话，连接步骤成功后才移交所有权。
+
+```cpp
+if (!remoteSession->connect(wsURL, token)) {
+    return false;
+}
+session = std::move(remoteSession);
+```
+
+失败返回时局部智能指针自动释放对象；退出游戏时 `session.reset()` 通过虚析构函数释放具体会话。`GameContext` 和 `LocalGameSession` 用 `= delete` 禁止拷贝构造和拷贝赋值，避免复制管理对象后内部引用仍指向原会话。
+
+**互斥锁与线程生命周期。** [NetworkClient.cpp](client/network/NetworkClient.cpp) 在接收线程写入消息，在轮询时批量取走消息。`getMessage()` 的关键操作如下。
+
+```cpp
+std::lock_guard<std::mutex> lock(mut);
+auto result = std::move(messages);
+messages.clear();
+return result;
+```
+
+锁对象利用 RAII 在离开作用域时自动解锁，消息解析在锁外完成。析构时 `disconnect()` 关闭连接并等待接收线程结束。
+
+### 6.7 状态表示与异常处理
+
+当某项数据可以缺失时，`std::optional` 允许调用方显式检查其存在性。例如 [Mage::generateMark()](core/player/Mage.cpp) 在印记队列未满时返回 `std::nullopt`，队列已满时返回被挤出的最早印记，调用方据此决定是否结算溢出效果。第 5.4 节中的 `std::variant` 则用于表示互斥的职业状态，访问前需区分具体类型。
+
+[NetworkClient::post()](client/network/NetworkClient.cpp) 在请求失败或捕获响应正文的 JSON 解析异常后返回 `std::nullopt`，调用方可据此提示连接失败。[RemoteGameSession::update()](client/viewmodel/RemoteGameSession.cpp) 在处理连续的状态消息时捕获 `nlohmann::json::exception` 和 `std::invalid_argument`，例如收到未知房间状态时会记录错误、断开连接并停止本批消息的处理。
+
+## 7. 项目构建与软件交付
+
+### 7.1 构建步骤
 
 顶层 [CMakeLists.txt](CMakeLists.txt) 分别通过 `BUILD_CLIENT`、`BUILD_SERVER`、`BUILD_CLI` 和 `BUILD_TESTS` 控制目标。[CMakePresets.json](CMakePresets.json) 指定生成器、工具链和目标架构，[vcpkg.json](vcpkg.json) 声明依赖。顶层工程要求 CMake 3.20，读取版本 3 的预设文件需 CMake 3.21 或更高版本。
 
@@ -727,7 +786,7 @@ cmake --build build/macos --target game_cli game_test
 
 构建图形客户端还需准备 Cocos2d-x 预编译依赖，可使用 [Python 3 下载脚本](scripts/download-deps-py3.py)，并根据目标平台核对[引擎补丁](patches/cocos2d-x/)。Windows 需使用面向 x86 的 MSVC 开发环境及 vcpkg 的 `bootstrap-vcpkg.bat`。不同预设的构建目录相互独立。
 
-### 6.2 平台适配与分发
+### 7.2 平台适配与分发
 
 | 平台与预设 | 构建或打包入口 | 本地交付物核查 |
 | :--- | :--- | :--- |
@@ -739,15 +798,15 @@ cmake --build build/macos --target game_cli game_test
 
 表中产物以开发目录为核查范围。文件存在仅能说明已有相应格式的产物，各平台安装、运行及跨端联机结果需结合发布版本和设备记录确认。
 
-### 6.3 公网服务接入
+### 7.3 公网服务接入
 
 [客户端配置](client/viewmodel/GameContext.h) 使用第 3.4 节所列 HTTPS 和 WSS 地址，[网络层](client/network/NetworkClient.cpp) 为两种连接配置 CA 证书包 `assets/certs/cacert.pem`。该文件在本地存在，但受 `.gitignore` 的 `*.pem` 规则排除，打包前需确认已随资源提供。服务端监听 `127.0.0.1:8080`。按既有部署说明，Nginx 负责公网 TLS 接入及 WebSocket 转发。线上代理配置、证书有效性与当前服务可达性需在部署环境核实。
 
 工作流压缩包仅包含服务端可执行文件。部署时还需保证运行目录能读取 `assets/data/`，并具备创建或更新 `test.db` 和写入日志的权限。工作流未包含自动部署步骤。
 
-## 7. 软件测试与质量保障
+## 8. 软件测试与质量保障
 
-### 7.1 测试范围与记录
+### 8.1 测试范围与记录
 
 ```mermaid
 flowchart TD
@@ -783,7 +842,7 @@ flowchart TD
 
 表中胜负取自日志终局断言，不能据此判断测试是否通过。AI 归档说明另列出 8 局未收录记录和 9 处经人工复核修正的预期值。修正时保留了操作序列。只有为该目录单独注册测试并取得通过记录后，才可将相应用例计入自动化回放结果。
 
-### 7.2 确定性回放与复现条件
+### 8.2 确定性回放与复现条件
 
 回放器先读取种子和角色编号，在创建数据库与冒险前重新设置 [随机数引擎](core/utils/Random.h)。以 [test001.txt](test/replay/test001.txt) 开头为例。
 
@@ -801,7 +860,7 @@ play 0 0
 
 **历史日志的兼容性待确认。** 人工日志提交 `453adc9`、`a84b037` 早于随机地图改动 `ffcfe1b`。当前回放器使用双参数构造，按 [Adventure.h](core/adventure/Adventure.h) 的默认值启用随机地图。新生成的节点编号和洗牌前的引擎状态均可能与录制时不同。即使采用相同 MSVC 环境，也需先核对录制版本和地图模式。
 
-### 7.3 复核方法
+### 8.3 复核方法
 
 在仓库根目录使用 x86 MSVC 开发环境，完成 vcpkg 初始化后，可仅构建回放目标。先列出用例，再运行人工回放并保留输出。
 
@@ -814,13 +873,13 @@ ctest --test-dir build/windows -R ManualReplay --output-on-failure --no-tests=er
 
 本报告对两组文件的编号、种子与职业字段、终局记录进行了静态核对，未在原 MSVC 环境重跑。单机回放未覆盖 GUI 拖放、网络断线及跨平台安装。联机验收应分别记录有效出牌、请求被拒、单方重连和双方离线后的界面与房间状态。
 
-## 8. 团队协作与开发过程
+## 9. 团队协作与开发过程
 
 团队以[游戏策划案](docs/game-design.md)约定角色、卡牌、事件及联机规则，以核心接口和界面状态结构衔接规则实现与场景开发。[协作规范](CONTRIBUTING.md)约定分支开发、提交和合并请求流程，具体职责见第 2 章。
 
 从合并记录可追踪功能的演进。PR #58、#59 分批引入人工回放日志；PR #89 引入房间发现界面与相关逻辑，PR #91 修正联机战斗和退出房间问题；PR #93 单独归档 AI 对局，PR #94 补充重连提示及全员离线后的房间清理。功能变更和测试资料分别提交，便于按版本追溯规则与日志之间的差异。
 
-## 9. AI 辅助开发说明
+## 10. AI 辅助开发说明
 
 以下按[仓库 AI 使用记录](docs/ai-records/)、源码注释及回放归档区分生成内容、人工决策与验证范围。
 
@@ -829,11 +888,11 @@ ctest --test-dir build/windows -R ManualReplay --output-on-failure --no-tests=er
 | 游戏策划 | Kimi 起草策划案、绘制第一章地图示意图，协助修订职业、敌人、遗物和事件；Antigravity（Gemini）核查规则矛盾。 | 团队评审后调整为五层冒险和双人直接挑战首领，逐节核对策划内容。策划图与本报告中由人工设计、核对的系统架构图用途不同。见 AI-003、005 至 008。 |
 | 构建与工具 | ChatGPT 辅助生成 CMake、vcpkg 配置并移植依赖下载脚本。 | 团队按平台调整构建配置。[AI-001](docs/ai-records/001-cmake-vcpkg.md) 与 [AI-002](docs/ai-records/002-python3-migration.md) 记录了 macOS 联合构建及依赖下载验证。 |
 | 卡面资源 | ChatGPT 根据卡牌设定与参考素材生成牌面插图。 | [AI-004](docs/ai-records/004-card%20face-assets.md) 记录了 PNG 保存情况，实际显示效果当时尚待验证。当前目录为 [card_face](assets/card_face/)。 |
-| 客户端与测试代码 | 源码注释标明 ChatGPT 生成了部分登录与登出逻辑、远端消息处理及初版回放测试。 | [GameContext.h](client/viewmodel/GameContext.h) 和 [RemoteGameSession.cpp](client/viewmodel/RemoteGameSession.cpp) 注明相关代码经人工核验后采用。回放测试的执行结果按第 7 章单独核实。 |
+| 客户端与测试代码 | 源码注释标明 ChatGPT 生成了部分登录与登出逻辑、远端消息处理及初版回放测试。 | [GameContext.h](client/viewmodel/GameContext.h) 和 [RemoteGameSession.cpp](client/viewmodel/RemoteGameSession.cpp) 注明相关代码经人工核验后采用。回放测试的执行结果按第 8 章单独核实。 |
 | 探索性测试 | DeepSeek-Flash-1017 通过 CLI 进行单人冒险并给出预期值。 | 人工复核疑点，修正错误预期，保留原记录来源与修正对照。 |
-| 技术报告 | Codex 辅助整理第 4 至 11 章，按原文嵌入 Mermaid 图并静态核对源码与日志。 | 前三章沿用原稿，目标架构与当前实现的差异、交付凭据和测试结果仍需团队复核。 |
+| 技术报告 | Codex 辅助整理第 4 至 12 章，按原文嵌入 Mermaid 图并静态核对源码与日志。 | 前三章沿用原稿，目标架构与当前实现的差异、交付凭据和测试结果仍需团队复核。 |
 
-## 10. 项目总结与不足
+## 11. 项目总结与不足
 
 项目将战斗结算集中在核心层，以会话和战斗 ViewModel 隔离本地调用与远程请求。两种模式复用了战斗规则和界面，同时保留各自的状态来源。接入联机模式后，同一出牌接口的成功返回具有不同含义，界面必须区分本地结算完成、网络发送成功和服务端确认。
 
@@ -843,16 +902,16 @@ ctest --test-dir build/windows -R ManualReplay --output-on-failure --no-tests=er
 2. **补全回放环境信息。** 在日志中记录规则版本、配置版本、地图模式及标准库版本，分组维护历史用例与随机地图用例。面向玩家的复盘仍需单独设计入口和操作展示。
 3. **完善交付验证。** 保存各平台安装、启动、跨端联机及内存检查记录。当前重连依赖服务端内存中的房间，若需支持进程重启后恢复，还需保存战局快照并验证恢复一致性。
 
-## 11. 参考资料与资源声明
+## 12. 参考资料与资源声明
 
-### 11.1 设计与技术资料
+### 12.1 设计与技术资料
 
 - 玩法参考 [Slay the Spire（杀戮尖塔）](https://www.megacrit.com/)，项目规则演进见[游戏策划案](docs/game-design.md)。本文按当前源码说明已实现功能。
 - 构建与引擎资料见 [Cocos2d-x](https://github.com/cocos2d/cocos2d-x)、[CMake Presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html) 和 [vcpkg](https://learn.microsoft.com/vcpkg/)。
 - 数据、通信及测试资料见 [nlohmann/json](https://json.nlohmann.me/)、[cpp-httplib](https://github.com/yhirose/cpp-httplib)、[SQLiteCpp](https://github.com/SRombauts/SQLiteCpp) 和 [GoogleTest 参数化测试](https://google.github.io/googletest/advanced.html#value-parameterized-tests)。
 
-### 11.2 资源来源与授权范围
+### 12.2 资源来源与授权范围
 
-[角色与敌人素材](assets/player_and_enemy/README.md)附有[许可文本](assets/player_and_enemy/LICENSE.txt)。[按钮素材](assets/UI/button/License.txt)、[像素背景](assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)和[奇幻背景](assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)也分别附有 CC0 说明。上述声明限于对应素材包。AI 辅助生成的卡面见第 9 章。
+[角色与敌人素材](assets/player_and_enemy/README.md)附有[许可文本](assets/player_and_enemy/LICENSE.txt)。[按钮素材](assets/UI/button/License.txt)、[像素背景](assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)和[奇幻背景](assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)也分别附有 CC0 说明。上述声明限于对应素材包。AI 辅助生成的卡面见第 10 章。
 
 音乐、音效及其他未逐项匹配许可文件的素材，仍需核对作者、原始来源、署名要求和再分发条件。第三方库及引擎补丁涉及的原始代码遵循各自许可，发布时需一并核查随包声明。
