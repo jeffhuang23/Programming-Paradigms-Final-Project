@@ -5,6 +5,7 @@ flowchart TD
 
     LGS[LocalGameSession] -.->|Inherits| GS
     RGS[RemoteGameSession] -.->|Inherits| GS
+    RGS -.->|Inherits| OO[ObservableObject]
 
     LGS -->|Composition| A[Adventure]
     LGS -->|Composition| AVM[AdventureViewModel]

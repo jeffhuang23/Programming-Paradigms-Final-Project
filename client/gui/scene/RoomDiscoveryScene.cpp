@@ -5,12 +5,82 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <string>
 #include <vector>
 
 #include "gui/component/AdventureUIHelper.h"
 
 namespace game::client {
+
+namespace {
+
+std::string trimCopy(const std::string& input) {
+    std::size_t start = 0;
+    while (start < input.size() && std::isspace(static_cast<unsigned char>(input[start]))) {
+        ++start;
+    }
+    std::size_t end = input.size();
+    while (end > start && std::isspace(static_cast<unsigned char>(input[end - 1]))) {
+        --end;
+    }
+    return input.substr(start, end - start);
+}
+
+} // namespace
+
+bool RoomDiscoveryScene::refreshRooms(bool silent) {
+    roomsLoaded = true;
+    auto fetched = context->getRooms();
+    if (!context->getErrorMessage().empty()) {
+        if (!silent) {
+            statusLabel->setString(context->getErrorMessage());
+        }
+        return false;
+    }
+    const bool changed = rooms != fetched;
+    rooms = std::move(fetched);
+    if (std::find(rooms.begin(), rooms.end(), selectedRoomID) == rooms.end()) {
+        selectedRoomID.clear();
+    }
+    if (!silent) {
+        statusLabel->setString(rooms.empty()
+            ? "当前暂无等待中的房间，你可以创建一个新房间"
+            : "已刷新：发现 " + std::to_string(rooms.size()) + " 个可加入房间");
+    }
+    return changed;
+}
+
+void RoomDiscoveryScene::setFilterKeyword(const std::string& keyword) {
+    const auto trimmed = trimCopy(keyword);
+    if (filterKeyword != trimmed) {
+        filterKeyword = trimmed;
+        rebuildRoomList();
+    }
+}
+
+RemoteGameSession* RoomDiscoveryScene::ensureRemoteSession() {
+    if (!context->isLoggedIn()) {
+        statusLabel->setString("游客模式无法使用联机房间，请返回登录页面登录账号");
+        return nullptr;
+    }
+    auto* remote = scene->ensureRemoteSession();
+    if (!remote) {
+        statusLabel->setString("连接联机服务器失败，请稍后重试");
+    }
+    return remote;
+}
+
+void RoomDiscoveryScene::joinRoom(const std::string& roomID) {
+    const auto target = trimCopy(roomID);
+    if (target.empty()) {
+        ui_helper::showToast(this, "请输入或选择一个房间号");
+        return;
+    }
+    if (auto* remote = ensureRemoteSession()) {
+        remote->joinRoom(target, selectedCharacterID);
+    }
+}
 
 bool RoomDiscoveryScene::init() {
     if (!BaseScene::init()) {
@@ -57,8 +127,8 @@ bool RoomDiscoveryScene::init() {
         cocos2d::Color4F(0.56f, 0.78f, 0.98f, 0.95f),
         17.0f,
         [this]() {
-            if (scene != nullptr) {
-                scene->getRoomDiscoveryViewModel().refreshRooms();
+            if (refreshRooms()) {
+                rebuildRoomList();
             }
         }
     );
@@ -128,9 +198,9 @@ bool RoomDiscoveryScene::init() {
         cocos2d::Color4F(0.55f, 0.72f, 0.92f, 0.95f),
         16.0f,
         [this]() {
-            if (scene != nullptr && searchBox != nullptr) {
+            if (searchBox != nullptr) {
                 const char* txt = searchBox->getText();
-                scene->getRoomDiscoveryViewModel().setFilterKeyword(txt != nullptr ? txt : "");
+                setFilterKeyword(txt != nullptr ? txt : "");
             }
         }
     );
@@ -147,9 +217,7 @@ bool RoomDiscoveryScene::init() {
             if (searchBox != nullptr) {
                 searchBox->setText("");
             }
-            if (scene != nullptr) {
-                scene->getRoomDiscoveryViewModel().setFilterKeyword("");
-            }
+            setFilterKeyword("");
         }
     );
     clearBtn->setPosition(cocos2d::Vec2(leftX + 554.0f, searchY));
@@ -162,15 +230,9 @@ bool RoomDiscoveryScene::init() {
         cocos2d::Color4F(0.50f, 0.85f, 0.58f, 0.95f),
         16.0f,
         [this]() {
-            if (scene != nullptr && searchBox != nullptr) {
+            if (searchBox != nullptr) {
                 const char* txt = searchBox->getText();
-                const std::string roomId = txt != nullptr ? txt : "";
-                if (!roomId.empty()) {
-                    scene->joinRemoteRoom(roomId);
-                }
-                else {
-                    ui_helper::showToast(this, "请先在输入框中填写房间号");
-                }
+                joinRoom(txt != nullptr ? txt : "");
             }
         }
     );
@@ -211,10 +273,15 @@ void RoomDiscoveryScene::rebuildRoomList() {
     }
     roomListContainer->removeAllChildren();
 
-    const auto& vm = scene->getRoomDiscoveryViewModel();
-    const std::vector<std::string> filtered = vm.getFilteredRooms();
-    const std::string selectedRoom = vm.getSelectedRoomID();
-    const bool inWaitingRoom = (vm.getCurrentRoomStatus() == RoomStatus::WAITING);
+    std::vector<std::string> filtered;
+    for (const auto& room : rooms) {
+        if (room.find(filterKeyword) != std::string::npos) {
+            filtered.push_back(room);
+        }
+    }
+    const auto* remote = context->getRemoteSession();
+    const bool canJoin = !remote || (remote->getRoomID().empty() &&
+        remote->getRoomOperation() == RoomOperation::NONE);
 
     const float listX = 44.0f;
     const float listY = 74.0f;
@@ -231,7 +298,7 @@ void RoomDiscoveryScene::rebuildRoomList() {
     roomListContainer->addChild(listBg, 0);
 
     if (filtered.empty()) {
-        const std::string emptyMsg = vm.getRooms().empty()
+        const std::string emptyMsg = rooms.empty()
             ? "暂无等待中的联机房间\n\n点击右上角「刷新房间」，或在右侧选择角色后点击「创建房间」"
             : "没有匹配当前筛选条件的房间";
         auto* emptyLbl = cocos2d::Label::createWithSystemFont(emptyMsg, ui_helper::defaultFont(), 18.0f);
@@ -263,7 +330,7 @@ void RoomDiscoveryScene::rebuildRoomList() {
 
     for (std::size_t i = 0; i < filtered.size(); ++i) {
         const std::string& roomId = filtered[i];
-        const bool isSelected = (roomId == selectedRoom);
+        const bool isSelected = (roomId == selectedRoomID);
         const float rowY = contentH - 10.0f - (static_cast<float>(i) + 0.5f) * rowH - static_cast<float>(i) * rowGap;
 
         auto* row = cocos2d::ui::Layout::create();
@@ -296,11 +363,14 @@ void RoomDiscoveryScene::rebuildRoomList() {
         row->addTouchEventListener([this, roomId](cocos2d::Ref*, cocos2d::ui::Widget::TouchEventType type) {
             if (type == cocos2d::ui::Widget::TouchEventType::ENDED && scene != nullptr) {
                 ui_helper::playClickSound();
-                scene->getRoomDiscoveryViewModel().selectRoom(roomId);
+                if (selectedRoomID != roomId) {
+                    selectedRoomID = roomId;
+                    rebuildRoomList();
+                }
             }
         });
 
-        if (!inWaitingRoom) {
+        if (canJoin) {
             auto* joinBtn = ui_helper::createButton(
                 "加入房间",
                 cocos2d::Size(116.0f, 40.0f),
@@ -309,7 +379,7 @@ void RoomDiscoveryScene::rebuildRoomList() {
                 16.0f,
                 [this, roomId]() {
                     if (scene != nullptr) {
-                        scene->joinRemoteRoom(roomId);
+                        joinRoom(roomId);
                     }
                 }
             );
@@ -351,9 +421,9 @@ void RoomDiscoveryScene::rebuildRightPanel() {
     const float panelY = 26.0f;
     const float panelH = 588.0f;
 
-    const auto& vm = scene->getRoomDiscoveryViewModel();
-    const int selectedCharID = vm.getSelectedCharacterID();
-    const bool inWaitingRoom = (vm.getCurrentRoomStatus() == RoomStatus::WAITING);
+    const auto* remote = context->getRemoteSession();
+    const bool inWaitingRoom = remote && remote->getRoomStatus() == RoomStatus::WAITING;
+    const bool busy = remote && remote->getRoomOperation() != RoomOperation::NONE;
 
     auto* headerLbl = cocos2d::Label::createWithSystemFont("选择出战角色", ui_helper::defaultFont(), 22.0f);
     headerLbl->setColor(cocos2d::Color3B(245, 220, 155));
@@ -372,7 +442,7 @@ void RoomDiscoveryScene::rebuildRightPanel() {
     for (std::size_t i = 0; i < playerIDs.size(); ++i) {
         const int pid = playerIDs[i];
         const auto& pDef = db.getPlayerDefinition(pid);
-        const bool isSelected = (pid == selectedCharID);
+        const bool isSelected = (pid == selectedCharacterID);
         const int col = static_cast<int>(i % 2);
         const int row = static_cast<int>(i / 2);
 
@@ -383,7 +453,7 @@ void RoomDiscoveryScene::rebuildRightPanel() {
         card->setContentSize(cocos2d::Size(cardW, cardH));
         card->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
         card->setPosition(cocos2d::Vec2(cx, cy));
-        card->setTouchEnabled(!inWaitingRoom);
+        card->setTouchEnabled(!inWaitingRoom && !busy);
 
         const cocos2d::Color4F fill = isSelected
             ? cocos2d::Color4F(0.18f, 0.25f, 0.38f, 0.96f)
@@ -422,7 +492,10 @@ void RoomDiscoveryScene::rebuildRightPanel() {
         card->addTouchEventListener([this, pid](cocos2d::Ref*, cocos2d::ui::Widget::TouchEventType type) {
             if (type == cocos2d::ui::Widget::TouchEventType::ENDED && scene != nullptr) {
                 ui_helper::playClickSound();
-                scene->getRoomDiscoveryViewModel().selectCharacter(pid);
+                if (selectedCharacterID != pid) {
+                    selectedCharacterID = pid;
+                    rebuildRightPanel();
+                }
             }
         });
 
@@ -447,7 +520,7 @@ void RoomDiscoveryScene::rebuildRightPanel() {
         rightContentContainer->addChild(waitTitle, 3);
 
         auto* roomLbl = cocos2d::Label::createWithSystemFont(
-            "房间号：" + vm.getCurrentRoomID(),
+            "房间号：" + remote->getRoomID(),
             ui_helper::defaultFont(),
             26.0f
         );
@@ -462,11 +535,12 @@ void RoomDiscoveryScene::rebuildRightPanel() {
             cocos2d::Color4F(0.88f, 0.45f, 0.42f, 0.95f),
             18.0f,
             [this]() {
-                if (scene != nullptr) {
-                    scene->leaveRemoteRoom();
+                if (auto* session = context->getRemoteSession()) {
+                    session->leaveRoom();
                 }
             }
         );
+        leaveBtn->setEnabled(!busy);
         leaveBtn->setPosition(cocos2d::Vec2(rightCx, panelY + 56.0f));
         rightContentContainer->addChild(leaveBtn, 3);
     }
@@ -479,11 +553,12 @@ void RoomDiscoveryScene::rebuildRightPanel() {
             cocos2d::Color4F(0.54f, 0.88f, 0.60f, 0.95f),
             20.0f,
             [this]() {
-                if (scene != nullptr) {
-                    scene->createRemoteRoom();
+                if (auto* session = ensureRemoteSession()) {
+                    session->createRoom(selectedCharacterID);
                 }
             }
         );
+        createBtn->setEnabled(!busy);
         createBtn->setPosition(cocos2d::Vec2(rightCx, panelY + 116.0f));
         rightContentContainer->addChild(createBtn, 3);
 
@@ -494,22 +569,16 @@ void RoomDiscoveryScene::rebuildRightPanel() {
             cocos2d::Color4F(0.56f, 0.78f, 0.98f, 0.95f),
             18.0f,
             [this]() {
-                if (scene != nullptr) {
-                    const std::string target = scene->getRoomDiscoveryViewModel().getSelectedRoomID();
-                    if (target.empty()) {
-                        ui_helper::showToast(this, "请先在左侧列表选择一个房间");
-                        return;
-                    }
-                    scene->joinRemoteRoom(target);
-                }
+                joinRoom(selectedRoomID);
             }
         );
+        joinSelBtn->setEnabled(!busy);
         joinSelBtn->setPosition(cocos2d::Vec2(rightCx, panelY + 54.0f));
         rightContentContainer->addChild(joinSelBtn, 3);
     }
 }
 
-void RoomDiscoveryScene::updateReconnectPromptOverlay() {
+void RoomDiscoveryScene::updateReconnectPromptOverlay(RoomNotice notice) {
     if (reconnectModalOverlay != nullptr) {
         reconnectModalOverlay->removeFromParent();
         reconnectModalOverlay = nullptr;
@@ -517,12 +586,8 @@ void RoomDiscoveryScene::updateReconnectPromptOverlay() {
     if (scene == nullptr) {
         return;
     }
-    auto& vm = scene->getRoomDiscoveryViewModel();
-    const std::string closedNotice = vm.consumeRoomClosedNotice();
-    if (!closedNotice.empty()) {
-        ui_helper::showToast(this, closedNotice);
-    }
-    if (!vm.hasReconnectPrompt()) {
+    const auto* remote = context->getRemoteSession();
+    if (!remote || remote->getRoomOperation() != RoomOperation::AWAITING_RECONNECT) {
         return;
     }
 
@@ -560,9 +625,11 @@ void RoomDiscoveryScene::updateReconnectPromptOverlay() {
     titleLbl->setPosition(cx, cy + 84.0f);
     overlay->addChild(titleLbl, 2);
 
+    const bool retry = notice == RoomNotice::LEAVE_UNCONFIRMED || notice == RoomNotice::SEND_FAILED;
     const std::string bodyText =
-        "房间号：" + vm.getReconnectPromptRoomID() +
-        "\n是否返回暂停的对局继续游戏？\n选择「否」将退出原房间，之后可自由加入或创建其他房间。";
+        "房间号：" + remote->getRoomID() +
+        (retry ? "\n上次退房未获确认，请重新选择。" : "\n是否返回原房间继续游戏？") +
+        "\n选择「否」将请求退出原房间。";
     auto* bodyLbl = cocos2d::Label::createWithSystemFont(
         bodyText,
         ui_helper::defaultFont(),
@@ -582,8 +649,8 @@ void RoomDiscoveryScene::updateReconnectPromptOverlay() {
         cocos2d::Color4F(0.54f, 0.88f, 0.60f, 0.95f),
         18.0f,
         [this]() {
-            if (scene != nullptr) {
-                scene->acceptReconnect();
+            if (auto* session = context->getRemoteSession()) {
+                session->acceptReconnect();
             }
         }
     );
@@ -597,8 +664,8 @@ void RoomDiscoveryScene::updateReconnectPromptOverlay() {
         cocos2d::Color4F(0.86f, 0.45f, 0.42f, 0.95f),
         18.0f,
         [this]() {
-            if (scene != nullptr) {
-                scene->declineReconnect();
+            if (auto* session = context->getRemoteSession()) {
+                session->declineReconnect();
             }
         }
     );
@@ -612,8 +679,8 @@ void RoomDiscoveryScene::onEnter() {
 }
 
 void RoomDiscoveryScene::onExit() {
-    if (scene != nullptr) {
-        const auto status = scene->getRoomDiscoveryViewModel().getCurrentRoomStatus();
+    if (auto* remote = context->getRemoteSession()) {
+        const auto status = remote->getRoomStatus();
         if (status == RoomStatus::PLAYING || status == RoomStatus::PAUSED) {
             ui_helper::stopMenuMusic();
         }
@@ -621,18 +688,85 @@ void RoomDiscoveryScene::onExit() {
     BaseScene::onExit();
 }
 
-void RoomDiscoveryScene::refresh() {
-    if (scene == nullptr) {
-        return;
+void RoomDiscoveryScene::updateRoomMessage(RemoteGameSession& remote, RoomNotice notice) {
+    std::string message;
+    switch (notice) {
+    case RoomNotice::WAITING:
+        message = "已进入房间 " + remote.getRoomID() + "，等待队友加入...";
+        break;
+    case RoomNotice::LEFT:
+        message = "已离开房间";
+        break;
+    case RoomNotice::CLOSED:
+        message = "当前房间已关闭";
+        ui_helper::showToast(this, message);
+        break;
+    case RoomNotice::REJECTED:
+        message = "操作被服务器拒绝（房间可能已关闭、已满，或当前账号已在房间中）";
+        break;
+    case RoomNotice::SEND_FAILED:
+        message = "发送房间请求失败，请重试";
+        break;
+    case RoomNotice::REQUEST_TIMEOUT:
+        message = "房间请求超时，未能确认结果，请刷新后重试";
+        break;
+    case RoomNotice::AUTH_TIMEOUT:
+        message = "身份验证超时，请重新连接";
+        break;
+    case RoomNotice::DISCONNECTED:
+        message = "与联机服务器的连接已断开";
+        break;
+    case RoomNotice::LEAVE_UNCONFIRMED:
+        message = "未能确认退出房间，请重试";
+        break;
+    case RoomNotice::NONE:
+        if (remote.isCheckingReconnect() && remote.getRoomOperation() != RoomOperation::NONE) {
+            message = "正在检查是否有可恢复的房间...";
+            break;
+        }
+        switch (remote.getRoomOperation()) {
+        case RoomOperation::CREATING:
+            message = remote.isAuthenticated() ? "正在创建房间..." : "正在验证身份并创建房间...";
+            break;
+        case RoomOperation::JOINING:
+            message = remote.isAuthenticated() ? "正在加入房间..." : "正在验证身份并加入房间...";
+            break;
+        case RoomOperation::AWAITING_RECONNECT:
+            message = "检测到未完成的联机房间 " + remote.getRoomID();
+            break;
+        case RoomOperation::DECLINING_RECONNECT:
+            message = "正在退出原房间...";
+            break;
+        case RoomOperation::LEAVING:
+        case RoomOperation::EXITING:
+            message = "正在退出房间...";
+            break;
+        default:
+            return;
+        }
     }
-    auto& vm = scene->getRoomDiscoveryViewModel();
-    const std::string closedNotice = vm.consumeRoomClosedNotice();
-    if (!closedNotice.empty()) {
-        ui_helper::showToast(this, closedNotice);
+    statusLabel->setString(message);
+}
+
+void RoomDiscoveryScene::refresh() {
+    auto* remote = context->getRemoteSession();
+    const auto notice = remote ? remote->takeRoomNotice() : RoomNotice::NONE;
+    if (!roomsLoaded) {
+        refreshRooms();
+    }
+    else if (notice == RoomNotice::LEFT || notice == RoomNotice::CLOSED ||
+             notice == RoomNotice::REJECTED) {
+        refreshRooms(true);
+    }
+    if (remote) {
+        updateRoomMessage(*remote, notice);
+    }
+    else if (context->isLoggedIn()) {
+        statusLabel->setString("连接联机服务器失败，请稍后重试");
     }
 
     if (accountStatusLabel != nullptr) {
-        if (vm.isLoggedIn()) {
+        if (context->isLoggedIn()) {
             accountStatusLabel->setString("账号状态：已登录（可联机）");
             accountStatusLabel->setColor(cocos2d::Color3B(155, 225, 175));
         }
@@ -642,13 +776,9 @@ void RoomDiscoveryScene::refresh() {
         }
     }
 
-    if (statusLabel != nullptr) {
-        statusLabel->setString(vm.getStatusMessage());
-    }
-
     rebuildRoomList();
     rebuildRightPanel();
-    updateReconnectPromptOverlay();
+    updateReconnectPromptOverlay(notice);
 }
 
 } // namespace game::client

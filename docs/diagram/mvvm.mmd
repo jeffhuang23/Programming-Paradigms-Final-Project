@@ -19,7 +19,17 @@ flowchart TD
     RE -->|Uses| AVM
     RE -->|Uses| BVM
 
-    BVM -.->|Inherits| OVM[ObservableViewModel]
+    RD -->|getRooms| GC[GameContext]
+    RD -->|Room Commands| RS[RemoteGameSession]
+    GC -->|Owns| RS
+    RS -->|Owns| RVM
+    RS -->|Owns| N
+    SR[SceneRouter] -->|update| GC
+    RS -.->|notifyChange| SR
+    SR -->|refresh| BS
+
+    RS -.->|Inherits| OVM[ObservableObject]
+    BVM -.->|Inherits| OVM
     AVM -.->|Inherits| OVM
 
     LVM[LocalBattleViewModel] -.->|Inherits| BVM
@@ -69,6 +79,7 @@ flowchart TD
     end
 
     subgraph Management[Application Management]
+        RS
         GC[GameContext]
         SR[SceneRouter]
     end

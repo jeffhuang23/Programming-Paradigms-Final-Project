@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "ObservableViewModel.h"
+#include "ObservableObject.h"
 #include "adventure/MapNode.h"
 #include "card/Card.h"
 #include "state/EventState.h"
@@ -20,7 +20,7 @@
 #include "state/PlayerState.h"
 
 namespace game::client {
-class AdventureViewModel: public ObservableViewModel {
+class AdventureViewModel: public ObservableObject {
 private:
     core::Adventure& adventure;
     const core::GameDatabase& database;
