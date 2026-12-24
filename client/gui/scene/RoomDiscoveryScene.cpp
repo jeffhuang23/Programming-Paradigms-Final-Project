@@ -1,5 +1,5 @@
 // RoomDiscoveryScene.cpp
-// rebuildRoomList()、rebuildRightPanel()、updateReconnectPromptOverlay() 及 refresh() 衔接逻辑由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
+// 初版 rebuildRoomList()、rebuildRightPanel()、updateReconnectPromptOverlay() 及 refresh() 衔接逻辑由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "gui/scene/RoomDiscoveryScene.h"
 

@@ -9,12 +9,14 @@
 **用户：** `Battle.cpp` 和 `Player.cpp` 的构造函数、getter 还有加减能量这些基础方法我写完了，但后面多段效果、狂暴切换、双人回合推进，以及牌堆洗牌、选牌弃置、随机升级这些逻辑太饶了，琢磨半天没理清楚咋办？
 
 **AI：** 可以这样拆思路：
+
 - `Battle.cpp`：按确定性状态机分层——内层 `executeEffect()` 逐段循环结算并每次检查反应/胜负/目标刷新，最外层公开方法统一调 `finishBattle()` 防重复结算；双人模式用 `playerIsEnd` 数组同步回合推进。
 - `Player.cpp`：把抽牌拆成独立的单张循环处理牌堆抽空与手牌上限；需要玩家选牌弃置时用 `pendingDiscardCount` 做非阻塞状态拆分；无重复随机升级/遗物用“过滤候选集 + `std::shuffle` + `std::min` 截断”，要原地修改卡牌就存指针或下标。
 
 **用户：** 我自己动手写总觉得各种边界会漏，写到一半脑子就乱了……要不你直接帮我把这几个难点函数补上吧？
 
 **AI：** 没问题，已经帮你补全了难点部分的实现：
+
 - `Battle.cpp`：`playCard()`、`executeEffect()`、`enemyTurn()`、`endTurn()` 及 `finishBattle()` 结算边界。
 - `Player.cpp`：`drawCards()`、`discardCards()`/`discardCard()`、`takeCard()`、`randomRelics()`、`upgradeRandomCards()`。
 
@@ -43,6 +45,7 @@
 **用户：** `drawCards(int value)` 拆成一张一张循环抽，看着是挺清楚，可要是抽到一半抽牌堆见底了，或者手牌已经满 10 张了，真不会翻车吗？
 
 **AI：** 不会，这反而是最不容易出错的写法，把“抽 `value` 张”拆成 `value` 次独立的单张抽牌循环：
+
 1. 每次先检查 `drawPile` 是否为空；空了就看 `discardPile`，也空就直接 `break`，非空就 `std::shuffle` 洗牌后全部 `std::move` 进 `drawPile` 并清空弃牌堆。
 2. 从 `drawPile.back()` 以 `O(1)` 取出 1 张。
 3. 判断 `hand.size() < 10`，未满就放进手牌，已满就溢出放进弃牌堆。
@@ -65,31 +68,12 @@
 
 ---
 
-## 2026-12-05 · `test/replay/test026.txt` ~ `test050.txt`
-
-**用户：** 我按文档在 Windows 上用 MSVC 跑 `cmake --preset windows --fresh` 编 `game_cli`，结果直接爆了一堆 `C2001` 语法错，啥情况啊？
-
-**AI：** 这是因为仓库的 `CMakeLists.txt` 没给 MSVC 配置 `/utf-8` 选项，MSVC 默认按 GBK（代码页 936）解析源码，导致 `cli/main.cpp` 里的 UTF-8 中文字符串字面量被截断报错。在配置命令里显式加上 `-DCMAKE_CXX_FLAGS="/utf-8"` 就能正常编译；另外在终端运行 `game_cli.exe` 前先执行 `chcp 65001`，可以避免中文输出乱码。
-
-**用户：** 刚试玩了一把 `game_cli`，打着打着突然冒出来个“小彩蛋”让我输预期值，这是干啥的呀？
-
-**AI：** 这是用来核对 Core 业务逻辑的随机断言检查（实现在 `cli/main.cpp`）：战斗中每次出牌、弃牌或结束回合有 15% 概率触发，事件结算和部分终局状态也会触发，会要求输入当前状态的预期值（如敌人血量、当前能量、手牌数、玩家血量、遗物数、牌组大小、已升级卡牌数等）。输入值和实际值一致时就会输出 `[PASS]`；如果不一致，就可以确认是否真的存在逻辑 Bug 并记录到回放日志里。
-
-**用户：** 作业要求测 25 局，手动打完手都酸了……你能帮我自动跑完不？不过你应该用不着像 Computer Use 那样点屏幕吧？
-
-**AI：** 可以自动完成，而且不需要用 Computer Use。`game_cli.exe` 是纯命令行交互程序，直接通过标准输入输出（`stdin`/`stdout`）就能完成全部操作。我可以写一个 Python 自动化驱动脚本读写子进程输入输出，在脚本里按游戏规则独立算出预期值来回应“小彩蛋”校验；先跑 4 个职业各 1 局的预测试（Pilot）确认交互和校验没问题，再批量跑完 `test026.txt`–`test050.txt`，比屏幕点击更稳定也更快。
-
-**用户：** 对了，刚才跑完我看观者 0 胜 6 败，不会是观者这边写出 Bug 了吧？
-
-**AI：** 不是 Core Bug。25 局总战绩是 **10 胜 15 败**（战士 3 胜 4 败、猎手 4 胜 2 败、法师 3 胜 3 败、观者 0 胜 6 败），全程无崩溃、无断言失败，所有触发的“小彩蛋”数值校验也都符合预期。观者没通关是因为这个职业依赖姿态切换和组合技联动，固定权重的自动化策略比较难打穿关卡，但它的卡牌、姿态和事件结算逻辑本身都是正常的。
-
----
-
 ## 2026-12-05 · `core/` 层46 项边界用例
 
 **用户：** 趁现在还没接 GUI，要不再给 `core/` 来一轮专门的边界排雷？免得到时候界面出问题又猜到底是 GUI 还是 Core 的锅。
 
 **AI：** 已经针对 `core/` 跑了 46 项专项边界用例，结果是 **46 PASSED，0 BUG**，重点覆盖了下面几类高危场景：
+
 1. **待弃牌（`pendingDiscardCount`）防死锁**：手牌数 `≤` 需弃牌数时自动弃完并清零计数；手牌数 `>` 需弃牌数时正确拦截 `playCard()` 与 `endTurn()`，直到弃牌完成才解锁。
 2. **牌堆与消耗（Exhaust）**：`小刀`、`奇迹` 等消耗牌打出后不进弃牌堆，也不污染 `masterDeck`；抽牌堆与弃牌堆都空时 `drawCards(10)` 不会越界或崩溃。
 3. **四职业核心机制**：战士`旋风斩`（X 费在 3 能量和 0 能量下）及`燃血结晶`回血不超 `maxHP`；猎手`幽绿吊坠`首回合多抽、`毒刃`+`催化`翻倍、`无限刀刃`下回合产刀；法师印记上限 3 枚溢出激发最旧印记、回合末被动与`静电释放`受击触发；观者宁静/愤怒姿态切换回能、`旋转打击`随攻击次数递增及愤怒 2 倍伤害。
@@ -118,6 +102,7 @@
 **用户：** 不同目录怎么找到资源、好几个菜单场景共用同一首 BGM 不断掉、还有个既能看又能选牌的滚动牌组弹窗。一般该怎么封装啊？
 
 **AI：** 可以按这三个思路来封装：
+
 - **资源路径**：首次调用时把当前工作目录、`cwd/assets` 以及相对可执行文件回溯的目录都注册进 `FileUtils` 搜索路径，查找时兼容带/不带 `assets/` 前缀。
 - **共享菜单 BGM**：用静态变量保存音频 ID，菜单类场景 `onEnter()` 时先判是否正在播放，没播才启动，直到进地图/战斗再停。
 - **双模式牌组弹窗**：接收 `std::vector<std::pair<int, CardState>>` 保留原始下标，4 列网格按 Cocos 左下角坐标系从 `totalH` 往下排布。
@@ -149,6 +134,7 @@
 **用户：** 联机大厅剩下的动态刷新列表、电脑端滚轮滚动、还有防误点的重连弹窗，我想了好久还是没头绪，这几块怎么弄最稳？
 
 **AI：** 建议这样处理：
+
 - **局部刷新**：把房间列表和右侧操作区拆到独立容器节点里，刷新时只清空重建这两个容器，不动顶部栏和 `EditBox`。
 - **桌面端滚轮**：给 `ScrollView` 额外绑定 `EventListenerMouse`，监听 `onMouseScroll` 并用 `std::clamp` 把偏移量限制在 `[-maxOffset, 0]`。
 - **模态弹窗**：全屏半透明 `ui::Layout` 遮罩放在高 `zOrder`，开启 `setSwallowTouches(true)` 吞掉底层点击，重建前先删旧遮罩。
@@ -184,12 +170,14 @@
 **用户：** 我刚退掉自己建的房间，结果列表里还挂着那个旧房间号，一点“加入房间”就一直卡死在“正在加入房间……”不动了，啥情况？
 
 **AI：** 这是两个问题叠加引起的：
+
 1. **服务端拒绝了请求**：离开房间后原房间已关闭（或当前账号仍在房间中、目标房间已满），服务端 `RoomManager.cpp` 返回 `{"status": 0}` 拒绝操作；同时客户端退房后没有刷新房间列表，导致界面还留着旧房间号。
 2. **客户端没把拒绝反馈到 UI**：`RemoteGameSession.cpp` 收到 `status == 0` 时只在控制台打印了 `Server rejected operation`，没有通知 ViewModel，所以界面一直停留在旧的“正在加入房间...”提示上。
 
 **用户：** 那这两个问题怎么改最省事？
 
 **AI：** 联动改一下 `RemoteGameSession` 和 `RoomDiscoveryViewModel` 就行：
+
 1. 在 `RemoteGameSession` 里新增拒绝计数器 `rejectionCount`（对外提供 `getRejectionCount()`），每次收到服务端 `status == 0` 时递增。
 2. 在 `RoomDiscoveryViewModel::pollRemote()` 里检测到 `rejectionCount` 变化或房间离开关闭时，自动调一次静默刷新 `syncRoomsSilently()` 清理失效房间，并把界面状态提示更新为“操作被服务器拒绝（房间可能已关闭、已满，或当前账号已在房间中）”，不再让界面假死。
 
@@ -200,6 +188,7 @@
 **用户：** `RoomDiscoveryViewModel` 碰到异步联机状态（还没认证就点建房、进大厅发现有旧暂停对局要弹窗、超时防卡死、还有在 `SceneRouter` 里安全刷 UI）这块应该咋拆？
 
 **AI：** 可以把状态拆成 5 条互不冲突的线来管：
+
 - 加 `PendingAction` 延迟队列，认证完成前先记下来，认证后再补发请求。
 - 拆 `autoCheckingReconnect`、`reconnectPromptPending`、`decliningReconnect` 三个状态，配合 `shouldStayInLobbyForReconnect()` 暂时把路由锁在大厅。
 - 所有异步等待态都加 `dt` 累计超时兜底，防止永久卡在中间态。
@@ -237,6 +226,7 @@
 **用户：** 为什么还没进对局，在大厅断网点了一下“创建房间”没反应，刚连上网又点了一下直接段错误闪退了？
 
 **AI：** 这种“断网恢复一瞬间点按钮就段错误”的情况，典型原因就是**多线程并发操作同一个 WebSocket / OpenSSL 连接引起的竞态崩溃（Race Condition / Use-After-Free）**。`NetworkClient.cpp` 里正好有两个隐患：
+
 1. **`disconnect()` 在后台线程还在读的时候强行关连接**：后台 `receiveThread` 一直在循环跑 `ws->read(message)`（底层是 OpenSSL 的 `SSL_read`），而重连点击「创建房间」触发 `disconnect()` 时，主线程**先调用了 `ws->close()`（`SSL_shutdown` / 销毁状态），之后才 `receiveThread.join()`**。OpenSSL 不支持单连接多线程并发，撞上就会直接在 `libssl` 里 Segmentation Fault。
 2. **`send()` 和 `receiveLoop()` 并发读写同一个 `SSL*`**：断网刚恢复、旧连接还没被判定断开时，如果主线程直接调 `ws->send()`（`SSL_write`），而后台线程正好在 `ws->read()` 里处理底层断网/重连错误，同样会损坏 OpenSSL 内部状态并触发段错误。
 
@@ -245,6 +235,7 @@
 **用户：** 原来是这样……那 `NetworkClient.h` 和 `NetworkClient.cpp` 具体怎么改才能把这崩溃按死？
 
 **AI：** 核心思路是保证**连接建立后同一个 `ws`（`SSL*`）只由 `receiveThread` 一个线程操作**：
+
 1. **在 `NetworkClient.h` 新增发送缓冲队列** `std::deque<std::string> outgoingMessages`，对外接口保持不变。
 2. **`send()` 改为入队，由 `receiveLoop()` 统一收发**：`send()` 只在加锁后把消息放进 `outgoingMessages`，不再在主线程直接调 `ws->send()`；后台 `receiveThread` 在循环里统一完成 `ws->send()` 和 `ws->read()`。
 3. **调整 `disconnect()` 的关闭顺序**：先 `setConnected(false)`，然后 `receiveThread.join()` 等后台线程完全退出，之后再执行 `ws->close()`、清空 `outgoingMessages` 并 `ws.reset()`。
@@ -254,6 +245,7 @@
 **用户：** 这么改加了个队列又加了锁，不会反而搞出死锁或者新的闪退吧？
 
 **AI：** 不会，主要靠以下几点保证安全：
+
 1. **彻底消除 OpenSSL 并发竞态**：建连后只有 `receiveThread` 会调 `ws->send()` 和 `ws->read()`，主线程不再直接碰 `ws` 的 I/O。
 2. **避免 Use-After-Free**：`disconnect()` 严格在 `receiveThread.join()` 返回之后才 `close()` 和 `ws.reset()`，不会出现主线程关闭/销毁连接时后台线程还在 `read()` 的情况。
 3. **无死锁风险**：互斥锁 `mut` 只保护内存容器和 `connected` 标志，绝对不在持锁期间调用阻塞的 `ws->read()`、`ws->send()` 或 `receiveThread.join()`。

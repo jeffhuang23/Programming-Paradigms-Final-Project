@@ -1,4 +1,5 @@
 // SceneRouter.cpp
+// 原主线程轮询和退房等待由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测（AI-009）。
 
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"
@@ -35,6 +36,7 @@ void SceneRouter::showScene() {
         return;
     }
     auto* scene = T::create();
+    scene->retain();
     scene->bind(context, *this);
     scene->refresh();
     if (current) {
@@ -43,6 +45,7 @@ void SceneRouter::showScene() {
     else {
         director->runWithScene(scene);
     }
+    scene->release();
 }
 
 RemoteGameSession* SceneRouter::ensureRemoteSession() {
