@@ -26,8 +26,6 @@
 // beginDrag(), finishDrag(), tryEndTurn()
 // BattleScene.h 中也相应增加了相关函数声明，并修改了部分函数接口。
 // 链接：https://chatgpt.com/s/t_6b2b5a1159d081918ce93b7e283fd802
-// AI辅助开发说明4：
-// Codex 调整 refresh() 中的联机退出提示和操作限制，并在 BattleScene.h 补齐原有退出弹窗声明（AI-010）。
 
 #include "gui/scene/BattleScene.h"
 #include "gui/component/AdventureUIHelper.h"

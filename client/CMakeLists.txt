@@ -7,7 +7,6 @@ endif()
 find_package(httplib CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
-# Codex 同步更新 ObservableObject 文件名并移除旧房间视图模型的源文件条目（AI-010）。
 target_sources(game_client PRIVATE
     gui/AppDelegate.h
     gui/AppDelegate.cpp

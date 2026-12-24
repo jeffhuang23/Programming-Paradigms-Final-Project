@@ -1,5 +1,4 @@
 // AdventureViewModel.h
-// 开发者已调整基类，Codex 同步更新 ObservableObject 头文件引用（AI-010）。
 
 #ifndef ADVENTURE_VIEWMODEL_H
 #define ADVENTURE_VIEWMODEL_H

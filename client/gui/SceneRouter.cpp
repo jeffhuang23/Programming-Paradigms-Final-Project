@@ -1,6 +1,5 @@
 // SceneRouter.cpp
 // 原主线程轮询和退房等待由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测（AI-009）。
-// Codex 将退房状态迁入会话，路由在 update() 返回后处理刷新（详见 docs/ai-records/010-remote-session-refactoring.md）。
 
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"

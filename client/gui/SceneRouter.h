@@ -1,5 +1,4 @@
 // SceneRouter.h
-// Codex 按开发者确认的方案精简房间接口，保留调度和导航（AI-010）。
 
 #ifndef SCENE_ROUTER_H
 #define SCENE_ROUTER_H

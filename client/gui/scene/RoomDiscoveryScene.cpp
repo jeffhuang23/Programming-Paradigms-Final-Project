@@ -1,6 +1,5 @@
 // RoomDiscoveryScene.cpp
 // 初版 rebuildRoomList()、rebuildRightPanel()、updateReconnectPromptOverlay() 及 refresh() 衔接逻辑由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
-// Codex 将房间列表、筛选、选择和提示迁入本场景，改为直接读取会话状态（AI-010）。
 
 #include "gui/scene/RoomDiscoveryScene.h"
 
