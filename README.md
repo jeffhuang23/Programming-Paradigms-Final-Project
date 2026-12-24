@@ -619,7 +619,7 @@ flowchart TD
     LOG -.-> EXP[Expected Results]
 
     LOG -->|50 Manual Games| GTEST["GoogleTest · ReplayTest"]
-    LOG -->|192 AI Games| ARCHIVE[AI Replay Archive]
+    LOG -->|192 AI Games| GTEST
 
     GTEST -->|Replay and Assert| CORE
 
