@@ -1,0 +1,30 @@
+flowchart TD
+    A[GUI/Cocos2d-x] --> |Action| B[ViewModel]
+    C[ObservableObject] --> |Notification| A
+    B -.-> |Inherits| C
+    B <--> |Action/ State| D[SinglePlayer]
+    B <--> |Action/ State| E[MultiPlayer]
+    D <--> |Adventure State/ Data| F[Core]
+    E <--> |Websocket/HTTP Post| G[Server]
+    G <--> |Battle State/ Data| F
+    G <--> |UserData| H[SQLite]
+    I[JsonData] --> F
+    J[Assets] --> A
+    subgraph sub1[Client]
+        A
+        B
+        C
+        D
+        E
+    end
+    subgraph sub2[Data]
+        I
+        H
+        J
+    end
+    subgraph sub3[Server]
+        G
+    end
+    subgraph sub4[Shared Core]
+        F
+    end

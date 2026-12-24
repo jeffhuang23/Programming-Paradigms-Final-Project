@@ -27,16 +27,22 @@ codesign --force \
     --sign "Developer ID Application: Chenxuan Huang (GJKSNSMKHA)" \
     "$DMG"
 codesign --verify --verbose=2 "$DMG"
-xcrun notarytool submit "$DMG" \
-    --keychain-profile "SlayNotary" \
-    --wait \
-    --output-format json | tee dist/notary.json
-if [[ "$(plutil -extract status raw -o - dist/notary.json)" != "Accepted" ]]; then
-    echo "Notarization failed!"
-    exit 1
+if [[ "${1:-}" == "--notarize" ]]; then
+    xcrun notarytool submit "$DMG" \
+        --keychain-profile "SlayNotary" \
+        --wait \
+        --output-format json | tee dist/notary.json
+
+    if [[ "$(plutil -extract status raw -o - dist/notary.json)" != "Accepted" ]]; then
+        echo "Notarization failed!"
+        exit 1
+    fi
+
+    xcrun stapler staple "$DMG"
+    xcrun stapler validate "$DMG"
+else
+    echo "Skipping Apple notarization."
 fi
-xcrun stapler staple "$DMG"
-xcrun stapler validate "$DMG"
 rm -rf dist/macos
 echo "Packaging completed successfully!"
 echo "$DMG"

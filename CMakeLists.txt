@@ -25,7 +25,6 @@ if(BUILD_CLIENT AND WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     )
 endif()
 
-find_package(asio CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(SQLiteCpp CONFIG REQUIRED)

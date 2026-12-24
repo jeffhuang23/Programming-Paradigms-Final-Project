@@ -1,0 +1,32 @@
+flowchart LR
+    JSON["JSON Files"] -->|Deserialize| LOAD["loadData&lt;DefinitionType&gt;()"]
+
+    LOAD -->|Store by ID| DB
+
+    subgraph DB["GameDatabase · Static Definitions"]
+        CD[CardDefinition]
+        ED[EnemyDefinition]
+        PD[PlayerDefinition]
+        RD[RelicDefinition]
+        EVD[EventDefinition]
+        MD[MapDefinition]
+        ECD[EncounterDefinition]
+    end
+
+    CD -->|Construct| C[CardInstance]
+    ED -->|Construct| E[Enemy]
+    PD -->|Construct| P["Player Derivatives"]
+    RD -->|Construct| R[RelicInstance]
+    EVD -->|Construct| EV[Event]
+    MD -->|Construct| M[MapNode]
+    ECD -->|Construct| EC[Encounter]
+
+    subgraph Runtime[Runtime Objects]
+        C
+        E
+        P
+        R
+        EV
+        M
+        EC
+    end

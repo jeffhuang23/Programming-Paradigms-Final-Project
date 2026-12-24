@@ -1,0 +1,74 @@
+flowchart TD
+    BS[BaseScene] -.->|Inherits| CS["cocos2d::Scene"]
+
+    L[LoginScene] -.->|Inherits| BS
+    MM[MainMenuScene] -.->|Inherits| BS
+    CH[CharacterSelectScene] -.->|Inherits| BS
+    RD[RoomDiscoveryScene] -.->|Inherits| BS
+
+    B[BattleScene] -.->|Inherits| BS
+    M[MapScene] -.->|Inherits| BS
+    E[EventScene] -.->|Inherits| BS
+    R[RewardScene] -.->|Inherits| BS
+    RE[ResultScene] -.->|Inherits| BS
+
+    B -->|Uses| BVM[BattleViewModel]
+    M -->|Uses| AVM[AdventureViewModel]
+    E -->|Uses| AVM
+    R -->|Uses| AVM
+    RE -->|Uses| AVM
+    RE -->|Uses| BVM
+
+    BVM -.->|Inherits| OVM[ObservableViewModel]
+    AVM -.->|Inherits| OVM
+
+    LVM[LocalBattleViewModel] -.->|Inherits| BVM
+    RVM[RemoteBattleViewModel] -.->|Inherits| BVM
+
+    LVM -->|References| A[Adventure]
+    AVM -->|References| A
+    RVM -->|References| N[NetworkClient]
+
+    subgraph View[View Layer]
+        CS
+        BS
+
+        subgraph Menu[Menu Scenes]
+            L
+            MM
+            CH
+            RD
+        end
+
+        subgraph Gameplay[Gameplay Scenes]
+            B
+            M
+            E
+            R
+            RE
+        end
+    end
+
+    subgraph VM[ViewModel Layer]
+        OVM
+        BVM
+        AVM
+        LVM
+        RVM
+    end
+
+    BS -.->|References| GC[GameContext]
+    BS -.->|References| SR[SceneRouter]
+
+    subgraph CORE[Core]
+        A
+    end
+
+    subgraph Network[Network Layer]
+        N[NetworkClient]
+    end
+
+    subgraph Management[Application Management]
+        GC[GameContext]
+        SR[SceneRouter]
+    end

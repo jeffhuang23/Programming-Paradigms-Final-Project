@@ -105,6 +105,10 @@ if(WIN32)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    target_link_libraries(game_client PRIVATE
+        "-framework CFNetwork"
+        "-framework CoreFoundation"
+    )
 
     set_target_properties(game_client PROPERTIES
         MACOSX_BUNDLE TRUE

@@ -1,0 +1,36 @@
+flowchart TD
+    GC[GameContext] -->|Owns · unique_ptr| GS[GameSession]
+    GC -->|Composition| DB[GameDatabase]
+    GC -->|Composition| NC1["NetworkClient · HTTP"]
+
+    LGS[LocalGameSession] -.->|Inherits| GS
+    RGS[RemoteGameSession] -.->|Inherits| GS
+
+    LGS -->|Composition| A[Adventure]
+    LGS -->|Composition| AVM[AdventureViewModel]
+    LGS -->|Composition| LBVM[LocalBattleViewModel]
+
+    RGS -->|Composition| NC2["NetworkClient · WebSocket"]
+    RGS -->|Composition| RBVM[RemoteBattleViewModel]
+
+    AVM -.->|References| A
+    LBVM -.->|References| A
+    RBVM -.->|References| NC2
+
+    GS -.->|Returns Reference| BVM[BattleViewModel]
+
+    LBVM -.->|Inherits| BVM
+    RBVM -.->|Inherits| BVM
+
+    subgraph Local[Local Session]
+        LGS
+        A
+        AVM
+        LBVM
+    end
+
+    subgraph Remote[Remote Session]
+        RGS
+        NC2
+        RBVM
+    end

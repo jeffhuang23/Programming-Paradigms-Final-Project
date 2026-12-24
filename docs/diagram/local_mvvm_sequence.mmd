@@ -1,0 +1,41 @@
+sequenceDiagram
+    actor User
+
+    box rgba(120,100,220,0.12) View Layer
+        participant GUI as BattleScene
+        participant SR as SceneRouter
+    end
+
+    box rgba(40,160,180,0.12) ViewModel Layer
+        participant VM as LocalBattleViewModel
+        participant AVM as AdventureViewModel
+    end
+
+    box rgba(70,180,100,0.12) Shared Core
+        participant ADV as Adventure
+        participant BAT as Battle
+    end
+
+    User->>GUI: Play Card
+    GUI->>VM: playCard()
+    VM->>ADV: playCard()
+    ADV->>BAT: playCard()
+    BAT->>BAT: Execute Effects
+    BAT-->>ADV: Success
+    ADV->>ADV: checkBattleResult()
+    ADV-->>VM: Success
+
+    VM->>SR: notifyChange() / Callback
+
+    SR->>AVM: Query Adventure State
+    AVM->>ADV: Read State
+    ADV-->>AVM: AdventureState
+    AVM-->>SR: AdventureState
+
+    SR->>GUI: refresh()
+    GUI->>VM: getBattleState()
+    VM->>BAT: Read Battle Data
+    BAT-->>VM: Game State
+    VM->>VM: Build BattleState
+    VM-->>GUI: BattleState
+    GUI->>GUI: Update GUI
