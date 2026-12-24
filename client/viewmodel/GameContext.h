@@ -30,7 +30,7 @@ private:
     const std::string httpURL = "https://game.shicirecite.cn";
     const std::string wsURL = "wss://game.shicirecite.cn/game/ws";
     std::string errorMessage;
-
+    
 public:
     GameContext() = default;
     GameContext(const GameContext&) = delete;

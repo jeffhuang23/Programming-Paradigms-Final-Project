@@ -1,7 +1,9 @@
 // NetworkClient.cpp
+// connect()、send()、receiveLoop()、disconnect() 及构造函数中的 SIGPIPE 忽略由 Antigravity (Gemini) 辅助修复：更正了 connect() 前设置 200ms 读超时导致 TLS/WS 握手失败的问题，以及多线程并发操作 OpenSSL SSL* 引发断网恢复瞬间段错误的问题，经人工审核与实测更正后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "network/NetworkClient.h"
 #include "platform/CCFileUtils.h"
+#include <deque>
 #include <httplib.h>
 #include <memory>
 #include <mutex>
@@ -11,13 +13,20 @@
 #include <string>
 #include <thread>
 #include <utility>
+#ifndef _WIN32
+#include <csignal>
+#endif
 namespace game::client {
 
-NetworkClient::NetworkClient() = default;
-
-NetworkClient::~NetworkClient() {
-    disconnect();
-}
+    NetworkClient::NetworkClient() {
+#ifndef _WIN32
+        std::signal(SIGPIPE, SIG_IGN);
+#endif
+    }
+    
+    NetworkClient::~NetworkClient() {
+        disconnect();
+    }
 
 void NetworkClient::setConnected(bool value) {
     std::lock_guard<std::mutex> lock(mut);
@@ -26,11 +35,15 @@ void NetworkClient::setConnected(bool value) {
 
 void NetworkClient::disconnect() {
     setConnected(false);
+    if (receiveThread.joinable()) {
+        receiveThread.join();
+    }
     if (ws && ws->is_open()) {
         ws->close();
     }
-    if (receiveThread.joinable()) {
-        receiveThread.join();
+    {
+        std::lock_guard<std::mutex> lock(mut);
+        outgoingMessages.clear();
     }
     ws.reset();
 }
@@ -51,11 +64,13 @@ bool NetworkClient::connect(const std::string& url) {
         ws.reset();
         return false;
     }
-    ws->set_read_timeout(0, 200000);
-    mut.lock();
-    messages.clear();
-    connected = true;
-    mut.unlock();
+    ws->set_read_timeout(0, 50000);
+    {
+        std::lock_guard<std::mutex> lock(mut);
+        messages.clear();
+        outgoingMessages.clear();
+        connected = true;
+    }
     receiveThread = std::thread([this]() {
         receiveLoop();
     });
@@ -65,6 +80,21 @@ bool NetworkClient::connect(const std::string& url) {
 void NetworkClient::receiveLoop() {
     std::string message;
     while (isConnected()) {
+        std::deque<std::string> pending;
+        {
+            std::lock_guard<std::mutex> lock(mut);
+            pending.swap(outgoingMessages);
+        }
+        bool sendFailed = false;
+        for (const auto& out : pending) {
+            if (!ws->send(out)) {
+                sendFailed = true;
+                break;
+            }
+        }
+        if (sendFailed) {
+            break;
+        }
         auto result = ws->read(message);
         if (result == httplib::ws::Fail) {
             break;
@@ -78,10 +108,12 @@ void NetworkClient::receiveLoop() {
 }
 
 bool NetworkClient::send(const std::string& message) {
-    if (ws && isConnected()) {
-        return ws->send(message);
+    std::lock_guard<std::mutex> lock(mut);
+    if (!connected || !ws) {
+        return false;
     }
-    return false;
+    outgoingMessages.push_back(message);
+    return true;
 }
 
 std::vector<std::string> NetworkClient::getMessage() {

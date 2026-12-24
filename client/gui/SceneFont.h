@@ -1,5 +1,6 @@
 // SceneFont.h
-
+// 以下字体适配代码由ChatGPT生成，经人工审核无误后使用。
+// 链接：https://chatgpt.com/s/t_6b278a52e4e88191aa89536148227af8
 #ifndef SCENE_FONT_H
 #define SCENE_FONT_H
 
