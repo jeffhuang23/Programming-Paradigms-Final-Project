@@ -19,9 +19,9 @@ public:
     virtual bool playCard(int cardIndex, int targetIndex = -1) override;
     virtual bool discardCard(int cardIndex) override;
     virtual bool endTurn() override;
-    void updateState(BattleState newState);
+    bool updateState(BattleState newState);
     bool isPending() const override;
-    void clearPending();
+    bool clearPending();
 };
 } // namespace game::client
 

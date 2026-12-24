@@ -3,9 +3,13 @@ flowchart TD
     C[ObservableObject] --> |Notification| A
     B -.-> |Inherits| C
     B <--> |Action/ State| D[SinglePlayer]
-    B <--> |Action/ State| E[MultiPlayer]
+    B <--> |Action/ State| E[RemoteGameSession]
+    A --> |Room Action| E
+    E -.-> |Inherits| C
     D <--> |Adventure State/ Data| F[Core]
-    E <--> |Websocket/HTTP Post| G[Server]
+    E <--> |WebSocket| G[Server]
+    A --> GC[GameContext]
+    GC <--> |HTTP| G
     G <--> |Battle State/ Data| F
     G <--> |UserData| H[SQLite]
     I[JsonData] --> F
@@ -16,6 +20,7 @@ flowchart TD
         C
         D
         E
+        GC
     end
     subgraph sub2[Data]
         I

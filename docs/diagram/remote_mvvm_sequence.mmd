@@ -43,15 +43,24 @@ sequenceDiagram
     S->>NC: Battle ACK
     NC->>NC: Enqueue Messages
 
-    SR->>GC: Periodic Polling
-    GC->>RS: update()
+    Note over SR,RS: Main thread, every 0.05 s
+    SR->>GC: update(dt)
+    GC->>RS: update(dt)
     RS->>NC: getMessage()
     NC-->>RS: Messages
-    RS->>RS: Deserialize State
-    RS->>VM: updateState() / clearPending()
-
-    VM->>SR: notifyChange() / Callback
-    SR->>GUI: refresh()
-    GUI->>VM: getBattleState()
-    VM-->>GUI: BattleState
-    GUI->>GUI: Update GUI
+    loop Each message in this batch
+        RS->>RS: Check revision and apply message
+        RS->>VM: updateState() or clearPending()
+    end
+    RS->>RS: Advance room operation and timers
+    opt State changed
+        RS-->>SR: notifyChange() marks refresh pending
+    end
+    RS-->>GC: Return
+    GC-->>SR: Return
+    opt Refresh pending
+        SR->>SR: run()
+        SR->>GUI: refresh() or switch scene
+        GUI->>VM: getBattleState()
+        VM-->>GUI: BattleState
+    end

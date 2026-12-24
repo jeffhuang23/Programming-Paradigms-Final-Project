@@ -1208,7 +1208,10 @@ void BattleScene::refresh() {
         ? &state.players[localIndex]
         : nullptr;
     bool pending = vm.isPending();
-    bool available = !pending && isBattleActionAvailable(state);
+    auto* remote = context->getRemoteSession();
+    const bool exiting = remote && remote->getRoomOperation() == RoomOperation::EXITING;
+    setBattleButtonAvailable(exitBattleButton, !exiting);
+    bool available = !exiting && !pending && isBattleActionAvailable(state);
     canOperate = available && state.pendingDiscardCount == 0;
     canDiscard = available && state.pendingDiscardCount > 0;
     setBattleButtonAvailable(endTurnButton, canOperate);
@@ -1240,7 +1243,9 @@ void BattleScene::refresh() {
     discardPileLabel->setString(
         std::to_string(state.discardPileSize)
     );
-    if (state.result != core::BattleResult::ONGOING) {
+    if (exiting) {
+        defaultMessage = "正在退出房间...";
+    } else if (state.result != core::BattleResult::ONGOING) {
         defaultMessage = "战斗已结束";
     } else if (!localPlayer) {
         defaultMessage = "等待战斗数据";
@@ -1265,6 +1270,14 @@ void BattleScene::refresh() {
         defaultMessage = "当前暂不可操作";
     }
     restoreDefaultMessage();
+    if (remote) {
+        const auto notice = remote->takeRoomNotice();
+        if (notice == RoomNotice::LEAVE_UNCONFIRMED || notice == RoomNotice::SEND_FAILED) {
+            showTemporaryMessage("未能确认退出房间，请重试");
+        } else if (notice == RoomNotice::REJECTED) {
+            showTemporaryMessage("操作被服务器拒绝");
+        }
+    }
     addTooltipRegion(tooltipRegions, this, cocos2d::Rect(34, 121, 88, 88),
     "能量：" + energyLabel->getString(), "用于出牌");
     addTooltipRegion(tooltipRegions, this, cocos2d::Rect(40, 0, 76, 100),

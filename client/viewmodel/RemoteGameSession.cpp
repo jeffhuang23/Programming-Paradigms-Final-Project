@@ -1,85 +1,85 @@
 // RemoteGameSession.cpp
-// https://chatgpt.com/s/t_6b1a731469fc819193e05434b9a93020
-// handelMessage() 函数为 ChatGPT 直接生成，经人工核验后直接使用
-// rejectionCount 及 getRejectionCount() 拒绝计数反馈逻辑由 Antigravity (Gemini) 辅助补充，解决服务端返回 status == 0 时前端无提示问题，经人工审核与联机实测更正后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "viewmodel/RemoteGameSession.h"
-#include "viewmodel/state/BattleState.h"
 #include "viewmodel/state/StateParser.h"
-#include "viewmodel/RemoteGameSession.h"
-#include "viewmodel/state/StateParser.h"
-
-#include <nlohmann/json.hpp>
 
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+
 namespace game::client {
+namespace {
+constexpr float authTimeout = 4.0f;
+constexpr float reconnectWindow = 1.0f;
+constexpr float operationTimeout = 5.0f;
+
+RoomStatus parseRoomStatus(const std::string& status) {
+    if (status == "WAITING") {
+        return RoomStatus::WAITING;
+    }
+    if (status == "PLAYING") {
+        return RoomStatus::PLAYING;
+    }
+    if (status == "PAUSED") {
+        return RoomStatus::PAUSED;
+    }
+    if (status == "FINISHED") {
+        return RoomStatus::FINISHED;
+    }
+    throw std::invalid_argument("Unknown room status");
+}
+} // namespace
+
 BattleViewModel& RemoteGameSession::getBattleViewModel() {
     return battleVM;
 }
 
 bool RemoteGameSession::connect(const std::string& url, const std::string& token) {
-    disconnect();
-    if (!networkClient.connect(url)) {
+    disconnect(RoomNotice::NONE);
+    if (!networkClient.connect(url) || !networkClient.send(token)) {
+        networkClient.disconnect();
         return false;
     }
-    if (!networkClient.send(token)) {
-        disconnect();
-        return false;
-    }
+    connection = ConnectionState::AUTHENTICATING;
     return true;
 }
 
-void RemoteGameSession::disconnect() {
-    networkClient.disconnect();
-    networkClient.getMessage();
-    userID = -1;
+void RemoteGameSession::clearRoom() {
     roomID.clear();
     roomStatus = RoomStatus::NONE;
-    lastRevision = -1;
-    rejectionCount = 0;
+    operation = RoomOperation::NONE;
+    requestedRoomID.clear();
     battleVM.clearPending();
-    battleVM.updateState(BattleState());
+    battleVM.updateState({});
 }
 
-bool RemoteGameSession::isConnected() {
-    return networkClient.isConnected();
+void RemoteGameSession::disconnect(RoomNotice reason) {
+    networkClient.disconnect();
+    connection = ConnectionState::DISCONNECTED;
+    userID = -1;
+    lastRevision = -1;
+    elapsed = 0.0f;
+    clearRoom();
+    notice = reason;
+}
+
+bool RemoteGameSession::isConnected() const {
+    return connection != ConnectionState::DISCONNECTED;
 }
 
 bool RemoteGameSession::isAuthenticated() const {
     return userID != -1;
 }
 
-bool RemoteGameSession::createRoom(int characterID) {
-    nlohmann::json message = {
-        {"cmd", "create_room"},
-        {"data", {{"character", characterID}}}
-    };
-    return networkClient.send(message.dump());
-}
-
-bool RemoteGameSession::joinRoom(const std::string& roomID, int characterID) {
-    nlohmann::json message = {
-        {"cmd", "join_room"},
-        {"data", {{"room_id", roomID}, {"character", characterID}}}
-    };
-    return networkClient.send(message.dump());
-}
-
-bool RemoteGameSession::leaveRoom() {
-    nlohmann::json message = {
-        {"cmd", "leave_room"},
-        {"data", nlohmann::json::object()}
-    };
-    return networkClient.send(message.dump());
+bool RemoteGameSession::isCheckingReconnect() const {
+    return connection == ConnectionState::CHECKING_RECONNECT;
 }
 
 int RemoteGameSession::getUserID() const {
     return userID;
 }
 
-std::string RemoteGameSession::getRoomID() const {
+const std::string& RemoteGameSession::getRoomID() const {
     return roomID;
 }
 
@@ -87,108 +87,259 @@ RoomStatus RemoteGameSession::getRoomStatus() const {
     return roomStatus;
 }
 
-int RemoteGameSession::getRejectionCount() const {
-    return rejectionCount;
+RoomOperation RemoteGameSession::getRoomOperation() const {
+    return operation;
 }
 
-void RemoteGameSession::update() {
-    auto messages = networkClient.getMessage();
+RoomNotice RemoteGameSession::takeRoomNotice() {
+    return std::exchange(notice, RoomNotice::NONE);
+}
 
-    for (const auto& message : messages) {
-        try {
-            handleMessage(nlohmann::json::parse(message));
-        }
-        catch (const nlohmann::json::exception& e) {
-            std::cerr << e.what() << std::endl;
-            disconnect();
-            return;
-        }
-        catch (const std::invalid_argument& e) {
-            std::cerr << e.what() << std::endl;
-            disconnect();
-            return;
-        }
+bool RemoteGameSession::createRoom(int characterID) {
+    return requestRoom(RoomOperation::CREATING, {}, characterID);
+}
+
+bool RemoteGameSession::joinRoom(const std::string& target, int characterID) {
+    return !target.empty() && requestRoom(RoomOperation::JOINING, target, characterID);
+}
+
+bool RemoteGameSession::requestRoom(RoomOperation request, const std::string& target, int characterID) {
+    if (!isConnected() || !roomID.empty() || operation != RoomOperation::NONE) {
+        return false;
     }
-    if (!networkClient.isConnected() &&
-        (userID != -1 || !roomID.empty())) {
-        disconnect();
+    operation = request;
+    notice = RoomNotice::NONE;
+    requestedRoomID = target;
+    requestedCharacterID = characterID;
+    // 认证和恢复检查期间只保留本次选择，不重置连接阶段的计时。
+    const bool accepted = connection != ConnectionState::READY || sendRoomRequest();
+    notifyChange();
+    return accepted;
+}
+
+bool RemoteGameSession::sendRoomRequest() {
+    elapsed = 0.0f;
+    nlohmann::json message = {
+        {"cmd", operation == RoomOperation::CREATING ? "create_room" : "join_room"},
+        {"data", {{"character", requestedCharacterID}}}
+    };
+    if (operation == RoomOperation::JOINING) {
+        message["data"]["room_id"] = requestedRoomID;
+    }
+    if (networkClient.send(message.dump())) {
+        return true;
+    }
+    operation = RoomOperation::NONE;
+    notice = RoomNotice::SEND_FAILED;
+    return false;
+}
+
+void RemoteGameSession::acceptReconnect() {
+    if (operation == RoomOperation::AWAITING_RECONNECT) {
+        operation = RoomOperation::NONE;
+        notice = RoomNotice::NONE;
+        notifyChange();
     }
 }
 
-void RemoteGameSession::handleMessage(const nlohmann::json& message) {
+bool RemoteGameSession::declineReconnect() {
+    return requestLeave(RoomOperation::DECLINING_RECONNECT);
+}
+
+bool RemoteGameSession::leaveRoom() {
+    return requestLeave(RoomOperation::LEAVING);
+}
+
+bool RemoteGameSession::exitGame() {
+    return requestLeave(RoomOperation::EXITING);
+}
+
+bool RemoteGameSession::isEntering() const {
+    return operation == RoomOperation::CREATING || operation == RoomOperation::JOINING;
+}
+
+bool RemoteGameSession::isLeaving() const {
+    return operation == RoomOperation::LEAVING ||
+           operation == RoomOperation::DECLINING_RECONNECT ||
+           operation == RoomOperation::EXITING;
+}
+
+bool RemoteGameSession::requestLeave(RoomOperation request) {
+    const auto expected = request == RoomOperation::DECLINING_RECONNECT
+        ? RoomOperation::AWAITING_RECONNECT : RoomOperation::NONE;
+    if (roomID.empty() || operation != expected) {
+        return false;
+    }
+    const bool sent = networkClient.send(R"({"cmd":"leave_room","data":{}})");
+    if (sent) {
+        operation = request;
+        elapsed = 0.0f;
+        notice = RoomNotice::NONE;
+    }
+    else {
+        notice = RoomNotice::SEND_FAILED;
+    }
+    notifyChange();
+    return sent;
+}
+
+bool RemoteGameSession::advance(float dt) {
+    if (connection == ConnectionState::AUTHENTICATING) {
+        elapsed += dt;
+        if (elapsed >= authTimeout) {
+            disconnect(RoomNotice::AUTH_TIMEOUT);
+            return true;
+        }
+        return false;
+    }
+    if (isCheckingReconnect()) {
+        elapsed += dt;
+        if (elapsed < reconnectWindow) {
+            return false;
+        }
+        connection = ConnectionState::READY;
+        if (isEntering()) {
+            sendRoomRequest();
+            return true;
+        }
+        return false;
+    }
+    if (!isLeaving() && !isEntering()) {
+        return false;
+    }
+    elapsed += dt;
+    if (elapsed < operationTimeout) {
+        return false;
+    }
+    notice = isLeaving() ? RoomNotice::LEAVE_UNCONFIRMED : RoomNotice::REQUEST_TIMEOUT;
+    operation = operation == RoomOperation::DECLINING_RECONNECT
+        ? RoomOperation::AWAITING_RECONNECT : RoomOperation::NONE;
+    return true;
+}
+
+void RemoteGameSession::update(float dt) {
+    if (!isConnected() || operation == RoomOperation::EXITED) {
+        return;
+    }
+    bool changed = false;
+    const bool wasAuthenticated = isAuthenticated();
+    bool invalidMessage = false;
+    try {
+        for (const auto& message : networkClient.getMessage()) {
+            changed |= handleMessage(nlohmann::json::parse(message));
+        }
+    }
+    catch (const nlohmann::json::exception& e) {
+        std::cerr << e.what() << std::endl;
+        invalidMessage = true;
+    }
+    catch (const std::invalid_argument& e) {
+        std::cerr << e.what() << std::endl;
+        invalidMessage = true;
+    }
+
+    if (operation != RoomOperation::EXITED && (invalidMessage || !networkClient.isConnected())) {
+        disconnect(isLeaving() ? RoomNotice::LEAVE_UNCONFIRMED : RoomNotice::DISCONNECTED);
+        changed = true;
+    }
+    else if (wasAuthenticated || !isAuthenticated()) {
+        // 从收到认证回复起等待恢复消息，不能把认证耗时计入恢复窗口。
+        changed |= advance(dt);
+    }
+    if (changed) {
+        notifyChange();
+    }
+}
+
+bool RemoteGameSession::handleMessage(const nlohmann::json& message) {
+    if (operation == RoomOperation::EXITED) {
+        return false;
+    }
     if (message.contains("type")) {
-        std::string type = message.at("type").get<std::string>();
+        const auto type = message.at("type").get<std::string>();
+        if (type == "battle_ack") {
+            return battleVM.clearPending();
+        }
+        if (type != "state" && type != "room_closed") {
+            return false;
+        }
+        const int revision = message.at("revision").get<int>();
+        if (revision <= lastRevision) {
+            return false;
+        }
+        const auto id = message.at("room_id").get<std::string>();
+        if (id.empty() || (!roomID.empty() && roomID != id)) {
+            return false;
+        }
+        lastRevision = revision;
         if (type == "state") {
-            int revision = message.at("revision").get<int>();
-            if (revision <= lastRevision) {
-                return;
-            }
-            std::string newRoomID = message.at("room_id").get<std::string>();
-            std::string status = message.at("status").get<std::string>();
-            RoomStatus newRoomStatus;
-            if (status == "WAITING") {
-                newRoomStatus = RoomStatus::WAITING;
-            }
-            else if (status == "PLAYING") {
-                newRoomStatus = RoomStatus::PLAYING;
-            }
-            else if (status == "PAUSED") {
-                newRoomStatus = RoomStatus::PAUSED;
-            }
-            else if (status == "FINISHED") {
-                newRoomStatus = RoomStatus::FINISHED;
-            }
-            else {
-                throw std::invalid_argument("Unknown room status");
-            }
-            BattleState newState{};
-            if (!message.at("battle").is_null()) {
-                newState = deserializeBattle(
-                    message.at("battle"),
-                    userID
-                );
-            }
-            newState.paused = newRoomStatus == RoomStatus::PAUSED;
-            roomID = newRoomID;
-            roomStatus = newRoomStatus;
-            lastRevision = revision;
-            battleVM.updateState(std::move(newState));
+            return applyState(id, message);
         }
-        else if (type == "room_closed") {
-            int revision = message.at("revision").get<int>();
-            if (revision <= lastRevision) {
-                return;
-            }
-            std::string closedRoomID =
-                message.at("room_id").get<std::string>();
-            lastRevision = revision;
-            if (roomID == closedRoomID) {
-                roomID.clear();
-                roomStatus = RoomStatus::NONE;
-                battleVM.clearPending();
-                battleVM.updateState(BattleState{});
-            }
+        if (roomID.empty()) {
+            return false;
         }
-        else if (type == "battle_ack") {
-            battleVM.clearPending();
+        const bool exiting = operation == RoomOperation::EXITING;
+        notice = isLeaving() ? RoomNotice::LEFT : RoomNotice::CLOSED;
+        clearRoom();
+        if (exiting) {
+            operation = RoomOperation::EXITED;
         }
+        return true;
     }
-    else if (message.contains("status")) {
-        int status = message.at("status").get<int>();
-        if (status == 1) {
-            if (message.contains("user_id")) {
-                userID = message.at("user_id").get<int>();
-            }
-            else if (message.contains("room_id") && roomID.empty()) {
-                roomID = message.at("room_id").get<std::string>();
-                roomStatus = RoomStatus::WAITING;
-            }
+
+    const int status = message.value("status", -1);
+    if (status == 0) {
+        // 拒绝消息没有命令 ID。仅释放已发出且没有战斗请求竞争的建房/入房请求。
+        // 退房仍等待 room_closed，战斗仍等待 battle_ack。
+        if (connection == ConnectionState::READY && isEntering() && !battleVM.isPending()) {
+            operation = RoomOperation::NONE;
         }
-        else if (status == 0) {
-            ++rejectionCount;
-            std::cerr << "Server rejected operation" << std::endl;
+        if (notice == RoomNotice::LEFT || notice == RoomNotice::CLOSED) {
+            return false;
         }
+        return std::exchange(notice, RoomNotice::REJECTED) != RoomNotice::REJECTED;
     }
+    if (status == 1 && message.contains("user_id") && !isAuthenticated()) {
+        userID = message.at("user_id").get<int>();
+        connection = ConnectionState::CHECKING_RECONNECT;
+        elapsed = 0.0f;
+        return true;
+    }
+    if (status == 1 && message.contains("room_id") && roomID.empty() && isAuthenticated()) {
+        roomID = message.at("room_id").get<std::string>();
+        roomStatus = RoomStatus::WAITING;
+        operation = RoomOperation::NONE;
+        notice = RoomNotice::WAITING;
+        return true;
+    }
+    return false;
+}
+
+bool RemoteGameSession::applyState(const std::string& id, const nlohmann::json& message) {
+    const auto status = parseRoomStatus(message.at("status").get<std::string>());
+    const auto& battle = message.at("battle");
+    BattleState state;
+    if (!battle.is_null()) {
+        state = deserializeBattle(battle, userID);
+    }
+    state.paused = status == RoomStatus::PAUSED;
+    const bool battleChanged = battleVM.updateState(std::move(state));
+    if (roomID == id && roomStatus == status) {
+        return battleChanged;
+    }
+
+    if (roomID.empty()) {
+        const bool joined = connection == ConnectionState::READY &&
+            operation == RoomOperation::JOINING && requestedRoomID == id;
+        // 认证回复与恢复广播可能分批到达。尚未发送的请求让位于原房间。
+        connection = ConnectionState::READY;
+        operation = joined ? RoomOperation::NONE : RoomOperation::AWAITING_RECONNECT;
+        requestedRoomID.clear();
+        notice = RoomNotice::NONE;
+    }
+    roomID = id;
+    roomStatus = status;
+    return true;
 }
 
 } // namespace game::client

@@ -33,15 +33,13 @@ target_sources(game_client PRIVATE
     gui/scene/RoomDiscoveryScene.h
     gui/scene/RoomDiscoveryScene.cpp
     gui/component/CardView.cpp
-    viewmodel/ObservableViewModel.h
+    viewmodel/ObservableObject.h
     viewmodel/AdventureViewModel.h
     viewmodel/BattleViewModel.h
     viewmodel/LocalBattleViewModel.h
     viewmodel/GameContext.h
     viewmodel/GameSession.h
     viewmodel/LocalGameSession.h
-    viewmodel/RoomDiscoveryViewModel.h
-    viewmodel/RoomDiscoveryViewModel.cpp
     viewmodel/state/BattleState.h
     viewmodel/state/CardState.h
     viewmodel/state/CharacterState.h

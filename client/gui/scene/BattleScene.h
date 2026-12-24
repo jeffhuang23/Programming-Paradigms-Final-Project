@@ -35,6 +35,11 @@ private:
     cocos2d::ui::Button* endTurnButton = nullptr;
     cocos2d::Node* relicContainer = nullptr;
 
+    cocos2d::ui::Button* exitBattleButton = nullptr;
+    cocos2d::Node* exitConfirmOverlay = nullptr;
+    void showExitConfirmDialog();
+    void hideExitConfirmDialog();
+
     bool canOperate = false;
     bool canDiscard = false;
     bool backgroundInitialized = false;

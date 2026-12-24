@@ -202,11 +202,18 @@ void ResultScene::refresh() {
         );
         descriptionLabel->setString("暂无结算结果");
     }
-    if (multiplayer && scene &&
-        !scene->getExitRoomMessage().empty()) {
-        descriptionLabel->setString(
-            scene->getExitRoomMessage()
-        );
+    if (multiplayer) {
+        auto* remote = context->getRemoteSession();
+        const auto notice = remote->takeRoomNotice();
+        if (remote->getRoomOperation() == RoomOperation::EXITING) {
+            descriptionLabel->setString("正在退出房间...");
+        }
+        else if (notice == RoomNotice::LEAVE_UNCONFIRMED || notice == RoomNotice::SEND_FAILED) {
+            descriptionLabel->setString("未能确认退出房间，请重试");
+        }
+        else if (notice == RoomNotice::REJECTED) {
+            descriptionLabel->setString("操作被服务器拒绝");
+        }
     }
     descriptionLabel->setTextColor(
         cocos2d::Color4B(230, 230, 230, 255)

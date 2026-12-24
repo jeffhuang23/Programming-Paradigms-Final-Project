@@ -3,10 +3,10 @@
 #ifndef BATTLE_VIEWMODEL_H
 #define BATTLE_VIEWMODEL_H
 
-#include "ObservableViewModel.h"
+#include "ObservableObject.h"
 #include "state/BattleState.h"
 namespace game::client {
-class BattleViewModel: public ObservableViewModel {
+class BattleViewModel: public ObservableObject {
 
 public:
     BattleViewModel() = default;

@@ -66,9 +66,13 @@ flowchart TD
     C[ObservableObject] --> |Notification| A
     B -.-> |Inherits| C
     B <--> |Action/ State| D[SinglePlayer]
-    B <--> |Action/ State| E[MultiPlayer]
+    B <--> |Action/ State| E[RemoteGameSession]
+    A --> |Room Action| E
+    E -.-> |Inherits| C
     D <--> |Adventure State/ Data| F[Core]
-    E <--> |Websocket/HTTP Post| G[Server]
+    E <--> |WebSocket| G[Server]
+    A --> GC[GameContext]
+    GC <--> |HTTP| G
     G <--> |Battle State/ Data| F
     G <--> |UserData| H[SQLite]
     I[JsonData] --> F
@@ -79,6 +83,7 @@ flowchart TD
         C
         D
         E
+        GC
     end
     subgraph sub2[Data]
         I
@@ -93,7 +98,7 @@ flowchart TD
     end
 ```
 
-单机冒险和双人联机的主要区别在于谁维护对局状态。单机由客户端推进冒险，联机由服务端统一裁定战斗结果。两者共用[核心库](core/CMakeLists.txt)，使出牌、回合与胜负规则独立于图形界面和网络协议。图中的 `ObservableObject` 对应客户端的 `ObservableViewModel`。
+单机冒险和双人联机的主要区别在于谁维护对局状态。单机由客户端推进冒险，联机由服务端统一裁定战斗结果。两者共用[核心库](core/CMakeLists.txt)，使出牌、回合与胜负规则独立于图形界面和网络协议。
 
 ### 5.2 核心层面向对象设计
 
@@ -209,7 +214,17 @@ flowchart TD
     RE -->|Uses| AVM
     RE -->|Uses| BVM
 
-    BVM -.->|Inherits| OVM[ObservableViewModel]
+    RD -->|getRooms| GC[GameContext]
+    RD -->|Room Commands| RS[RemoteGameSession]
+    GC -->|Owns| RS
+    RS -->|Owns| RVM
+    RS -->|Owns| N
+    SR[SceneRouter] -->|update| GC
+    RS -.->|notifyChange| SR
+    SR -->|refresh| BS
+
+    RS -.->|Inherits| OVM[ObservableObject]
+    BVM -.->|Inherits| OVM
     AVM -.->|Inherits| OVM
 
     LVM[LocalBattleViewModel] -.->|Inherits| BVM
@@ -259,12 +274,15 @@ flowchart TD
     end
 
     subgraph Management[Application Management]
+        RS
         GC[GameContext]
         SR[SceneRouter]
     end
 ```
 
 客户端将界面交互与游戏状态分离。[场景](client/gui/scene/BaseScene.h)负责输入与绘制，ViewModel 将核心对象或远端消息转换为[界面状态](client/viewmodel/state/)。地图、事件和奖励共享冒险视图模型，[战斗场景](client/gui/scene/BattleScene.cpp)则依赖统一的战斗接口。界面布局的调整不影响战斗规则，网络消息格式也由界面之外的模块处理。
+
+[联机大厅](client/gui/scene/RoomDiscoveryScene.cpp)保存搜索词、房间列表及当前选中的房间和角色，负责展示进度、错误与重连提示。它通过 [GameContext](client/viewmodel/GameContext.h) 获取公开房间列表，将提交时选中的角色和房间号交给 [RemoteGameSession](client/viewmodel/RemoteGameSession.h)。会话独立维护连接阶段、服务端房间状态和当前操作，切换到战斗或结算场景后仍能处理退房和断线。
 
 ### 5.5 GameSession 会话抽象
 
@@ -276,6 +294,7 @@ flowchart TD
 
     LGS[LocalGameSession] -.->|Inherits| GS
     RGS[RemoteGameSession] -.->|Inherits| GS
+    RGS -.->|Inherits| OO[ObservableObject]
 
     LGS -->|Composition| A[Adventure]
     LGS -->|Composition| AVM[AdventureViewModel]
@@ -313,7 +332,7 @@ flowchart TD
 
 ### 5.6 MVVM 状态更新机制（单机与联机）
 
-[ObservableViewModel](client/viewmodel/ObservableViewModel.h) 统一发送状态变化通知，[SceneRouter](client/gui/SceneRouter.cpp) 决定刷新当前场景还是切换场景。ViewModel 无需持有具体界面对象，两种模式也能共用这套通知机制。
+[ObservableObject](client/viewmodel/ObservableObject.h) 统一发送状态变化通知，[SceneRouter](client/gui/SceneRouter.cpp) 决定刷新当前场景还是切换场景。ViewModel 无需持有具体界面对象，两种模式也能共用这套通知机制。
 
 **单机出牌**
 
@@ -411,23 +430,39 @@ sequenceDiagram
     S->>NC: Battle ACK
     NC->>NC: Enqueue Messages
 
-    SR->>GC: Periodic Polling
-    GC->>RS: update()
+    Note over SR,RS: Main thread, every 0.05 s
+    SR->>GC: update(dt)
+    GC->>RS: update(dt)
     RS->>NC: getMessage()
     NC-->>RS: Messages
-    RS->>RS: Deserialize State
-    RS->>VM: updateState() / clearPending()
-
-    VM->>SR: notifyChange() / Callback
-    SR->>GUI: refresh()
-    GUI->>VM: getBattleState()
-    VM-->>GUI: BattleState
-    GUI->>GUI: Update GUI
+    loop Each message in this batch
+        RS->>RS: Check revision and apply message
+        RS->>VM: updateState() or clearPending()
+    end
+    RS->>RS: Advance room operation and timers
+    opt State changed
+        RS-->>SR: notifyChange() marks refresh pending
+    end
+    RS-->>GC: Return
+    GC-->>SR: Return
+    opt Refresh pending
+        SR->>SR: run()
+        SR->>GUI: refresh() or switch scene
+        GUI->>VM: getBattleState()
+        VM-->>GUI: BattleState
+    end
 ```
 
-联机模式以服务端状态为准。[远端战斗视图模型](client/viewmodel/RemoteBattleViewModel.cpp)区分“请求已发送”和“战斗已结算”，等待确认期间限制重复输入。[远端会话](client/viewmodel/RemoteGameSession.cpp)按版本过滤过期状态，避免较早的消息覆盖当前战局。
+[NetworkClient](client/network/NetworkClient.cpp) 在互斥锁保护下收发排队消息。网络线程负责 WebSocket 读写，不访问界面。主线程上的 [SceneRouter](client/gui/SceneRouter.cpp) 每 0.05 秒调用一次 `GameContext::update(dt)`，由 [RemoteGameSession](client/viewmodel/RemoteGameSession.cpp) 调用 `getMessage()` 取出一批消息，检查版本、更新战斗与房间状态，再推进操作计时。
 
-> **图与实现的差异。** 第 5.4 节及联机时序图采用房间发现职责拆分后的目标架构。当前路由器仍通过 [RoomDiscoveryViewModel](client/viewmodel/RoomDiscoveryViewModel.cpp) 协调房间筛选、待处理操作、重连提示和远端轮询。时序图中的发送步骤标为入队，实际[网络客户端](client/network/NetworkClient.cpp)直接通过 WebSocket 发送，仅接收侧显式缓存消息。
+[RemoteBattleViewModel](client/viewmodel/RemoteBattleViewModel.cpp) 将战斗指令入队后锁定重复输入，收到 `battle_ack` 后解除等待。联机时路由器只订阅会话。会话在批末至多调用一次 `notifyChange()`，空轮询、过期版本和重复确认不会触发刷新。即使服务端递增了版本号，只要房间和战斗内容相同，也会跳过刷新。回调只标记待刷新，路由器等 `update` 返回后再执行 `run()`，此时可以安全地销毁已退出的会话。
+
+**房间操作与重连**
+
+- 认证最多等待 4 秒。服务端先发送认证结果，有旧房间时再广播 `state`。客户端从认证成功起等待 1 秒，期间暂存建房或入房请求。收到恢复状态时先让用户选择，未发出的请求取消。窗口结束后，没有对应入房请求的首次房间广播仍会触发重连提示。
+- 建房成功以返回的 `room_id` 为准，入房成功以目标房间的 `state` 为准。通用拒绝 `status = 0` 不含命令标识，无法单独确认退房结果或解除战斗等待。
+- 普通退房和拒绝重连都发送 `leave_room`，收到本房间的有效 `room_closed` 后留在大厅。退出联机会话还会销毁会话并返回主菜单。被动关闭会在大厅提示用户并刷新列表。
+- 已发送的房间请求等待 5 秒。超时只提示结果未确认，拒绝重连超时会重新显示选择框。断线时清理本地会话状态，再次连接后由服务端决定能否恢复。
 
 ### 5.7 服务端架构
 
@@ -554,7 +589,7 @@ flowchart LR
 
 [AdventureViewModel](client/viewmodel/AdventureViewModel.h) 将对象到界面状态的映射交给 Lambda，使用 `std::transform`、迭代器和 `std::back_inserter` 生成独立的展示序列，保留原牌组的内容与顺序。转换遗物无需捕获外部数据，地图转换按值捕获当前节点、按引用读取可达集合并用 `std::find` 判断可达性，奖励转换则捕获 `this` 以查询卡牌定义。
 
-函数对象也用于延后执行行为。[效果映射表](core/effect/EffectReg.cpp)和[状态通知机制](client/viewmodel/ObservableViewModel.h)通过 `std::function` 保存处理函数与回调，使效果的触发时机与具体行为、状态变化与界面响应相互独立。
+函数对象也用于延后执行行为。[效果映射表](core/effect/EffectReg.cpp)和[状态通知机制](client/viewmodel/ObservableObject.h)通过 `std::function` 保存处理函数与回调，使效果的触发时机与具体行为、状态变化与界面响应相互独立。
 
 ### 6.5 智能指针与对象所有权
 

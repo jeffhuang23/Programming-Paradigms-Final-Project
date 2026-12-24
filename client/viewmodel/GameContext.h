@@ -9,7 +9,6 @@
 #include "LocalGameSession.h"
 #include "data/GameDatabase.h"
 #include "network/NetworkClient.h"
-#include "viewmodel/RemoteGameSession.h"
 #include "RemoteGameSession.h"
 
 #include <nlohmann/json.hpp>
@@ -148,25 +147,34 @@ public:
         return !token.empty();
     }
 
-    bool startRemoteGame() {
-        if (token.empty() || hasSession()) {
-            return false;
-        }
-        auto remoteSession = std::make_unique<RemoteGameSession>();
-        if (!remoteSession->connect(wsURL, token)) {
-            return false;
-        }
-        session = std::move(remoteSession);
-        return true;
+    RemoteGameSession* getRemoteSession() {
+        return dynamic_cast<RemoteGameSession*>(session.get());
     }
 
-    RemoteGameSession& getRemoteSession() {
-        return dynamic_cast<RemoteGameSession&>(*session);
+    RemoteGameSession* startRemoteGame() {
+        if (!isLoggedIn()) {
+            return nullptr;
+        }
+        if (auto* remote = getRemoteSession()) {
+            if (remote->isConnected()) {
+                return remote;
+            }
+            exitGame();
+        }
+        if (hasSession()) {
+            return nullptr;
+        }
+        auto remote = std::make_unique<RemoteGameSession>();
+        if (!remote->connect(wsURL, token)) {
+            return nullptr;
+        }
+        session = std::move(remote);
+        return getRemoteSession();
     }
 
-    void update() {
-        if (auto remote = dynamic_cast<RemoteGameSession*>(session.get())) {
-            remote->update();
+    void update(float dt) {
+        if (auto* remote = getRemoteSession()) {
+            remote->update(dt);
         }
     }
 };

@@ -1,13 +1,13 @@
-// ObservableViewModel.h
+// ObservableObject.h
 
-#ifndef OBSERVABLE_VIEWMODEL_H
-#define OBSERVABLE_VIEWMODEL_H
+#ifndef OBSERVABLE_OBJECT_H
+#define OBSERVABLE_OBJECT_H
 
 #include <utility>
 #include <functional>
 
 namespace game::client {
-class ObservableViewModel {
+class ObservableObject {
 private:
     std::function<void()> onChange;
 
@@ -19,7 +19,7 @@ protected:
     }
 
 public:
-    virtual ~ObservableViewModel() = default;
+    virtual ~ObservableObject() = default;
     void setOnChange(std::function<void()> callback) {
         onChange = std::move(callback);
     }

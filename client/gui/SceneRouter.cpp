@@ -1,5 +1,4 @@
 // SceneRouter.cpp
-// startRemotePolling()、stopRemotePolling() 及 exitingRemoteRoom 退房等待与超时逻辑由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include "gui/SceneRouter.h"
 #include "CCDirector.h"
@@ -20,17 +19,11 @@
 namespace game::client {
 
 SceneRouter::SceneRouter(GameContext& context)
-    : context(context)
-    , roomDiscoveryVM(context) {
-    roomDiscoveryVM.setOnChange([this]() { run(); });
+    : context(context) {
 }
 
 SceneRouter::~SceneRouter() {
-    stopRemotePolling();
-}
-
-RoomDiscoveryViewModel& SceneRouter::getRoomDiscoveryViewModel() {
-    return roomDiscoveryVM;
+    stopRemoteUpdates();
 }
 
 template <typename T>
@@ -52,94 +45,47 @@ void SceneRouter::showScene() {
     }
 }
 
-void SceneRouter::startRemotePolling() {
-    if (remoteUpdateScheduled) {
-        return;
+RemoteGameSession* SceneRouter::ensureRemoteSession() {
+    auto* remote = context.startRemoteGame();
+    if (!remote || remoteUpdateScheduled) {
+        return remote;
     }
-    auto* director = cocos2d::Director::getInstance();
-    if (director == nullptr ||
-        director->getScheduler() == nullptr) {
-        return;
-    }
+    // 回调只标记变化。update 返回后才允许切换场景或销毁会话。
+    remote->setOnChange([this]() { remoteChanged = true; });
     remoteUpdateScheduled = true;
-    director->getScheduler()->schedule(
+    cocos2d::Director::getInstance()->getScheduler()->schedule(
         [this](float dt) {
-            if (!context.hasSession() ||
-                dynamic_cast<RemoteGameSession*>(
-                    &context.getSession()
-                ) == nullptr) {
-                exitingRemoteRoom = false;
-                stopRemotePolling();
-                return;
-            }
-            bool changed = roomDiscoveryVM.pollRemote(dt);
-            if (exitingRemoteRoom) {
-                auto* remote = roomDiscoveryVM.getRemoteSessionPtr();
-                if (!remote || !remote->isConnected()) {
-                    exitingRemoteRoom = false;
-                    exitRoomMessage = "连接已断开，未能确认退出房间";
-                    stopRemotePolling();
-                    roomDiscoveryVM.resetPending();
-                    context.exitGame();
-                    selectingCharacter = false;
-                    browsingRooms = true;
-                    roomDiscoveryVM.setStatusMessage(exitRoomMessage);
-                    return;
-                }
-                if (remote->isAuthenticated() &&
-                    remote->getRoomID().empty() &&
-                    remote->getRoomStatus() == RoomStatus::NONE) {
-                    exitingRemoteRoom = false;
-                    exitGame();
-                    return;
-                }
-                exitRoomElapsed += dt;
-                if (remote->getRejectionCount() != exitRoomRejectionCount ||
-                    exitRoomElapsed >= 5.0f) {
-                    exitingRemoteRoom = false;
-                    exitRoomMessage = "退出房间失败，请重试";
-                    roomDiscoveryVM.setStatusMessage(exitRoomMessage);
-                    return;
-                }
-                return;
-            }
-            if (changed) {
+            context.update(dt);
+            if (remoteChanged) {
+                remoteChanged = false;
                 run();
             }
         },
         this,
         0.05f,
         false,
-        "scene_router_remote_poll"
+        "scene_router_remote_update"
     );
+    return remote;
 }
 
-void SceneRouter::stopRemotePolling() {
+void SceneRouter::stopRemoteUpdates() {
     if (!remoteUpdateScheduled) {
         return;
     }
+    if (auto* remote = context.getRemoteSession()) {
+        remote->setOnChange({});
+    }
     if (auto* director = cocos2d::Director::getInstance()) {
         if (auto* scheduler = director->getScheduler()) {
-            scheduler->unschedule("scene_router_remote_poll", this);
+            scheduler->unschedule("scene_router_remote_update", this);
         }
     }
     remoteUpdateScheduled = false;
-}
-
-void SceneRouter::bindRemoteSessionCallbacks() {
-    if (!context.hasSession()) {
-        return;
-    }
-    if (auto* remote = dynamic_cast<RemoteGameSession*>(&context.getSession())) {
-        remote->getBattleViewModel().setOnChange([this]() { run(); });
-        startRemotePolling();
-    }
+    remoteChanged = false;
 }
 
 void SceneRouter::run() {
-    if (exitingRemoteRoom) {
-        return;
-    }
     if (!isLoggedIn) {
         showScene<LoginScene>();
         return;
@@ -179,67 +125,47 @@ void SceneRouter::run() {
         return;
     }
 
-    if (auto* remote = dynamic_cast<RemoteGameSession*>(&context.getSession())) {
-        if (roomDiscoveryVM.shouldStayInLobbyForReconnect()) {
-            showScene<RoomDiscoveryScene>();
-            return;
-        }
-        switch (remote->getRoomStatus()) {
-        case RoomStatus::PLAYING:
-        case RoomStatus::PAUSED:
-            showScene<BattleScene>();
-            break;
-        case RoomStatus::FINISHED:
-            showScene<ResultScene>();
-            break;
-        case RoomStatus::WAITING:
-        case RoomStatus::NONE:
-            if (browsingRooms) {
-                showScene<RoomDiscoveryScene>();
-            }
-            else {
-                showScene<MainMenuScene>();
-            }
-            break;
-        }
+    auto* remote = context.getRemoteSession();
+    const auto operation = remote->getRoomOperation();
+    if (operation == RoomOperation::EXITED) {
+        exitGame();
+        return;
+    }
+    if (!remote->isConnected()) {
+        stopRemoteUpdates();
+    }
+    if (operation == RoomOperation::AWAITING_RECONNECT ||
+        operation == RoomOperation::DECLINING_RECONNECT ||
+        operation == RoomOperation::LEAVING) {
+        showScene<RoomDiscoveryScene>();
+        return;
+    }
+    switch (remote->getRoomStatus()) {
+    case RoomStatus::PLAYING:
+    case RoomStatus::PAUSED:
+        showScene<BattleScene>();
+        break;
+    case RoomStatus::FINISHED:
+        showScene<ResultScene>();
+        break;
+    case RoomStatus::WAITING:
+    case RoomStatus::NONE:
+        showScene<RoomDiscoveryScene>();
+        break;
     }
 }
 
 void SceneRouter::exitGame() {
-    if (exitingRemoteRoom) {
+    auto* remote = context.getRemoteSession();
+    if (remote && !remote->getRoomID().empty()) {
+        remote->exitGame();
         return;
     }
-    if (context.hasSession()) {
-        auto* remote = dynamic_cast<RemoteGameSession*>(&context.getSession());
-        if (remote && !remote->getRoomID().empty()) {
-            roomDiscoveryVM.resetPending();
-            exitRoomRejectionCount = remote->getRejectionCount();
-            if (!remote->leaveRoom()) {
-                exitRoomMessage = "发送退出房间请求失败，请重试";
-                roomDiscoveryVM.setStatusMessage(exitRoomMessage);
-                return;
-            }
-            exitingRemoteRoom = true;
-            exitRoomElapsed = 0.0f;
-            exitRoomMessage = "正在退出房间...";
-            roomDiscoveryVM.setStatusMessage(exitRoomMessage);
-            auto* current =
-                cocos2d::Director::getInstance()->getRunningScene();
-            if (auto* currentScene =
-                dynamic_cast<BaseScene*>(current)) {
-                currentScene->refresh();
-            }
-            startRemotePolling();
-            return;
-        }
-    }
-    stopRemotePolling();
-    roomDiscoveryVM.resetPending();
+    stopRemoteUpdates();
     context.exitGame();
-    exitRoomMessage.clear();
     selectingCharacter = false;
     browsingRooms = false;
-    run();
+    showScene<MainMenuScene>();
 }
 
 void SceneRouter::loginSuccess() {
@@ -256,60 +182,14 @@ void SceneRouter::showCharacterSelect() {
 void SceneRouter::showRoomDiscovery() {
     browsingRooms = true;
     selectingCharacter = false;
-    roomDiscoveryVM.refreshRooms();
-    if (context.isLoggedIn() && roomDiscoveryVM.beginAutoReconnectCheck()) {
-        bindRemoteSessionCallbacks();
+    if (context.isLoggedIn()) {
+        ensureRemoteSession();
     }
     run();
-}
-
-void SceneRouter::createRemoteRoom() {
-    if (exitingRemoteRoom) {
-        return;
-    }
-    exitRoomMessage.clear();
-    if (roomDiscoveryVM.createRoom()) {
-        bindRemoteSessionCallbacks();
-    }
-}
-
-void SceneRouter::joinRemoteRoom(const std::string& roomID) {
-    if (exitingRemoteRoom) {
-        return;
-    }
-    exitRoomMessage.clear();
-    if (roomDiscoveryVM.joinRoom(roomID)) {
-        bindRemoteSessionCallbacks();
-    }
-}
-
-void SceneRouter::acceptReconnect() {
-    if (exitingRemoteRoom) {
-        return;
-    }
-    exitRoomMessage.clear();
-    roomDiscoveryVM.acceptReconnectPrompt();
-    run();
-}
-
-void SceneRouter::declineReconnect() {
-    if (exitingRemoteRoom) {
-        return;
-    }
-    exitRoomMessage.clear();
-    roomDiscoveryVM.declineReconnectPrompt();
-}
-
-void SceneRouter::leaveRemoteRoom() {
-    if (exitingRemoteRoom) {
-        return;
-    }
-    roomDiscoveryVM.leaveRoom();
 }
 
 void SceneRouter::logout() {
-    stopRemotePolling();
-    roomDiscoveryVM.resetPending();
+    stopRemoteUpdates();
     if (context.isLoggedIn()) {
         context.logout();
     }
@@ -321,7 +201,7 @@ void SceneRouter::logout() {
 }
 
 void SceneRouter::startLocalGame(int playerID) {
-    stopRemotePolling();
+    stopRemoteUpdates();
     context.startLocalGame(playerID);
     selectingCharacter = false;
     browsingRooms = false;

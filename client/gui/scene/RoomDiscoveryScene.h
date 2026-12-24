@@ -3,6 +3,9 @@
 #ifndef ROOM_DISCOVERY_SCENE_H
 #define ROOM_DISCOVERY_SCENE_H
 
+#include <string>
+#include <vector>
+
 #include "gui/scene/BaseScene.h"
 #include "ui/CocosGUI.h"
 
@@ -17,9 +20,20 @@ private:
     cocos2d::Node* rightContentContainer = nullptr;
     cocos2d::Node* reconnectModalOverlay = nullptr;
 
+    std::vector<std::string> rooms;
+    std::string filterKeyword;
+    std::string selectedRoomID;
+    int selectedCharacterID = 1;
+    bool roomsLoaded = false;
+
+    bool refreshRooms(bool silent = false);
+    void setFilterKeyword(const std::string& keyword);
+    RemoteGameSession* ensureRemoteSession();
+    void joinRoom(const std::string& roomID);
+    void updateRoomMessage(RemoteGameSession& remote, RoomNotice notice);
     void rebuildRoomList();
     void rebuildRightPanel();
-    void updateReconnectPromptOverlay();
+    void updateReconnectPromptOverlay(RoomNotice notice);
 
 public:
     CREATE_FUNC(RoomDiscoveryScene);
