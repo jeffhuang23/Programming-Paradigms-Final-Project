@@ -674,37 +674,30 @@ flowchart LR
     end
 ```
 
-**静态定义与运行时实例。** [GameDatabase](core/data/GameDatabase.cpp) 从 [JSON 配置目录](assets/data/) 读取卡牌、敌人、玩家、遗物、事件、地图和遭遇七类数据。每个文件中的数组按对应的 [Definition 类型](core/data/)反序列化，再以整数 ID 存入各自的索引表。同类定义出现重复 ID 时，后项会覆盖前项。加载流程的模板实现见第 6.3 节。
+**静态定义与运行时实例。** [GameDatabase](core/data/GameDatabase.cpp) 从 [JSON 配置目录](assets/data/) 读取卡牌、敌人、玩家、遗物、事件、地图和遭遇七类数据。每个文件中的数组按对应的 [Definition 类型](core/data/)反序列化，再以整数 ID 存入各自的索引表。同类定义出现重复 ID 时，后项会覆盖前项。加载流程的模板实现见第 6.2 节。
 
 以卡牌为例，[CardInstance](core/card/Card.cpp) 从 `CardDefinition` 读取费用等初始属性，依次将效果定义构造成 `Effect`，并根据 `effect_index` 判断是否存在升级方案。升级时只修改该实例指定效果的数值、名称、描述和升级标记。同一 ID 的两张牌可以分别处于已升级和未升级状态。调整现有效果的基础数值只需修改配置，新增效果行为仍需按第 5.3 节扩展实现。
 
 ## 6. 程序设计范式与 C++ 语言特性
 
-| C++ 语言或标准库特性 | 源码中的应用 | 解决的设计问题 |
+### 6.1 STL 容器与常用标准库类型
+
+游戏中有些数据需要保持顺序，有些数据需要按标识符查询。项目根据访问方式选择容器，并用标准库类型表达可选结果和互斥状态。
+
+| 类型 | 实际用途 | 选用原因 |
 | :--- | :--- | :--- |
-| 函数分解、条件分支与提前返回 | `Battle::endTurn()` 分阶段推进回合。 | 避免玩家尚未全部结束回合或胜负已定时继续执行后续阶段。 |
-| 组合、继承与虚函数 | 具体会话持有的战斗 ViewModel 通过基类引用提供给场景。 | 单机和联机共享出牌接口，分别处理本地结算与远端请求。 |
-| 函数模板与成员函数模板 | `loadData<DefinitionType>()`、`showScene<T>()` | 将类型差异与固定的加载、切换步骤分离。 |
-| 函数对象与 Lambda | `Effect` 保存处理函数，`ObservableViewModel` 保存通知回调。 | 调用方无需依赖具体效果实现或界面类。 |
-| STL 容器、迭代器与算法 | `std::transform` 将牌组元素转换为 `CardState`。 | 集中定义对象到界面数据的映射，避免场景重复遍历牌组。 |
-| 智能指针、移动语义与 RAII | `std::unique_ptr` 管理会话，`std::lock_guard` 管理消息队列的锁。 | 明确资源的持有者和释放时机，覆盖提前返回路径。 |
-| 可选值、变体与异常处理 | `std::optional` 表示结果缺失，`std::variant` 区分职业状态，远端会话捕获解析异常。 | 区分合法的不同状态、无返回值和无效的网络消息。 |
+| `std::vector` | [Player](core/entity/Player.h) 分别保存永久牌组、抽牌堆、手牌和弃牌堆。 | 牌堆大小随操作变化，手牌可按界面传入的下标访问，抽牌时可从抽牌堆末尾取牌。 |
+| `std::deque` | [Mage](core/player/Mage.cpp) 通过 `push_back()` 加入新印记，通过 `front()` 和 `pop_front()` 取出最早的印记。 | 印记满时按生成顺序移除最早的一枚，操作集中在队列两端。 |
+| `std::unordered_map` | [GameDatabase](core/data/GameDatabase.h) 按整数 ID 索引各类定义；[RoomManager](server/room/RoomManager.h) 分别维护房间号到房间、用户 ID 到房间号的映射。 | 可直接按键查找，处理玩家请求时无需逐个遍历房间。 |
+| `std::unordered_set` | `RoomManager::onlinePlayers` 保存在线用户 ID。 | 在线判断只关心成员是否存在，同一 ID 只保留一份。 |
+| `std::string` | [RoomManager::generateRoomID()](server/room/RoomManager.cpp) 将随机数格式化为六位房间号。 | 保留前导零，使界面显示、网络传输和房间查询使用同一标识。 |
+| `std::pair` | [AdventureViewModel::getUpgradeableCards()](client/viewmodel/AdventureViewModel.h) 将原牌组下标与 `CardState` 配对。 | 筛选后列表位置可能改变，仍可定位原牌组中需要升级的牌。 |
+| `std::optional` | `Mage::generateMark()` 在队列未满时返回 `std::nullopt`，已满时返回被移出的印记。 | 调用方能区分“没有溢出”和“溢出了哪种印记”，无需约定特殊编号。 |
+| `std::variant` | [PlayerState](client/viewmodel/state/PlayerState.h) 用 `specialState` 保存四种职业专属状态之一。 | 一个玩家同一时刻只对应一种职业状态，避免同时维护其他职业的无关字段。 |
 
-### 6.1 过程式编程与流程控制
+### 6.2 函数模板与泛型 Lambda
 
-[Battle::endTurn()](core/battle/Battle.cpp) 先检查战斗是否仍在进行，再检查玩家的存活状态、结束标记和待弃牌数。若仍有存活队友未结束回合，函数设置当前玩家的结束标记后返回成功。只有最后一名存活玩家结束回合才依次调用 `enemyTurn()`、`roundEnd()` 和 `roundBegin()`。前两个阶段结束后均检查胜负，使第 4.3 节中的结算顺序可以直接从调用流程追踪。
-
-[回放器](test/ReplayTest.cpp) 同样按顺序处理输入，利用 `pendingResult` 记录上一条战斗指令是否仍需核对结果，避免把一条操作的预期值误用于下一条操作。
-
-### 6.2 面向对象编程与运行时多态
-
-组合决定对象由谁管理，虚接口决定调用哪一种实现。第 5.2 节中的 `Battle` 只引用玩家，因而能同时服务于 `Adventure` 和 `Room`。玩家的牌组由 `Player` 封装，外部通过 `getMasterDeck() const` 取得常量引用，读取牌组无需复制，也不能通过该引用修改牌组。
-
-[本地](client/viewmodel/LocalBattleViewModel.h)和[远端](client/viewmodel/RemoteBattleViewModel.h)战斗 ViewModel 用 `override` 实现同一组纯虚函数，签名不匹配时编译器可直接报错。场景经 `GameSession::getBattleViewModel()` 取得基类引用后，调用 `playCard()` 时由对象的实际类型选择实现。需要访问模式专属接口时，`GameContext::update()` 利用 RTTI 和指针形式的 `dynamic_cast` 识别远端会话，转换失败即跳过更新。
-
-### 6.3 泛型编程与模板复用
-
-**统一加载七类定义。** [GameDatabase.cpp](core/data/GameDatabase.cpp) 在文件作用域定义 `loadData<DefinitionType>()` 函数模板。构造函数传入文件路径、数组键名和目标容器，编译器由 `std::unordered_map<int, DefinitionType>` 推导元素类型。七类定义共用以下循环。
+**统一加载游戏定义。** [GameDatabase.cpp](core/data/GameDatabase.cpp) 在文件作用域定义函数模板 `loadData<DefinitionType>()`。调用方传入文件路径、数组键名和目标容器，编译器从 `std::unordered_map<int, DefinitionType>` 推导定义类型。第 5.8 节中的七类数据共用以下循环。
 
 ```cpp
 for (auto item : data.at(key)) {
@@ -712,19 +705,33 @@ for (auto item : data.at(key)) {
 }
 ```
 
-模板将文件读取、数组遍历和 ID 索引集中在一处，具体字段的转换交给 `item.get<DefinitionType>()`。查询接口 `getCardDefinition(int id) const` 返回常量引用，使多个实例能读取同一份静态定义。
+读取文件、遍历数组和建立索引的步骤相同，字段差异由 `item.get<DefinitionType>()` 对应的反序列化实现处理。查询时，`getCardDefinition(int id) const` 等常成员函数返回常量引用，调用方可以读取定义，无需复制整份数据。
 
-**复用场景切换流程。** [SceneRouter::showScene<T>()](client/gui/SceneRouter.cpp) 是成员函数模板。若 `dynamic_cast<T*>(current)` 成功，则直接刷新当前场景；否则调用 `T::create()`、`bind()` 和 `refresh()`，再根据是否已有场景选择首次运行或替换。场景类型在编译时确定，当前场景能否复用在运行时判断。
+**复用场景切换流程。** [SceneRouter::showScene<T>()](client/gui/SceneRouter.cpp) 是成员函数模板。调用 `showScene<BattleScene>()` 时，模板参数指定目标场景类型。若 `dynamic_cast<T*>(current)` 成功，路由器直接刷新当前场景；否则调用 `T::create()`、`bind()` 和 `refresh()`，再根据是否已有场景选择首次运行或替换。模板统一了各场景的创建步骤，运行时类型检查则决定能否复用已有对象。
 
-### 6.4 函数式编程思想与回调
+**在局部转换中推导参数类型。** [Room::startBattle()](server/room/Room.cpp) 遍历玩家列表时使用以下泛型 Lambda。
 
-第 5.3 节的 `Effect` 和第 5.6 节的 `ObservableViewModel` 都将函数作为值保存，但绑定时机不同。前者在构造时按效果类型查表，后者通过 `setOnChange(std::function<void()> callback)` 接收路由器传入的函数对象。路由器传入 `[this]() { run(); }`，ViewModel 只需在状态改变时调用它。回调捕获的是路由器指针，调用时路由器必须仍然有效。
+```cpp
+[](const auto& player) {
+    return player.second.get();
+}
+```
 
-这两处利用了函数可传递、保存和延后调用的特性。战斗效果会改变角色状态，回调也会触发场景刷新，项目只在行为组织和数据转换中采用部分函数式编程思想。
+这里的 `player` 实际是用户 ID 与玩家智能指针组成的 `std::pair`。`const auto&` 让编译器推导元素类型，避免重复写出嵌套类型，也避免复制独占资源的智能指针。`get()` 只取得供战斗使用的指针，玩家仍归房间所有。
 
-### 6.5 STL 容器、泛型算法与 Lambda 表达式
+### 6.3 组合、继承与运行时多态
 
-**从游戏对象生成界面状态。** [AdventureViewModel::getDeck()](client/viewmodel/AdventureViewModel.h) 将转换函数传给 `std::transform`，以迭代器指定输入范围，通过 `std::back_inserter` 逐项追加结果。
+**组合与封装。** [Adventure](core/adventure/Adventure.h) 管理一局冒险，按需构造当前战斗和事件。[Player](core/entity/Player.cpp) 管理牌堆之间的转移，对外通过 `getMasterDeck() const` 提供只读访问。[CardInstance](core/card/Card.cpp) 将多个 `Effect` 组合为一张牌，升级时只调整指定效果。冒险流程、牌堆操作和效果数值分别由对应对象维护。
+
+**继承与虚函数。** [Character](core/entity/Character.h) 提供通用的受伤和状态处理接口。静默猎手覆盖 `getPoisonBonus()`，观者覆盖 `applyDamage()`，因此效果函数可以通过角色基类调用职业相关行为。派生类使用 `override`，由编译器检查函数签名是否与基类虚函数匹配。
+
+**接口多态。** [GameSession](client/viewmodel/GameSession.h) 通过纯虚函数 `getBattleViewModel()` 返回战斗接口。场景调用同一个 `playCard()` 时，[本地实现](client/viewmodel/LocalBattleViewModel.cpp) 返回核心层的出牌结果，[远端实现](client/viewmodel/RemoteBattleViewModel.cpp) 返回命令发送结果，实际结算仍需等待服务端消息。两者继承自 [BattleViewModel](client/viewmodel/BattleViewModel.h)，并复用 `ObservableViewModel` 的通知机制。视图层同样通过 [BaseScene](client/gui/scene/BaseScene.h) 的纯虚函数 `refresh()` 统一刷新入口。
+
+只有远端会话需要轮询网络消息。[GameContext::update()](client/viewmodel/GameContext.h) 通过 RTTI 和指针形式的 `dynamic_cast` 判断当前对象是否为 `RemoteGameSession`，转换结果为空时跳过更新。这样，单机会话无需实现网络轮询接口。
+
+### 6.4 函数式编程思想与数据转换
+
+**将转换规则作为参数传递。** [AdventureViewModel::getDeck()](client/viewmodel/AdventureViewModel.h) 从核心层读取 `CardInstance` 序列，按原顺序生成界面所需的 `CardState` 序列。
 
 ```cpp
 std::transform(
@@ -737,11 +744,27 @@ std::transform(
 );
 ```
 
-泛型 Lambda 以常量引用读取牌组元素。转换地图时，`[current, &available]` 按值保存当前节点编号，按引用读取本次遍历的可达集合，用 `std::find` 判断节点能否选择；转换奖励时，`[this]` 使函数能通过成员 `database` 将卡牌 ID 转为展示数据。上述转换均在调用期间完成，界面无需自行遍历核心对象。
+`std::transform` 负责遍历输入范围，Lambda 定义单个元素的转换规则，`std::back_inserter` 将结果追加到新的容器。整个过程只读取原牌组。界面得到可直接展示的数据，无需访问核心对象的内部状态。
 
-### 6.6 现代 C++ 资源管理与拷贝控制
+同一 ViewModel 根据转换所需的上下文选择不同的捕获方式。
 
-**会话所有权。** [GameContext.h](client/viewmodel/GameContext.h) 以 `std::unique_ptr<GameSession>` 独占当前会话。`startRemoteGame()` 先在局部创建远端会话，连接步骤成功后才移交所有权。
+| 方法 | 输入与输出 | 转换函数所需的数据 |
+| :--- | :--- | :--- |
+| `getRelics()` | `RelicInstance` → `RelicState` | 单个遗物已包含所需信息，使用无捕获 Lambda。 |
+| `getMapState()` | `MapNode` → `MapNodeState` | `[current, &available]` 按值保存当前节点编号，按引用读取可达节点集合，通过 `std::find` 判断能否选择。引用仅在本次同步遍历中使用。 |
+| `getRewards()` | 卡牌 ID → `CardState` | `[this]` 使转换函数能够访问成员 `database`，查出卡牌定义后构造实例及界面状态。 |
+
+**保存并延后调用函数。** [Effect](core/effect/Effect.cpp) 在构造时按效果类型从[静态映射表](core/effect/EffectReg.cpp)取得处理函数，执行时再传入来源、目标和数值。[ObservableViewModel](client/viewmodel/ObservableViewModel.h) 通过 `setOnChange()` 接收并保存 `std::function<void()>`，状态变化时由 `notifyChange()` 调用。这使效果执行流程和状态通知流程可以分别复用。战斗效果仍会修改角色状态，项目在数据映射和回调中运用了部分函数式编程思想。
+
+### 6.5 智能指针与对象所有权
+
+[Adventure.cpp](core/adventure/Adventure.cpp) 根据职业编号通过 `std::make_unique` 创建具体角色，以 `std::unique_ptr<Player>` 统一持有。联机时，[Room](server/room/Room.h) 分别以智能指针持有玩家和战斗。[Battle](core/battle/Battle.h) 仅通过 `std::vector<Player*>` 引用参战玩家。战斗对象释放时不会销毁玩家，持有者则必须保证这些指针在战斗期间有效。
+
+[GameContext](client/viewmodel/GameContext.h) 通过 `std::unique_ptr<GameSession>` 管理当前会话。退出时调用 `session.reset()`，由 `GameSession` 的虚析构函数保证具体会话及其成员按类型正确销毁。`GameContext` 与 [LocalGameSession](client/viewmodel/LocalGameSession.h) 用 `= delete` 禁止拷贝构造和拷贝赋值，避免重复持有资源，或使复制后的 ViewModel 仍引用原会话中的冒险对象。
+
+### 6.6 移动语义
+
+**转移会话所有权。** [GameContext::startRemoteGame()](client/viewmodel/GameContext.h) 先用局部智能指针管理新会话，完成 WebSocket 连接和令牌发送后才将其交给上下文。
 
 ```cpp
 if (!remoteSession->connect(wsURL, token)) {
@@ -750,9 +773,25 @@ if (!remoteSession->connect(wsURL, token)) {
 session = std::move(remoteSession);
 ```
 
-失败返回时局部智能指针自动释放对象；退出游戏时 `session.reset()` 通过虚析构函数释放具体会话。`GameContext` 和 `LocalGameSession` 用 `= delete` 禁止拷贝构造和拷贝赋值，避免复制管理对象后内部引用仍指向原会话。
+若连接步骤失败，局部指针在返回时自动释放对象。成功时，`std::move` 将局部指针转换为右值引用，由 `unique_ptr` 的移动赋值转移所有权。赋值后 `remoteSession` 为空，新建的会话对象由 `session` 管理，无需复制网络连接或线程。
 
-**互斥锁与线程生命周期。** [NetworkClient.cpp](client/network/NetworkClient.cpp) 在接收线程写入消息，在轮询时批量取走消息。`getMessage()` 的关键操作如下。
+**转移容器中的数据。** [Player::drawCards()](core/entity/Player.cpp) 将抽牌堆末尾的卡牌移入局部对象，再根据手牌容量移入手牌或弃牌堆。[RemoteGameSession](client/viewmodel/RemoteGameSession.cpp) 将解析得到的 `newState` 移交给 [RemoteBattleViewModel::updateState()](client/viewmodel/RemoteBattleViewModel.cpp)，后者再移入成员 `state`。这些操作利用卡牌和战斗状态中字符串、容器的移动能力，减少对已不再需要的临时数据的复制。
+
+### 6.7 JSON 解析与异常处理
+
+网络请求可能在不同阶段失败。客户端根据失败发生的位置，决定返回空结果、向界面报告错误或终止当前连接。
+
+| 处理位置 | 异常或失败条件 | 处理方式 |
+| :--- | :--- | :--- |
+| [NetworkClient::post()](client/network/NetworkClient.cpp) | HTTP 请求未取得响应，或 `nlohmann::json::parse()` 解析正文时抛出 JSON 异常。 | 记录错误并返回 `std::nullopt`，调用方先检查是否取得结果。 |
+| [GameContext::getRooms()](client/viewmodel/GameContext.h) | 正文可以解析，但 `rooms` 字段缺失或无法转换为 `std::vector<std::string>`。 | 捕获 `nlohmann::json::exception`，设置错误消息并返回空列表，使界面能区分查询失败与暂无房间。 |
+| [RemoteGameSession::update()](client/viewmodel/RemoteGameSession.cpp) | WebSocket 消息格式或字段类型错误，或 `handleMessage()` 遇到未知房间状态并抛出 `std::invalid_argument`。 | 捕获相应异常，记录错误、断开连接并停止处理本批消息，避免继续使用无法解释的房间状态。 |
+
+### 6.8 多线程编程与线程锁
+
+**客户端的线程分工。** [NetworkClient::connect()](client/network/NetworkClient.cpp) 在 WebSocket 连接成功后创建 `std::thread`，通过捕获 `this` 的 Lambda 调用 `receiveLoop()`。接收线程执行 `ws->read()`，将文本消息追加到 `messages`。游戏主线程通过 [SceneRouter](client/gui/SceneRouter.cpp) 安排的定时轮询取出消息，再由远端会话解析并通知界面。接收线程不直接操作场景。发送命令时，`send()` 直接调用 `ws->send()`。
+
+**共享数据与临界区。** [NetworkClient.h](client/network/NetworkClient.h) 中的 `std::mutex mut` 保护连接标记 `connected` 和消息容器 `messages`。`isConnected()` 和 `setConnected()` 均通过 `std::lock_guard<std::mutex>` 读写连接标记。接收线程在读到文本后加锁追加消息，主线程在 `getMessage()` 中持有同一把锁，批量取走当前消息。
 
 ```cpp
 std::lock_guard<std::mutex> lock(mut);
@@ -761,13 +800,13 @@ messages.clear();
 return result;
 ```
 
-锁对象利用 RAII 在离开作用域时自动解锁，消息解析在锁外完成。析构时 `disconnect()` 关闭连接并等待接收线程结束。
+`std::lock_guard` 在构造时获得互斥锁，离开作用域时通过析构自动解锁。移动和清空容器在同一临界区内完成，接收线程无法在两步之间插入新消息。网络读取和 JSON 解析均在锁外进行，主线程处理上一批消息时，接收线程可以继续写入下一批。连接初始化时的清空和标记设置则使用显式的 `lock()` 与 `unlock()`。
 
-### 6.7 状态表示与异常处理
+**线程退出与资源释放。** 接收线程通过 `this` 访问客户端成员，因此必须在相关资源销毁前结束。`disconnect()` 先将连接标记置为假，关闭仍打开的 WebSocket，再检查 `receiveThread.joinable()`，调用 `join()` 等待线程结束，最后执行 `ws.reset()`。等待期间不持有 `mut`，接收线程仍可在退出前调用 `setConnected(false)`。析构函数也调用这一清理流程。
 
-当某项数据可以缺失时，`std::optional` 允许调用方显式检查其存在性。例如 [Mage::generateMark()](core/player/Mage.cpp) 在印记队列未满时返回 `std::nullopt`，队列已满时返回被挤出的最早印记，调用方据此决定是否结算溢出效果。第 5.4 节中的 `std::variant` 则用于表示互斥的职业状态，访问前需区分具体类型。
+**服务端的互斥范围。** [RoomManager::joinRoom()](server/room/RoomManager.cpp) 在一次加锁期间检查玩家归属和房间是否存在、向房间添加玩家并更新 `playerRooms`。若两名玩家同时申请最后一个位置，后进入临界区的请求会看到前一次操作提交后的房间状态。当前各房间共用同一个 `RoomManager` 互斥锁，不同房间的加锁操作也会相互等待。
 
-[NetworkClient::post()](client/network/NetworkClient.cpp) 在请求失败或捕获响应正文的 JSON 解析异常后返回 `std::nullopt`，调用方可据此提示连接失败。[RemoteGameSession::update()](client/viewmodel/RemoteGameSession.cpp) 在处理连续的状态消息时捕获 `nlohmann::json::exception` 和 `std::invalid_argument`，例如收到未知房间状态时会记录错误、断开连接并停止本批消息的处理。
+[SessionManager](server/http/SessionManager.cpp) 使用独立的互斥锁管理用户与 WebSocket 连接的映射。`sendMessage()` 从查找连接到调用 `ws->send()` 全程持锁，期间其他线程不能通过 `removeClient()` 删除该条目，但耗时的发送也会延迟同一管理器中的其他连接操作。
 
 ## 7. 项目构建与软件交付
 
