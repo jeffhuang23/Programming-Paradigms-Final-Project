@@ -692,6 +692,8 @@ ctest --test-dir build/windows -R ManualReplay --output-on-failure --no-tests=er
 
 ChatGPT 辅助生成[构建配置](docs/ai-records/001-cmake-vcpkg.md)、[依赖脚本](docs/ai-records/002-python3-migration.md)、[卡面插图](docs/ai-records/004-card%20face-assets.md)和初版回放测试。成员调整平台配置并验证 macOS 联合构建与依赖下载。[账号操作](client/viewmodel/GameContext.h)及[远端消息处理](client/viewmodel/RemoteGameSession.cpp)中的部分生成代码经人工核验后采用。DeepSeek 辅助探索性测试，成员复核预期值。Codex 辅助整理报告、精简文字并比对源码和日志。
 
+开发者与 ChatGPT 讨论联机会话架构后，由 Codex 按确认的方案重构。ChatGPT 协助审查分支并分析 iPad 崩溃，开发者使用 LLDB 定位问题、修改场景生命周期管理并在真机验证。详见 [AI-010：联机会话重构与 iOS 闪退排查](docs/ai-records/010-remote-session-refactoring.md)。
+
 ## 11. 项目总结与不足
 
 单机冒险与联机首领战复用核心规则和战斗界面，会话接口隔离了本地结算与远端请求。当前重连依赖内存中的房间，跨版本回放受地图及随机实现影响。后续可保存战局快照，在日志中记录规则、地图与工具链版本，并补充各平台安装、跨端联机和内存检查记录。

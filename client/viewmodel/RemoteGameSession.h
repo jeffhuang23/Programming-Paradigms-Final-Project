@@ -1,4 +1,5 @@
 // RemoteGameSession.h
+// Codex 按开发者确认的设计拆分连接、房间和异步操作状态，接入 ObservableObject（AI-010）。
 
 #ifndef REMOTE_GAME_SESSION_H
 #define REMOTE_GAME_SESSION_H

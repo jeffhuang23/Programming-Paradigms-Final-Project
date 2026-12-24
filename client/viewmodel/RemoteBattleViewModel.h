@@ -1,4 +1,5 @@
 // RemoteBattleViewModel.h
+// Codex 调整 updateState() 和 clearPending() 的返回值，供会话合并通知（AI-010）。
 
 #ifndef REMOTE_BATTLE_VIEWMODEL_H
 #define REMOTE_BATTLE_VIEWMODEL_H

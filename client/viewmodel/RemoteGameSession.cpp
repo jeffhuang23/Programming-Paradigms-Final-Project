@@ -1,4 +1,8 @@
 // RemoteGameSession.cpp
+// 初版 handleMessage() 由 ChatGPT 生成，经人工核验后采用。
+// https://chatgpt.com/s/t_6b1a731469fc819193e05434b9a93020
+// 原拒绝计数反馈由 Antigravity (Gemini) 辅助补充，经人工审核与联机实测修正（AI-009）。
+// Codex 重构消息处理，以 RoomNotice 替代拒绝计数，整合房间操作、重连和批量通知（详见 docs/ai-records/010-remote-session-refactoring.md）。
 
 #include "viewmodel/RemoteGameSession.h"
 #include "viewmodel/state/StateParser.h"

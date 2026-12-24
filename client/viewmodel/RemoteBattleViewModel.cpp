@@ -1,4 +1,5 @@
 // RemoteBattleViewModel.cpp
+// Codex 补充战斗状态比较，改由 RemoteGameSession 在批末统一通知（AI-010）。
 
 #include "viewmodel/RemoteBattleViewModel.h"
 #include "network/NetworkClient.h"

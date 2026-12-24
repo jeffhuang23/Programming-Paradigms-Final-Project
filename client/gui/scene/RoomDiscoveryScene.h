@@ -1,4 +1,5 @@
 // RoomDiscoveryScene.h
+// Codex 补充大厅界面状态及列表、提示相关声明（AI-010）。
 
 #ifndef ROOM_DISCOVERY_SCENE_H
 #define ROOM_DISCOVERY_SCENE_H

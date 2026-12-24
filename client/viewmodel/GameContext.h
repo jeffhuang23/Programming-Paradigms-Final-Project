@@ -1,6 +1,7 @@
 // GameContext.h
 // https://chatgpt.com/s/t_6b1a742525508191b10dcb9756a93ddd
 // 登录登出为 ChatGPT 直接生成，经人工校验后直接使用
+// Codex 调整远端会话的创建、复用与更新入口，保留原有 HTTP 接口（AI-010）。
 
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
