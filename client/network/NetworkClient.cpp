@@ -3,6 +3,9 @@
 
 #include "network/NetworkClient.h"
 #include "platform/CCFileUtils.h"
+#if defined(_MSC_VER) && defined(__SSIZE_T) && !defined(_SSIZE_T_DEFINED)
+#define _SSIZE_T_DEFINED
+#endif
 #include <deque>
 #include <httplib.h>
 #include <memory>
