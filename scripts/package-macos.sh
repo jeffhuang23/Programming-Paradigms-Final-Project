@@ -17,4 +17,5 @@ diskutil image create from \
     "$DMG"
 echo "Packaging completed successfully!"
 echo "$DMG"
+rm -rf dist/macos
 open "$DMG"
