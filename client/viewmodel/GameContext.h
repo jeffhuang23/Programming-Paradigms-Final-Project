@@ -1,23 +1,24 @@
 // GameContext.h
+
 // https://chatgpt.com/s/t_6b1a742525508191b10dcb9756a93ddd
 // 登录登出为 ChatGPT 直接生成，经人工校验后直接使用
 
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
 
-#include "GameSession.h"
-#include "LocalGameSession.h"
-#include "data/GameDatabase.h"
-#include "network/NetworkClient.h"
-#include "RemoteGameSession.h"
-
-#include <nlohmann/json.hpp>
-
 #include <memory>
-#include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
+
+#include "data/GameDatabase.h"
+#include "GameSession.h"
+#include "LocalGameSession.h"
+#include "network/NetworkClient.h"
+#include "RemoteGameSession.h"
 
 namespace game::client {
 class GameContext {
@@ -29,11 +30,12 @@ private:
     const std::string httpURL = "https://game.shicirecite.cn";
     const std::string wsURL = "wss://game.shicirecite.cn/game/ws";
     std::string errorMessage;
-    
+
 public:
     GameContext() = default;
     GameContext(const GameContext&) = delete;
     GameContext& operator=(const GameContext&) = delete;
+
     void startLocalGame(int playerID) {
         session = std::make_unique<LocalGameSession>(database, playerID);
     }
@@ -180,4 +182,4 @@ public:
 };
 } // namespace game::client
 
-#endif
+#endif // GAME_CONTEXT_H

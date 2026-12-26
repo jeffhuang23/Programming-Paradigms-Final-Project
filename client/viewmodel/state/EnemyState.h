@@ -64,4 +64,4 @@ struct EnemyState : public CharacterState {
 };
 } // namespace game::client
 
-#endif
+#endif // ENEMY_STATE_H

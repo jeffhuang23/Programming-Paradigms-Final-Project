@@ -3,8 +3,10 @@
 #ifndef RELIC_STATE_H
 #define RELIC_STATE_H
 
-#include "relic/Relic.h"
 #include <string>
+
+#include "relic/Relic.h"
+
 namespace game::client {
 struct RelicState {
     int id = 0;
@@ -21,4 +23,4 @@ struct RelicState {
 };
 } // namespace game::client
 
-#endif
+#endif // RELIC_STATE_H

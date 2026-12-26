@@ -1,20 +1,22 @@
 // AdventureUIHelper.h
+
 // ensureAssetSearchPaths()、resolveAssetPath()、sharedMenuMusicId()、ensureMenuMusic() 及 createDeckOverlay() 由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #ifndef ADVENTURE_UI_HELPER_H
 #define ADVENTURE_UI_HELPER_H
 
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <string>
 #include <utility>
 #include <vector>
-#include <cstdint>
 
-#include "cocos2d.h"
+#include <cocos2d.h>
+#include <ui/CocosGUI.h>
+
 #include "gui/SceneAudio.h"
-#include "ui/CocosGUI.h"
 #include "viewmodel/state/CardState.h"
 #include "viewmodel/state/PlayerState.h"
 #include "viewmodel/state/RelicState.h"
@@ -250,11 +252,7 @@ inline void showToast(cocos2d::Node* parent, const std::string& message) {
     banner->addChild(lbl, 1);
 
     parent->addChild(banner, 200);
-    banner->runAction(cocos2d::Sequence::create(
-        cocos2d::DelayTime::create(2.0f),
-        cocos2d::RemoveSelf::create(),
-        nullptr
-    ));
+    banner->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(2.0f), cocos2d::RemoveSelf::create(), nullptr));
 }
 
 inline cocos2d::Node* createDeckOverlay(
@@ -345,8 +343,8 @@ inline cocos2d::Node* createDeckOverlay(
             item->setTouchEnabled(selectable);
 
             const cocos2d::Color4F borderColor = selectable
-                ? cocos2d::Color4F(0.92f, 0.78f, 0.35f, 0.95f)
-                : cocos2d::Color4F(0.45f, 0.50f, 0.60f, 0.90f);
+                                                     ? cocos2d::Color4F(0.92f, 0.78f, 0.35f, 0.95f)
+                                                     : cocos2d::Color4F(0.45f, 0.50f, 0.60f, 0.90f);
             auto* cardBg = createBorderedPanel(
                 cocos2d::Size(cardW, cardH),
                 cocos2d::Color4F(0.17f, 0.20f, 0.28f, 0.95f),
@@ -548,4 +546,4 @@ inline cocos2d::Node* createTopBar(
 
 } // namespace game::client::ui_helper
 
-#endif
+#endif // ADVENTURE_UI_HELPER_H

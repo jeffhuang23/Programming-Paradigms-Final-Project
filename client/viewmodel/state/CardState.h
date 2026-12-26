@@ -3,8 +3,10 @@
 #ifndef CARD_STATE_H
 #define CARD_STATE_H
 
-#include "card/Card.h"
 #include <string>
+
+#include "card/Card.h"
+
 namespace game::client {
 struct CardState {
     int id = 0;
@@ -14,6 +16,7 @@ struct CardState {
     std::string cost;
     core::CardType type = core::CardType::ATTACK;
     bool exhaust = false;
+
     CardState(const core::CardInstance& card)
         : id(card.getId()),
           name(card.getName() + (card.isUpgraded() ? "+" : "")),
@@ -28,4 +31,4 @@ struct CardState {
 };
 } // namespace game::client
 
-#endif
+#endif // CARD_STATE_H

@@ -4,6 +4,7 @@
 #define GAME_SESSION_H
 
 #include "BattleViewModel.h"
+
 namespace game::client {
 class GameSession {
 public:
@@ -12,4 +13,4 @@ public:
 };
 } // namespace game::client
 
-#endif
+#endif // GAME_SESSION_H

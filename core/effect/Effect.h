@@ -1,17 +1,17 @@
 // Effect.h
 
-#ifndef EFFECT
-#define EFFECT
+#ifndef EFFECT_H
+#define EFFECT_H
 
 #include <functional>
 #include <vector>
 
-#include "entity/Character.h"
-#include "effect/EffectType.h"
 #include "data/CardDefinition.h"
-#include "data/RelicDefinition.h"
 #include "data/EnemyDefinition.h"
 #include "data/EventDefinition.h"
+#include "data/RelicDefinition.h"
+#include "effect/EffectType.h"
+#include "entity/Character.h"
 
 namespace game::core {
 class Effect {
@@ -38,4 +38,4 @@ public:
 
 } // namespace game::core
 
-#endif
+#endif // EFFECT_H

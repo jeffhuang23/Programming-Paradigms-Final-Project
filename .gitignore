@@ -125,5 +125,3 @@ venv/
 
 *.db
 dist
-
-.gradle

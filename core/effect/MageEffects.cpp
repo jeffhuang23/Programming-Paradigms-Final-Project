@@ -1,8 +1,8 @@
 // MageEffects.cpp
 
-#include <vector>
 #include <deque>
 #include <random>
+#include <vector>
 
 #include "effect/EffectFunctions.h"
 #include "entity/Character.h"

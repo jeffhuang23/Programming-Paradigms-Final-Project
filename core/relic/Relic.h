@@ -1,12 +1,13 @@
 // Relic.h
 
-#ifndef RELIC
-#define RELIC
+#ifndef RELIC_H
+#define RELIC_H
+
 #include <string>
 #include <vector>
 
-#include "effect/Effect.h"
 #include "data/RelicDefinition.h"
+#include "effect/Effect.h"
 
 namespace game::core {
 enum class RelicTrigger {
@@ -38,4 +39,5 @@ public:
     const std::string& getAsset() const;
 };
 } // namespace game::core
-#endif
+
+#endif // RELIC_H

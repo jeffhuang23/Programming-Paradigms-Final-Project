@@ -1,7 +1,7 @@
 // EventDefinition.h
 
-#ifndef EVENT_DEFINITION
-#define EVENT_DEFINITION
+#ifndef EVENT_DEFINITION_H
+#define EVENT_DEFINITION_H
 
 #include <string>
 #include <vector>
@@ -41,4 +41,5 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
     id, name, description, options
 )
 } // namespace game::core
-#endif
+
+#endif // EVENT_DEFINITION_H

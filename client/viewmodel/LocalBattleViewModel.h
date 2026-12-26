@@ -1,14 +1,14 @@
 // LocalBattleViewModel.h
 
-#ifndef LOCAL_BATTLE_VIEWMODEL_H
-#define LOCAL_BATTLE_VIEWMODEL_H
+#ifndef LOCAL_BATTLE_VIEW_MODEL_H
+#define LOCAL_BATTLE_VIEW_MODEL_H
 
-#include "BattleViewModel.h"
 #include "adventure/Adventure.h"
+#include "BattleViewModel.h"
 #include "state/BattleState.h"
 
 namespace game::client {
-class LocalBattleViewModel: public BattleViewModel {
+class LocalBattleViewModel : public BattleViewModel {
 private:
     core::Adventure& adventure;
 
@@ -21,4 +21,4 @@ public:
 };
 } // namespace game::client
 
-#endif
+#endif // LOCAL_BATTLE_VIEW_MODEL_H

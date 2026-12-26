@@ -39,4 +39,4 @@ struct CharacterState {
 };
 } // namespace game::client
 
-#endif
+#endif // CHARACTER_STATE_H

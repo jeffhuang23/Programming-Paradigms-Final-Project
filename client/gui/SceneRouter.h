@@ -16,7 +16,8 @@ private:
     bool remoteUpdateScheduled = false;
     bool remoteChanged = false;
 
-    template<typename T> void showScene();
+    template <typename T>
+    void showScene();
     void stopRemoteUpdates();
 
 public:
@@ -36,4 +37,4 @@ public:
 
 } // namespace game::client
 
-#endif
+#endif // SCENE_ROUTER_H

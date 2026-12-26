@@ -53,7 +53,7 @@ void Adventure::generateRandomMap() {
     auto randint = [](int a, int b) {
         return std::uniform_int_distribution<int>(a, b)(random::engine);
     };
-    auto contain = [](const auto& vec, const auto& value) -> bool{
+    auto contain = [](const auto& vec, const auto& value) -> bool {
         return std::find(vec.begin(), vec.end(), value) != vec.end();
     };
     std::vector<std::vector<MapDefinition>> layers(5);
@@ -80,55 +80,55 @@ void Adventure::generateRandomMap() {
         layers[1][randint(0, static_cast<int>(layers[1].size()) - 1)].next_id.push_back(node.id);
     }
     for (auto& node : layers[1]) {
-        if(node.next_id.empty()){
+        if (node.next_id.empty()) {
             node.next_id.push_back(layers[2][randint(0, static_cast<int>(layers[2].size()) - 1)].id);
         }
-        for(auto& nextNode: layers[2]){
-            if(contain(node.next_id, nextNode.id)){
+        for (auto& nextNode : layers[2]) {
+            if (contain(node.next_id, nextNode.id)) {
                 continue;
             }
-            if(!randint(0, 2)){
+            if (!randint(0, 2)) {
                 node.next_id.push_back(nextNode.id);
             }
         }
         layers[0][randint(0, static_cast<int>(layers[0].size()) - 1)].next_id.push_back(node.id);
     }
     for (auto& node : layers[0]) {
-        if(node.next_id.empty()){
+        if (node.next_id.empty()) {
             node.next_id.push_back(layers[1][randint(0, static_cast<int>(layers[1].size()) - 1)].id);
         }
-        for(auto& nextNode: layers[1]){
-            if(contain(node.next_id, nextNode.id)){
+        for (auto& nextNode : layers[1]) {
+            if (contain(node.next_id, nextNode.id)) {
                 continue;
             }
-            if(!randint(0, 2)){
+            if (!randint(0, 2)) {
                 node.next_id.push_back(nextNode.id);
             }
         }
     }
-    for(int i=0; i<5;i++){
+    for (int i = 0; i < 5; i++) {
         auto& layer = layers[i];
-        if(layer.size() == 1){
+        if (layer.size() == 1) {
             layer[0].column = 1;
-            layer[0].level = i+1;
+            layer[0].level = i + 1;
         }
-        else if(layer.size()==2){
-            layer[0].column=0;
-            layer[1].column=2;
-            layer[0].level = i+1;
-            layer[1].level = i+1;
+        else if (layer.size() == 2) {
+            layer[0].column = 0;
+            layer[1].column = 2;
+            layer[0].level = i + 1;
+            layer[1].level = i + 1;
         }
         else {
-            layer[0].column=0;
-            layer[1].column=1;
-            layer[2].column=2;
-            layer[0].level = i+1;
-            layer[1].level = i+1;
-            layer[2].level = i+1;
+            layer[0].column = 0;
+            layer[1].column = 1;
+            layer[2].column = 2;
+            layer[0].level = i + 1;
+            layer[1].level = i + 1;
+            layer[2].level = i + 1;
         }
     }
-    for(auto& layer: layers){
-        for(auto& node: layer){
+    for (auto& layer : layers) {
+        for (auto& node : layer) {
             map.emplace_back(node);
         }
     }

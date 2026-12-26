@@ -3,10 +3,12 @@
 #ifndef CARD_VIEW_H
 #define CARD_VIEW_H
 
-#include "cocos2d.h"
-#include "ui/UIButton.h"
-#include "viewmodel/state/CardState.h"
 #include <functional>
+
+#include <cocos2d.h>
+#include <ui/UIButton.h>
+
+#include "viewmodel/state/CardState.h"
 
 namespace game::client {
 
@@ -25,7 +27,7 @@ private:
     cocos2d::Label* typeLabel = nullptr;
     cocos2d::Label* descriptionLabel = nullptr;
     cocos2d::ui::Button* clickButton = nullptr;
-    
+
     std::function<void()> onClick;
 
     cocos2d::Sprite* addImage(
@@ -57,4 +59,4 @@ public:
 
 } // namespace game::client
 
-#endif
+#endif // CARD_VIEW_H

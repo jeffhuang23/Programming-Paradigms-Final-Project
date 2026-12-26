@@ -1,7 +1,7 @@
 // Silent.h
 
-#ifndef SILENT
-#define SILENT
+#ifndef SILENT_H
+#define SILENT_H
 
 #include "entity/Player.h"
 
@@ -13,6 +13,7 @@ private:
 public:
     Silent(const PlayerDefinition& definition, const GameDatabase& database) : Player(definition, database) {
     }
+
     virtual void roundBegin() override;
     virtual int getPoisonBonus() const override; // 重载函数，静默猎手额外有一层中毒
     virtual void initialBattle() override;
@@ -20,4 +21,5 @@ public:
     int getInfiniteBlade() const;
 };
 } // namespace game::core
-#endif
+
+#endif // SILENT_H

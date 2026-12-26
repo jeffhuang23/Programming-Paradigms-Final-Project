@@ -1,14 +1,14 @@
 // Player.h
 
-#ifndef PLAYER
-#define PLAYER
+#ifndef PLAYER_H
+#define PLAYER_H
 
 #include <vector>
 
-#include "entity/Character.h"
-#include "relic/Relic.h"
 #include "card/Card.h"
 #include "data/GameDatabase.h"
+#include "entity/Character.h"
+#include "relic/Relic.h"
 
 namespace game::core {
 class Player : public Character {
@@ -63,4 +63,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // PLAYER_H

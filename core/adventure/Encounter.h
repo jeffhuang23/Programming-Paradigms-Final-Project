@@ -3,8 +3,9 @@
 #ifndef ENCOUNTER_H
 #define ENCOUNTER_H
 
-#include "data/EncounterDefinition.h"
 #include <vector>
+
+#include "data/EncounterDefinition.h"
 
 namespace game::core {
 enum class EncounterType {
@@ -26,4 +27,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // ENCOUNTER_H

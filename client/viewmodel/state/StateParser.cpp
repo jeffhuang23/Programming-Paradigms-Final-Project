@@ -1,12 +1,12 @@
 // StateParser.cpp
 
-#include "viewmodel/state/StateParser.h"
-
-#include <nlohmann/json.hpp>
-
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+#include <nlohmann/json.hpp>
+
+#include "viewmodel/state/StateParser.h"
 
 namespace game::client {
 

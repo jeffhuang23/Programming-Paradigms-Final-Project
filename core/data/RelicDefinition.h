@@ -1,7 +1,7 @@
 // RelicDefinition.h
 
-#ifndef RELICS_DEFINITION
-#define RELICS_DEFINITION
+#ifndef RELIC_DEFINITION_H
+#define RELIC_DEFINITION_H
 
 #include <string>
 #include <vector>
@@ -35,4 +35,4 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
 )
 } // namespace game::core
 
-#endif
+#endif // RELIC_DEFINITION_H

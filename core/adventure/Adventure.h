@@ -1,7 +1,11 @@
 // Adventure.h
 
-#ifndef ADVENTURE
-#define ADVENTURE
+#ifndef ADVENTURE_H
+#define ADVENTURE_H
+
+#include <memory>
+#include <optional>
+#include <vector>
 
 #include "adventure/Encounter.h"
 #include "adventure/Event.h"
@@ -9,9 +13,7 @@
 #include "battle/Battle.h"
 #include "data/GameDatabase.h"
 #include "entity/Player.h"
-#include <memory>
-#include <optional>
-#include <vector>
+
 namespace game::core {
 enum class AdventureState {
     MAP,
@@ -59,4 +61,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // ADVENTURE_H

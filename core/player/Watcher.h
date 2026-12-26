@@ -1,7 +1,7 @@
 // Watcher.h
 
-#ifndef WATCHER
-#define WATCHER
+#ifndef WATCHER_H
+#define WATCHER_H
 
 #include "entity/Player.h"
 
@@ -20,6 +20,7 @@ private:
 public:
     Watcher(const PlayerDefinition& definition, const GameDatabase& database) : Player(definition, database) {
     }
+
     WatcherStatus getStatus() const;                 // 获取观者当前状态
     virtual void applyDamage(double value) override; // 对观者重载applyDamage
     void changeStatus(WatcherStatus status);         // 切换观者状态
@@ -27,4 +28,5 @@ public:
     virtual void initialBattle() override;
 };
 } // namespace game::core
-#endif
+
+#endif // WATCHER_H

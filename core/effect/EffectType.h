@@ -1,7 +1,7 @@
 // EffectType.h
 
-#ifndef EFFECTTYPE
-#define EFFECTTYPE
+#ifndef EFFECT_TYPE_H
+#define EFFECT_TYPE_H
 
 namespace game::core {
 enum class EffectType {
@@ -63,4 +63,4 @@ enum class TargetType {
 };
 } // namespace game::core
 
-#endif
+#endif // EFFECT_TYPE_H

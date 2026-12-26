@@ -1,13 +1,17 @@
+// Room.h
+
 #ifndef ROOM_H
 #define ROOM_H
 
-#include "battle/Battle.h"
-#include "data/GameDatabase.h"
-#include "entity/Player.h"
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "battle/Battle.h"
+#include "data/GameDatabase.h"
+#include "entity/Player.h"
+
 namespace game::server {
 enum class RoomStatus {
     WAITING,
@@ -42,4 +46,4 @@ public:
 };
 } // namespace game::server
 
-#endif
+#endif // ROOM_H

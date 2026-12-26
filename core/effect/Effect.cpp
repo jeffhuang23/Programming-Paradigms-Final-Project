@@ -3,13 +3,13 @@
 #include <string>
 #include <unordered_map>
 
-#include "effect/Effect.h"
-#include "effect/EffectType.h"
 #include "data/CardDefinition.h"
-#include "data/RelicDefinition.h"
 #include "data/EnemyDefinition.h"
 #include "data/EventDefinition.h"
+#include "data/RelicDefinition.h"
+#include "effect/Effect.h"
 #include "effect/EffectReg.h"
+#include "effect/EffectType.h"
 
 namespace game::core {
 // 辅助构造函数

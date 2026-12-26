@@ -1,7 +1,7 @@
 // Character.h
 
-#ifndef CHARACTER
-#define CHARACTER
+#ifndef CHARACTER_H
+#define CHARACTER_H
 
 #include <string>
 
@@ -62,4 +62,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // CHARACTER_H

@@ -6,16 +6,19 @@
 #include <deque>
 #include <memory>
 #include <mutex>
-#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
 #include <thread>
 #include <vector>
+
+#include <nlohmann/json.hpp>
+
 namespace httplib::ws {
-    class WebSocketClient;
-    }
+class WebSocketClient;
+}
+
 namespace game::client {
-class NetworkClient{
+class NetworkClient {
 private:
     std::unique_ptr<httplib::ws::WebSocketClient> ws;
     std::thread receiveThread;
@@ -25,6 +28,7 @@ private:
     std::deque<std::string> outgoingMessages;
     void receiveLoop();
     void setConnected(bool value);
+
 public:
     NetworkClient();
     ~NetworkClient();
@@ -37,4 +41,4 @@ public:
 };
 }
 
-#endif
+#endif // NETWORK_CLIENT_H

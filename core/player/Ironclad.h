@@ -1,7 +1,7 @@
-// Ironcald.h
+// Ironclad.h
 
-#ifndef IRONCLAD
-#define IRONCLAD
+#ifndef IRONCLAD_H
+#define IRONCLAD_H
 
 #include "entity/Player.h"
 
@@ -13,4 +13,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // IRONCLAD_H

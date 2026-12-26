@@ -3,8 +3,8 @@
 #ifndef OBSERVABLE_OBJECT_H
 #define OBSERVABLE_OBJECT_H
 
-#include <utility>
 #include <functional>
+#include <utility>
 
 namespace game::client {
 class ObservableObject {
@@ -20,10 +20,11 @@ protected:
 
 public:
     virtual ~ObservableObject() = default;
+
     void setOnChange(std::function<void()> callback) {
         onChange = std::move(callback);
     }
 };
 } // namespace game::client
 
-#endif
+#endif // OBSERVABLE_OBJECT_H

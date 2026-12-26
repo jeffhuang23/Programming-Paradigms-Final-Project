@@ -137,7 +137,6 @@ int Character::getCurrentHP() const {
 }
 
 // 清除护盾
-
 void Character::clearBlock() {
     logger::log->debug("[Character] {} (id={}) cleared block: {}", getName(), getId(), block);
     block = 0;

@@ -3,11 +3,12 @@
 #ifndef EVENT_H
 #define EVENT_H
 
+#include <string>
+#include <vector>
+
 #include "data/EventDefinition.h"
 #include "effect/Effect.h"
 #include "entity/Player.h"
-#include <string>
-#include <vector>
 
 namespace game::core {
 class EventOption {
@@ -37,4 +38,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // EVENT_H

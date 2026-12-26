@@ -6,8 +6,9 @@
 #include <string>
 #include <vector>
 
+#include <ui/CocosGUI.h>
+
 #include "gui/scene/BaseScene.h"
-#include "ui/CocosGUI.h"
 
 namespace game::client {
 
@@ -46,4 +47,4 @@ public:
 
 } // namespace game::client
 
-#endif
+#endif // ROOM_DISCOVERY_SCENE_H

@@ -1,11 +1,13 @@
-#ifndef ENEMY
-#define ENEMY
+// Enemy.h
+
+#ifndef ENEMY_H
+#define ENEMY_H
 
 #include <vector>
 
-#include "entity/Character.h"
-#include "effect/Effect.h"
 #include "data/EnemyDefinition.h"
+#include "effect/Effect.h"
+#include "entity/Character.h"
 
 namespace game::core {
 
@@ -27,4 +29,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // ENEMY_H

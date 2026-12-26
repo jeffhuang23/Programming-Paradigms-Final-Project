@@ -1,7 +1,7 @@
 // EncounterDefinition.h
 
-#ifndef ENCOUNTER_DEFINITION
-#define ENCOUNTER_DEFINITION
+#ifndef ENCOUNTER_DEFINITION_H
+#define ENCOUNTER_DEFINITION_H
 
 #include <string>
 #include <vector>
@@ -21,4 +21,4 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
 )
 } // namespace game::core
 
-#endif
+#endif // ENCOUNTER_DEFINITION_H

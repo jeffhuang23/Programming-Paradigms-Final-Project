@@ -1,6 +1,11 @@
 // Room.cpp
 
-#include "room/Room.h"
+#include <algorithm>
+#include <iterator>
+#include <memory>
+#include <utility>
+#include <vector>
+
 #include "adventure/Encounter.h"
 #include "battle/Battle.h"
 #include "data/GameDatabase.h"
@@ -10,11 +15,8 @@
 #include "player/Mage.h"
 #include "player/Silent.h"
 #include "player/Watcher.h"
-#include <algorithm>
-#include <iterator>
-#include <memory>
-#include <utility>
-#include <vector>
+#include "room/Room.h"
+
 namespace game::server {
 static auto generatePlayer(int playerID, int characterID, const core::GameDatabase& gameDatabase) {
     std::unique_ptr<core::Player> player;
@@ -43,7 +45,7 @@ Room::Room(const core::GameDatabase& gameDatabase, const std::string& id, int pl
     players.push_back(generatePlayer(playerID, characterID, gameDatabase));
 }
 
-int Room::getPlayerIndex(int playerID) const{
+int Room::getPlayerIndex(int playerID) const {
     for (int i = 0; i < static_cast<int>(players.size()); i++) {
         if (playerID == players[i].first) {
             return i;
@@ -99,21 +101,21 @@ void Room::checkBattleStatus() {
     }
 }
 
-bool Room::discardCard(int playerID, int cardIndex){
+bool Room::discardCard(int playerID, int cardIndex) {
     if (status != RoomStatus::PLAYING) {
         return false;
     }
-    if (int playerIndex = getPlayerIndex(playerID); playerIndex!=-1) {
+    if (int playerIndex = getPlayerIndex(playerID); playerIndex != -1) {
         return battle->discardCard(playerIndex, cardIndex);
     }
     return false;
 }
 
-bool Room::endTurn(int playerID){
+bool Room::endTurn(int playerID) {
     if (status != RoomStatus::PLAYING) {
         return false;
     }
-    if (int playerIndex = getPlayerIndex(playerID); playerIndex!=-1) {
+    if (int playerIndex = getPlayerIndex(playerID); playerIndex != -1) {
         bool result = battle->endTurn(playerIndex);
         if (result) {
             checkBattleStatus();
@@ -123,13 +125,13 @@ bool Room::endTurn(int playerID){
     return false;
 }
 
-void Room::pause(){
+void Room::pause() {
     if (status == RoomStatus::PLAYING) {
         status = RoomStatus::PAUSED;
     }
 }
 
-void Room::resume(){
+void Room::resume() {
     if (status == RoomStatus::PAUSED) {
         status = RoomStatus::PLAYING;
     }

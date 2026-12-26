@@ -64,4 +64,4 @@ struct PlayerState : public CharacterState {
 };
 } // namespace game::client
 
-#endif
+#endif // PLAYER_STATE_H

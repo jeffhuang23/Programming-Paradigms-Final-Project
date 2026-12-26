@@ -3,11 +3,13 @@
 #ifndef EVENT_STATE_H
 #define EVENT_STATE_H
 
-#include "adventure/Event.h"
-#include "effect/EffectType.h"
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "adventure/Event.h"
+#include "effect/EffectType.h"
+
 namespace game::client {
 enum class EventSelectType {
     NONE,
@@ -23,14 +25,14 @@ struct EventState {
     EventState(const core::Event& event)
         : name(event.getName()),
           description(event.getDescription()) {
-        for(const auto& option: event.getOptions()){
+        for (const auto& option : event.getOptions()) {
             EventSelectType type = EventSelectType::NONE;
-            for(const auto& effect: option.getEffects()){
-                if(effect.getType() == core::EffectType::REMOVE_CARDS){
+            for (const auto& effect : option.getEffects()) {
+                if (effect.getType() == core::EffectType::REMOVE_CARDS) {
                     type = EventSelectType::REMOVE_CARDS;
                     break;
                 }
-                else if(effect.getType() == core::EffectType::UPGRADE_SELECTED_CARD){
+                else if (effect.getType() == core::EffectType::UPGRADE_SELECTED_CARD) {
                     type = EventSelectType::UPGRADE_CARDS;
                     break;
                 }
@@ -41,4 +43,4 @@ struct EventState {
 };
 } // namespace game::client
 
-#endif
+#endif // EVENT_STATE_H

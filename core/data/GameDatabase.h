@@ -1,7 +1,7 @@
 // GameDatabase.h
 
-#ifndef GAME_DATABASE
-#define GAME_DATABASE
+#ifndef GAME_DATABASE_H
+#define GAME_DATABASE_H
 
 #include <unordered_map>
 
@@ -39,4 +39,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // GAME_DATABASE_H

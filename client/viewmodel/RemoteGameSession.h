@@ -98,4 +98,4 @@ public:
 
 } // namespace game::client
 
-#endif
+#endif // REMOTE_GAME_SESSION_H

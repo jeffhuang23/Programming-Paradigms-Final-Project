@@ -8,13 +8,13 @@
 
 | 团队成员 | 主要职责 | 综合贡献比例 |
 | :--- | :--- | :---: |
-| 黄晨轩 | 核心层架构与主要逻辑、ViewModel、GUI 基础框架、服务端开发与部署、四平台适配与构建、集成与测试 | 50% |
+| 黄晨轩 | 核心层架构与主要逻辑、ViewModel、GUI 基础框架、服务端开发与部署、三平台适配与构建、集成与测试 | 50% |
 | 别尔得·木赛 | 游戏策划与机制设计、部分核心逻辑、非战斗界面设计与实现 | 25% |
 | 金垚 | 美术与音乐资源选取、整理及配置、部分核心逻辑、战斗界面设计与实现 | 25% |
 
 ## 3. 开发与运行环境
 
-主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](CMakePresets.json) 分离各平台构建目录及工具链。工程要求 CMake 3.20 及以上，读取版本 3 的预设需 3.21 及以上。
+客户端支持 Windows、iOS 和 macOS。主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](CMakePresets.json) 分离各平台构建目录及工具链。工程要求 CMake 3.20 及以上，读取版本 3 的预设需 3.21 及以上。
 
 | 目标与预设 | 编译器与构建工具 | vcpkg Triplet | 目标运行环境 |
 | :--- | :--- | :--- | :--- |
@@ -22,10 +22,9 @@
 | macOS · `macos-x64` | Apple Clang、Ninja | `x64-osx` | macOS 14.0 至 27，Apple Silicon 依赖 Rosetta 2 |
 | 核心开发与测试 · `macos` | Apple Clang、Ninja | `arm64-osx` | Apple Silicon 原生运行 |
 | iOS · `ios` | Apple Clang、Xcode | `arm64-ios` | iOS 17.0 及以上 |
-| Android · `android` | NDK Clang、Ninja、Gradle | `arm64-android` | Android 9.0（API 28）及以上，`arm64-v8a` |
 | Linux 服务端 · `linux` | GCC、Ninja | `x64-linux` | Linux x86_64 |
 
-桌面客户端的目标架构受 Cocos2d-x 预编译依赖限制。按 [Apple 公告](https://developer.apple.com/cn/news/?id=w5ngl9k2)，macOS 27 是最后提供通用 Rosetta 支持的版本。Android 使用 NDK 27.0.12077973、OpenJDK 17、Gradle 8.9、Android Gradle Plugin 8.7.3 和 `libc++_shared`，编译与目标 SDK 分别为 API 35 和 32。
+桌面客户端的目标架构受 Cocos2d-x 预编译依赖限制。按 [Apple 公告](https://developer.apple.com/cn/news/?id=w5ngl9k2)，macOS 27 是最后提供通用 Rosetta 支持的版本。
 
 Cocos2d-x 和 vcpkg 通过 Git 子模块管理，其他主要依赖由 [vcpkg 清单](vcpkg.json)管理。
 
@@ -631,10 +630,9 @@ cmake --build build/macos --target game_cli game_test
 | Windows | 使用 x86 MSVC、`bootstrap-vcpkg.bat` 和 Ninja 构建 `game_client`，安装包待确认。 |
 | macOS | [打包脚本](scripts/macos-dmg.sh)生成 `Slay-the-Summit-macOS-x64.dmg`。 |
 | iOS | [脚本](scripts/package-ios.sh)的 `--archive` 选项生成 `SlayTheSummit.xcarchive`，分发导出与真机安装结果待确认。 |
-| Android | [打包脚本](scripts/package-android.sh)通过 Gradle `assembleDebug` 生成调试包 `SlayTheSummit.apk`。 |
 | Linux | [GitHub Actions](.github/workflows/ci.yml) 在推送至 `main` 或手动触发时于 Ubuntu 24.04 构建并上传 `game-server-linux-x64.tar.gz`，不运行测试或自动部署。 |
 
-本地已有 DMG、iOS 归档和 Android 调试包，签名、公证、安装及跨端联机结果需结合具体版本确认。
+本地已有 DMG 和 iOS 归档，签名、公证、安装及跨端联机结果需结合具体版本确认。
 
 **公网部署。** 服务端部署在 Linux x86_64 云主机（2 vCPU、2 GB）上，复用团队成员的已备案域名。Nginx 将 `https://game.shicirecite.cn` 和 `wss://game.shicirecite.cn/game/ws` 转发至 `127.0.0.1:8080`。服务端压缩包仅含可执行文件，部署时还需提供 `assets/data/` 及数据库 `test.db` 和日志的写入权限。客户端使用的 `assets/certs/cacert.pem` 受 Git 忽略规则排除，打包时需另行提供。
 
