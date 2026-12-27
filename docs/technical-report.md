@@ -16,13 +16,13 @@
 
 ## 3. 开发与运行环境
 
-客户端支持 Windows、iOS 和 macOS。主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](../CMakePresets.json) 分离各平台构建目录及工具链。工程要求 CMake 3.20 及以上。
+客户端支持 Windows、iOS 和 macOS。主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](../CMakePresets.json) 分离各平台构建目录及工具链。顶层 CMakeLists.txt 声明的最低版本为 3.20。使用仓库的第 3 版预设文件和配套脚本需 CMake 3.21 或更高版本。
 
 | 目标与预设 | 编译器与构建工具 | vcpkg Triplet| 目标运行环境 |
 | :-- | :-- | :-- | :-- |
 | Windows · `windows` | MSVC、Ninja | `x86-windows` | 支持 x86 应用的 Windows，GTest 回放测试 |
 | macOS · `macos-x64` | Apple Clang、Ninja | `x64-osx` | macOS 14.0 起，Apple Silicon 依赖 Rosetta 2 |
-| 核心开发与测试 · `macos` | Apple Clang、Ninja | `arm64-osx` | Apple Silicon 原生运行 |
+| 核心开发 · `macos` | Apple Clang、Ninja | `arm64-osx` | Apple Silicon 原生运行 |
 | iOS · `ios` | Apple Clang、Xcode | `arm64-ios` | iOS 17.0 及以上 |
 | Linux 服务端 · `linux` | GCC、Ninja | `x64-linux` | Linux x86_64 |
 
@@ -620,7 +620,7 @@ flowchart LR
 
 ### 7.1 源码构建与依赖初始化
 
-[顶层配置](../CMakeLists.txt)通过 `BUILD_CLIENT`、`BUILD_SERVER`、`BUILD_CLI`、`BUILD_TESTS` 分别控制四类目标。Core 不依赖图形引擎，Linux 服务端和 Apple Silicon 原生开发环境可以关闭客户端，只初始化 vcpkg。具体命令见[构建与运行](../README.md#构建与运行)。
+[顶层配置](../CMakeLists.txt)通过 `BUILD_CLIENT`、`BUILD_SERVER`、`BUILD_CLI`、`BUILD_TESTS` 分别控制四类目标。Core 不依赖图形引擎，Linux 服务端和 Apple Silicon 原生开发环境可以关闭客户端，只初始化 vcpkg。客户端命令见[构建与运行](../README.md#构建与运行)，Linux 服务端构建步骤见 [CI 配置](../.github/workflows/ci.yml)。
 
 图形客户端的 [Windows 脚本](../scripts/download-dependencies.ps1)和 [Apple 平台脚本](../scripts/download-dependencies.sh)初始化子模块、引导 vcpkg，并调用 [Python 3 下载脚本](../scripts/download-deps-py3.py)获取引擎预编译库。补丁直接应用于 Cocos2d-x 子模块，首次准备后应保留这些改动。[引擎集成配置](../third_party/CMakeLists.txt)关闭内置 OpenSSL，改用 vcpkg 提供的库。
 
@@ -662,7 +662,7 @@ flowchart TD
     LOG -.-> EXP[Expected Results]
 
     LOG -->|50 Manual Games| GTEST["GoogleTest · ReplayTest"]
-    LOG -->|192 AI Games| ARCHIVE[AI Replay Archive]
+    LOG -->|192 AI Games| GTEST
 
     GTEST -->|Replay and Assert| CORE
 
@@ -676,18 +676,18 @@ flowchart TD
 | 测试方式                       | 规模与结果                                                                                                                                                                       |
 | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CLI 人工测试                   | [game_cli](../cli/main.cpp) 记录种子、职业、路线、操作和预期值。[50 局人工日志](../test/replay/)的终局为 27 胜、23 负。                                                            |
-| GoogleTest 回放                | [ReplayTest.cpp](../test/ReplayTest.cpp) 以 `ManualReplay` 和 `testing::Range(1, 51)` 注册 50 例，由 [CTest](../test/CMakeLists.txt) 发现。当前版本的通过数待确认。            |
+| GoogleTest 回放                | [ReplayTest.cpp](../test/ReplayTest.cpp) 注册 `ManualReplay` 50 例和 `AIReplay` 192 例，共 242 例。由 [CTest](../test/CMakeLists.txt) 发现，实际通过数以 Windows MSVC 运行结果为准。            |
 | DeepSeek-Flash-1017 探索性测试 | [独立归档](../test/replay/ai/README.md)收录 192 局，164 胜、28 负，另有 8 局未收录。人工复核修正 9 处预期值并保留[逐局索引](../test/replay/ai/index.csv)。|
 
 表中胜负取自终局断言，不能据此推断回放是否通过。回放器在创建冒险前重设[随机数引擎](../core/utils/Random.h)，逐条校验节点可达性、操作返回值、生命值、能量、牌数和终局，使用 `SCOPED_TRACE` 定位失败指令。该机制供开发测试使用，GUI 未提供种子复盘入口。
 
-固定种子可复现 `std::mt19937` 序列，但 `std::shuffle` 和 `std::uniform_int_distribution` 的实现可能随标准库而异。人工日志早于随机地图改动 `ffcfe1b`，当前[冒险构造函数](../core/adventure/Adventure.h)默认生成随机地图，可能改变节点编号和后续随机调用顺序。复现需匹配录制时的 Windows/MSVC 标准库、地图模式、游戏规则及配置。初始化 vcpkg 后，可在 x86 MSVC 开发环境运行以下命令。
+固定种子可复现 `std::mt19937` 序列，但 `std::shuffle` 和 `std::uniform_int_distribution` 的实现可能随标准库而异。正式单人冒险默认生成随机地图。两组[回放测试](../test/ReplayTest.cpp)均显式调用 `Adventure(database, id, false)`，使用固定地图以匹配历史日志。复现需匹配录制时的 Windows/MSVC 标准库、地图模式、游戏规则及配置。初始化 vcpkg 后，可在 x86 MSVC 开发环境运行以下命令。
 
 ```powershell
 cmake --preset windows -B build/windows-replay -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_CLI=OFF -DBUILD_TESTS=ON
 cmake --build build/windows-replay --target game_test
-ctest --test-dir build/windows-replay -N -R ManualReplay
-ctest --test-dir build/windows-replay -R ManualReplay --output-on-failure --no-tests=error
+ctest --test-dir build/windows-replay -N -R "ManualReplay|AIReplay"
+ctest --test-dir build/windows-replay -R "ManualReplay|AIReplay" --output-on-failure --no-tests=error
 ```
 
 ## 9. 团队协作与开发过程

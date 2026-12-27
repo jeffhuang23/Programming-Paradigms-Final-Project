@@ -38,9 +38,11 @@
 
 ## 构建与运行
 
+请用 Git 克隆仓库，在项目根目录运行以下命令。脚本会初始化子模块，GitHub 的源码 ZIP 不含 Git 元数据。请先安装 Git、CMake 3.21 或更高版本及 Python 3。Windows 和 macOS 桌面构建还需要 Ninja。
+
 ### Windows 客户端
 
-安装 Visual Studio 或 Build Tools 的“使用 C++ 的桌面开发”工作负载、MSVC x86 工具和 Windows SDK。打开 **x86 Native Tools Command Prompt**
+安装 Visual Studio 或 Build Tools 的“使用 C++ 的桌面开发”工作负载、MSVC x86 工具和 Windows SDK。打开 **x86 Native Tools Command Prompt**，确认可以运行 `python`、`cmake` 和 `ninja`。
 
 运行如下两个脚本：
 
@@ -51,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\package-windows.ps1
 
 即可打开游戏。
 
-编译完成需要再一次打开脚本，可以在项目根目录中运行如下命令：
+此后可在项目根目录直接启动游戏。
 
 ```powershell
 .\build\windows\client\game_client.exe
@@ -77,7 +79,7 @@ bash scripts/download-dependencies.sh
 bash scripts/package-ios.sh
 ```
 
-安装完成后 `Xcode` 将会被打开，可以使用模拟器或者真机进行编译运行。
+脚本会生成并打开 Xcode 工程。当前预设面向 arm64 真机（`iphoneos`），请配置签名后选择设备编译运行。模拟器需要兼容的依赖和构建配置。
 
 ## 打包与发布
 
@@ -87,11 +89,11 @@ macOS 和 iOS 的签名发布脚本 `package-macos-sign.sh` 与 `package-ios-sig
 
 ## 自动化测试
 
-项目使用 GoogleTest 实现自动化测试，涵盖核心游戏逻辑及对局回放。
+项目通过 GoogleTest 注册 242 条固定地图回放，包含 50 条人工对局和 192 条 AI 对局。
 
-目前测试程序仅支持 Windows MSVC 环境，建议在完成 Windows 客户端构建后运行相关测试。macOS、iOS 和 Linux 平台暂不提供测试程序的运行支持。
+回放以录制日志时的 Windows x86 MSVC 环境为准。不同标准库的洗牌和随机分布实现可能导致回放结果不同。测试目标可以独立构建，无需先编译图形客户端。
 
-具体测试方案、测试数据及结果参见[课程技术报告](docs/technical-report.md)。
+测试数据和运行命令见[课程技术报告第 8 章](docs/technical-report.md#8-软件测试与质量保障)。
 
 ## 技术文档
 
