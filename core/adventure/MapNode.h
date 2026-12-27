@@ -1,11 +1,11 @@
 // MapNode.h
 
-#ifndef MAP_NODE
-#define MAP_NODE
-
-#include "data/MapDefinition.h"
+#ifndef MAP_NODE_H
+#define MAP_NODE_H
 
 #include <vector>
+
+#include "data/MapDefinition.h"
 
 namespace game::core {
 
@@ -36,4 +36,4 @@ public:
 
 } // namespace game::core
 
-#endif
+#endif // MAP_NODE_H

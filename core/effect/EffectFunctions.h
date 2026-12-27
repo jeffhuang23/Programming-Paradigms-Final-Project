@@ -1,7 +1,7 @@
 // EffectFunctions.h
 
-#ifndef EFFECT_FUNCTIONS
-#define EFFECT_FUNCTIONS
+#ifndef EFFECT_FUNCTIONS_H
+#define EFFECT_FUNCTIONS_H
 
 #include <vector>
 
@@ -43,4 +43,4 @@ void random_cards(Character&, const std::vector<Character*>& target, int value);
 void upgrade_selected_card(Character&, const std::vector<Character*>& target, int value);
 } // namespace game::core::effect
 
-#endif
+#endif // EFFECT_FUNCTIONS_H

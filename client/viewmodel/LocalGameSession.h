@@ -3,10 +3,11 @@
 #ifndef LOCAL_GAME_SESSION_H
 #define LOCAL_GAME_SESSION_H
 
+#include "adventure/Adventure.h"
 #include "AdventureViewModel.h"
 #include "GameSession.h"
 #include "LocalBattleViewModel.h"
-#include "adventure/Adventure.h"
+
 namespace game::client {
 class LocalGameSession : public GameSession {
 private:
@@ -34,4 +35,4 @@ public:
 };
 }
 
-#endif
+#endif // LOCAL_GAME_SESSION_H

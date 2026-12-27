@@ -1,7 +1,7 @@
 // Mage.h
 
-#ifndef MAGE
-#define MAGE
+#ifndef MAGE_H
+#define MAGE_H
 
 #include <deque>
 #include <optional>
@@ -24,6 +24,7 @@ private:
 public:
     Mage(const PlayerDefinition& definition, const GameDatabase& database) : Player(definition, database) {
     }
+
     std::optional<MarkType> generateMark(MarkType markType); // 生成印记，如果有溢出则返回溢出的印记
     std::optional<MarkType> popMark();                       // 返回最旧印记的类型，如果没有印记，则返回nullopt
     virtual void applyDamage(double value) override;         // 结算伤害并记录待生成的闪电印记
@@ -35,4 +36,5 @@ public:
     int getStaticDischarge() const;
 };
 } // namespace game::core
-#endif
+
+#endif // MAGE_H

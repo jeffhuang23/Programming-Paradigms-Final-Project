@@ -1,10 +1,10 @@
 // EnemyDefinition.h
 
-#ifndef ENEMY_DEFINITION
-#define ENEMY_DEFINITION
+#ifndef ENEMY_DEFINITION_H
+#define ENEMY_DEFINITION_H
 
-#include <string>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -59,4 +59,4 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 )
 } // namespace game::core
 
-#endif
+#endif // ENEMY_DEFINITION_H

@@ -1,7 +1,7 @@
 // MapDefinition.h
 
-#ifndef MAP_DEFINITION
-#define MAP_DEFINITION
+#ifndef MAP_DEFINITION_H
+#define MAP_DEFINITION_H
 
 #include <string>
 #include <vector>
@@ -23,4 +23,5 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
     id, type, type_id, column, level, next_id
 )
 } // namespace game::core
-#endif
+
+#endif // MAP_DEFINITION_H

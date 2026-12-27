@@ -33,6 +33,7 @@ void damage(Character& source, const std::vector<Character*>& target, int value)
         character->applyDamage(totalDamage);
     }
 }
+
 // 为 target 中的所有存活角色增加 value 点护盾。
 // 遍历 target，跳过死亡角色，调用 applyBlock(value)。
 void block(Character&, const std::vector<Character*>& target, int value) {
@@ -43,6 +44,7 @@ void block(Character&, const std::vector<Character*>& target, int value) {
         character->applyBlock(value);
     }
 }
+
 // 为 target 中的所有存活角色恢复 value 点生命值。
 // 遍历 target，跳过死亡角色，调用 applyHeal(value)。
 void heal(Character&, const std::vector<Character*>& target, int value) {
@@ -53,6 +55,7 @@ void heal(Character&, const std::vector<Character*>& target, int value) {
         character->applyHeal(value);
     }
 }
+
 // 为 target 中的所有存活角色增加 value 点力量。
 // 遍历 target，跳过死亡角色，调用 applyStrength(value)。
 void strength(Character&, const std::vector<Character*>& target, int value) {
@@ -63,6 +66,7 @@ void strength(Character&, const std::vector<Character*>& target, int value) {
         character->applyStrength(value);
     }
 }
+
 // 为 target 中的所有存活角色施加中毒效果。
 // 1. 调用 source.getPoisonBonus() 获取额外中毒层数。
 // 2. 实际施加层数为 value + source.getPoisonBonus()。
@@ -76,6 +80,7 @@ void poison(Character& source, const std::vector<Character*>& target, int value)
         character->applyPoison(totalPoison);
     }
 }
+
 // 为 target 中的所有存活角色增加 value 层虚弱。
 // 遍历 target，跳过死亡角色，调用 applyWeak(value)。
 void weak(Character&, const std::vector<Character*>& target, int value) {

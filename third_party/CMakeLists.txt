@@ -28,11 +28,3 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/cocos"
     EXCLUDE_FROM_ALL
 )
-
-if(ANDROID)
-    add_subdirectory(
-        "${COCOS2DX_ROOT_PATH}/cocos/platform/android"
-        "${CMAKE_CURRENT_BINARY_DIR}/cocos_android"
-        EXCLUDE_FROM_ALL
-    )
-endif()

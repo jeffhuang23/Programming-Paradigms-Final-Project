@@ -1,7 +1,7 @@
 // PlayerDefinition.h
 
-#ifndef PLAYER_DEFINITION
-#define PLAYER_DEFINITION
+#ifndef PLAYER_DEFINITION_H
+#define PLAYER_DEFINITION_H
 
 #include <optional>
 #include <string>
@@ -92,4 +92,4 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
 )
 } // namespace game::core
 
-#endif
+#endif // PLAYER_DEFINITION_H

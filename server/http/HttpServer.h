@@ -3,15 +3,17 @@
 #ifndef HTTP_SERVER_H
 #define HTTP_SERVER_H
 
-#include <httplib.h>
-#include <nlohmann/json_fwd.hpp>
 #include <optional>
 #include <string>
+
+#include <httplib.h>
+#include <nlohmann/json_fwd.hpp>
 
 #include "data/GameDatabase.h"
 #include "database/UserRepository.h"
 #include "http/SessionManager.h"
 #include "room/RoomManager.h"
+
 namespace game::server {
 class HTTPServer {
 private:
@@ -35,4 +37,4 @@ public:
 };
 } // namespace game::server
 
-#endif
+#endif // HTTP_SERVER_H

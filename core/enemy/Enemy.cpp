@@ -2,10 +2,10 @@
 
 #include <vector>
 
+#include "data/EnemyDefinition.h"
+#include "effect/Effect.h"
 #include "enemy/Enemy.h"
 #include "entity/Character.h"
-#include "effect/Effect.h"
-#include "data/EnemyDefinition.h"
 #include "utils/Logger.h"
 
 namespace game::core {

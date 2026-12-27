@@ -1,26 +1,26 @@
 // AdventureViewModel.h
 
-#ifndef ADVENTURE_VIEWMODEL_H
-#define ADVENTURE_VIEWMODEL_H
+#ifndef ADVENTURE_VIEW_MODEL_H
+#define ADVENTURE_VIEW_MODEL_H
 
 #include <algorithm>
 #include <iterator>
 #include <utility>
 #include <vector>
 
-#include "ObservableObject.h"
+#include "adventure/Adventure.h"
 #include "adventure/MapNode.h"
 #include "card/Card.h"
+#include "data/GameDatabase.h"
+#include "ObservableObject.h"
+#include "state/CardState.h"
 #include "state/EventState.h"
 #include "state/MapNodeState.h"
-#include "state/RelicState.h"
-#include "adventure/Adventure.h"
-#include "data/GameDatabase.h"
-#include "state/CardState.h"
 #include "state/PlayerState.h"
+#include "state/RelicState.h"
 
 namespace game::client {
-class AdventureViewModel: public ObservableObject {
+class AdventureViewModel : public ObservableObject {
 private:
     core::Adventure& adventure;
     const core::GameDatabase& database;
@@ -88,21 +88,21 @@ public:
         return mapNodes;
     }
 
-    void selectNode(int nodeID){
+    void selectNode(int nodeID) {
         adventure.selectNode(nodeID);
         notifyChange();
     }
 
-    EventState getEventState() const{
+    EventState getEventState() const {
         return EventState(*adventure.getEvent());
     }
 
-    void selectOption(int optionIndex, int cardIndex = -1){
+    void selectOption(int optionIndex, int cardIndex = -1) {
         adventure.selectOption(optionIndex, cardIndex);
         notifyChange();
     }
 
-    std::vector<CardState> getRewards() const{
+    std::vector<CardState> getRewards() const {
         std::vector<CardState> cards;
         std::transform(
             adventure.getRewardCards().begin(),
@@ -115,20 +115,20 @@ public:
         return cards;
     }
 
-    void selectReward(int index){
+    void selectReward(int index) {
         adventure.selectReward(index);
         notifyChange();
     }
 
-    void skipReward(){
+    void skipReward() {
         adventure.skipReward();
         notifyChange();
     }
 
-    std::vector<std::pair<int, CardState>> getUpgradeableCards() const{
+    std::vector<std::pair<int, CardState>> getUpgradeableCards() const {
         std::vector<std::pair<int, CardState>> cards;
-        for(int i=0;i<static_cast<int>(adventure.getPlayer().getMasterDeck().size());i++){
-            if(const auto& card = adventure.getPlayer().getMasterDeck()[i]; card.canUpgrade()){
+        for (int i = 0; i < static_cast<int>(adventure.getPlayer().getMasterDeck().size()); i++) {
+            if (const auto& card = adventure.getPlayer().getMasterDeck()[i]; card.canUpgrade()) {
                 cards.push_back(std::make_pair(i, CardState(card)));
             }
         }
@@ -137,4 +137,4 @@ public:
 };
 } // namespace game::client
 
-#endif
+#endif // ADVENTURE_VIEW_MODEL_H

@@ -1,7 +1,7 @@
 // CardDefinition.h
 
-#ifndef CARD_DEFINITION
-#define CARD_DEFINITION
+#ifndef CARD_DEFINITION_H
+#define CARD_DEFINITION_H
 
 #include <string>
 #include <vector>
@@ -51,4 +51,5 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
     id, name, cost, cost_type, type, character, description, effects, upgrade, asset, exhaust
 )
 } // namespace game::core
-#endif
+
+#endif // CARD_DEFINITION_H

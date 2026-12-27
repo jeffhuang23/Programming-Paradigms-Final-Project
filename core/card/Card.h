@@ -1,14 +1,14 @@
 // Card.h
 
-#ifndef CARD
-#define CARD
+#ifndef CARD_H
+#define CARD_H
 
-#include <string>
 #include <optional>
+#include <string>
 #include <vector>
 
-#include "effect/Effect.h"
 #include "data/CardDefinition.h"
+#include "effect/Effect.h"
 
 namespace game::core {
 enum class CardType {
@@ -59,4 +59,4 @@ public:
 };
 } // namespace game::core
 
-#endif
+#endif // CARD_H

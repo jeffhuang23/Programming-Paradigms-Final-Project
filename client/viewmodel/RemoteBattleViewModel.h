@@ -1,11 +1,12 @@
 // RemoteBattleViewModel.h
 
-#ifndef REMOTE_BATTLE_VIEWMODEL_H
-#define REMOTE_BATTLE_VIEWMODEL_H
+#ifndef REMOTE_BATTLE_VIEW_MODEL_H
+#define REMOTE_BATTLE_VIEW_MODEL_H
 
 #include "network/NetworkClient.h"
 #include "viewmodel/BattleViewModel.h"
 #include "viewmodel/state/BattleState.h"
+
 namespace game::client {
 class RemoteBattleViewModel : public BattleViewModel {
 private:
@@ -25,4 +26,4 @@ public:
 };
 } // namespace game::client
 
-#endif
+#endif // REMOTE_BATTLE_VIEW_MODEL_H

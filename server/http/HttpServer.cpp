@@ -1,16 +1,16 @@
 // HttpServer.cpp
 
-#include "http/HttpServer.h"
-#include "auth/Auth.h"
-#include "database/UserRepository.h"
-#include "room/RoomManager.h"
+#include <optional>
+#include <string>
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 
-#include <optional>
-#include <string>
+#include "auth/Auth.h"
+#include "database/UserRepository.h"
+#include "http/HttpServer.h"
+#include "room/RoomManager.h"
 
 namespace game::server {
 HTTPServer::HTTPServer(UserRepository& user, const core::GameDatabase& gameDatabase)

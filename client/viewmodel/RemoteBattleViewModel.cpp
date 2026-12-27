@@ -1,27 +1,26 @@
 // RemoteBattleViewModel.cpp
 
-#include "viewmodel/RemoteBattleViewModel.h"
-#include "network/NetworkClient.h"
-
-#include <nlohmann/json.hpp>
 #include <algorithm>
 #include <tuple>
 #include <utility>
+
+#include <nlohmann/json.hpp>
+
+#include "network/NetworkClient.h"
+#include "viewmodel/RemoteBattleViewModel.h"
 
 namespace game::client {
 namespace {
 // 服务端每次广播都会递增 revision。直接比较已解析的战斗数据，避免保存第二份快照。
 bool sameCharacter(const CharacterState& a, const CharacterState& b) {
-    return std::tie(a.id, a.name, a.asset, a.currentHP, a.maxHP, a.block, a.strength,
-                    a.weak, a.vulnerable, a.poison, a.alive) ==
-           std::tie(b.id, b.name, b.asset, b.currentHP, b.maxHP, b.block, b.strength,
-                    b.weak, b.vulnerable, b.poison, b.alive);
+    return std::tie(a.id, a.name, a.asset, a.currentHP, a.maxHP, a.block, a.strength, a.weak, a.vulnerable, a.poison, a.alive) ==
+           std::tie(b.id, b.name, b.asset, b.currentHP, b.maxHP, b.block, b.strength, b.weak, b.vulnerable, b.poison, b.alive);
 }
 
 bool samePlayer(const PlayerState& a, const PlayerState& b) {
     if (!sameCharacter(a, b) || a.specialState.index() != b.specialState.index() ||
         std::tie(a.userID, a.online, a.isEnd, a.energy, a.attackTimes, a.nextEnergyPenalty) !=
-        std::tie(b.userID, b.online, b.isEnd, b.energy, b.attackTimes, b.nextEnergyPenalty)) {
+            std::tie(b.userID, b.online, b.isEnd, b.energy, b.attackTimes, b.nextEnergyPenalty)) {
         return false;
     }
     if (auto* silent = std::get_if<SilentSpecial>(&a.specialState)) {
@@ -49,10 +48,8 @@ bool sameCard(const CardState& a, const CardState& b) {
 }
 
 bool sameBattle(const BattleState& a, const BattleState& b) {
-    return std::tie(a.round, a.localPlayerIndex, a.paused, a.result,
-                    a.drawPileSize, a.discardPileSize, a.pendingDiscardCount) ==
-           std::tie(b.round, b.localPlayerIndex, b.paused, b.result,
-                    b.drawPileSize, b.discardPileSize, b.pendingDiscardCount) &&
+    return std::tie(a.round, a.localPlayerIndex, a.paused, a.result, a.drawPileSize, a.discardPileSize, a.pendingDiscardCount) ==
+               std::tie(b.round, b.localPlayerIndex, b.paused, b.result, b.drawPileSize, b.discardPileSize, b.pendingDiscardCount) &&
            std::equal(a.players.begin(), a.players.end(), b.players.begin(), b.players.end(), samePlayer) &&
            std::equal(a.enemies.begin(), a.enemies.end(), b.enemies.begin(), b.enemies.end(), sameEnemy) &&
            std::equal(a.hand.begin(), a.hand.end(), b.hand.begin(), b.hand.end(), sameCard);

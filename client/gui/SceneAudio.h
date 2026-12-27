@@ -3,8 +3,8 @@
 #ifndef SCENE_AUDIO_H
 #define SCENE_AUDIO_H
 
-#include "cocos2d.h"
-#include "audio/include/AudioEngine.h"
+#include <audio/include/AudioEngine.h>
+#include <cocos2d.h>
 
 namespace game::client::audio {
 
@@ -29,6 +29,7 @@ inline constexpr const char* PLAY_CARD =
 
 inline constexpr float MUSIC_VOLUME = 0.45f;
 inline constexpr float EFFECT_VOLUME = 0.8f;
+
 inline void stopMusic(int& musicId) {
     if (musicId != Engine::INVALID_AUDIO_ID) {
         Engine::stop(musicId);
@@ -52,4 +53,4 @@ inline void preloadCardEffects() {
 
 } // namespace game::client::audio
 
-#endif
+#endif // SCENE_AUDIO_H

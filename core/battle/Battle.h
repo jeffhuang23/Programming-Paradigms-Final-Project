@@ -1,10 +1,12 @@
+// Battle.h
+
 #ifndef BATTLE_H
 #define BATTLE_H
 
 #include <vector>
 
-#include "entity/Player.h"
 #include "enemy/Enemy.h"
+#include "entity/Player.h"
 #include "relic/Relic.h"
 
 namespace game::core {
@@ -48,4 +50,5 @@ public:
     bool isPlayerEnd(int playerIndex) const;
 };
 } // namespace game::core
-#endif
+
+#endif // BATTLE_H

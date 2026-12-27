@@ -1,8 +1,4 @@
-if(ANDROID)
-    add_library(game_client SHARED)
-else()
-    add_executable(game_client)
-endif()
+add_executable(game_client)
 
 find_package(httplib CONFIG REQUIRED)
 find_package(Threads REQUIRED)
@@ -59,11 +55,7 @@ target_sources(game_client PRIVATE
     viewmodel/LocalBattleViewModel.cpp
 )
 
-if(ANDROID)
-    target_sources(game_client PRIVATE
-        platform/android/jni/main.cpp
-    )
-elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_sources(game_client PRIVATE
         platform/ios/main.m
         platform/ios/AppController.h
@@ -83,13 +75,6 @@ target_include_directories(game_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-if(ANDROID)
-    target_link_libraries(game_client PRIVATE
-        -Wl,--whole-archive
-        cpp_android_spec
-        -Wl,--no-whole-archive
-    )
-endif()
 target_link_libraries(game_client PRIVATE
     game::core
     cocos2d

@@ -3,18 +3,18 @@
 #ifndef ROOM_MANAGER_H
 #define ROOM_MANAGER_H
 
-#include "data/GameDatabase.h"
-#include "room/Room.h"
-
-#include <nlohmann/json.hpp>
-
 #include <mutex>
-#include <nlohmann/json_fwd.hpp>
 #include <optional>
 #include <random>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+
+#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
+
+#include "data/GameDatabase.h"
+#include "room/Room.h"
 
 namespace game::server {
 class RoomManager {
@@ -46,4 +46,4 @@ public:
 };
 } // namespace game::server
 
-#endif
+#endif // ROOM_MANAGER_H

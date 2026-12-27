@@ -1,7 +1,6 @@
 // RoomDiscoveryScene.cpp
-// 初版 rebuildRoomList()、rebuildRightPanel()、updateReconnectPromptOverlay() 及 refresh() 衔接逻辑由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
-#include "gui/scene/RoomDiscoveryScene.h"
+// 初版 rebuildRoomList()、rebuildRightPanel()、updateReconnectPromptOverlay() 及 refresh() 衔接逻辑由 Antigravity (Gemini) 辅助生成，经人工审核无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include <algorithm>
 #include <array>
@@ -10,6 +9,7 @@
 #include <vector>
 
 #include "gui/component/AdventureUIHelper.h"
+#include "gui/scene/RoomDiscoveryScene.h"
 
 namespace game::client {
 
@@ -44,9 +44,7 @@ bool RoomDiscoveryScene::refreshRooms(bool silent) {
         selectedRoomID.clear();
     }
     if (!silent) {
-        statusLabel->setString(rooms.empty()
-            ? "当前暂无等待中的房间，你可以创建一个新房间"
-            : "已刷新：发现 " + std::to_string(rooms.size()) + " 个可加入房间");
+        statusLabel->setString(rooms.empty() ? "当前暂无等待中的房间，你可以创建一个新房间" : "已刷新：发现 " + std::to_string(rooms.size()) + " 个可加入房间");
     }
     return changed;
 }
@@ -281,7 +279,7 @@ void RoomDiscoveryScene::rebuildRoomList() {
     }
     const auto* remote = context->getRemoteSession();
     const bool canJoin = !remote || (remote->getRoomID().empty() &&
-        remote->getRoomOperation() == RoomOperation::NONE);
+                                     remote->getRoomOperation() == RoomOperation::NONE);
 
     const float listX = 44.0f;
     const float listY = 74.0f;
@@ -299,8 +297,8 @@ void RoomDiscoveryScene::rebuildRoomList() {
 
     if (filtered.empty()) {
         const std::string emptyMsg = rooms.empty()
-            ? "暂无等待中的联机房间\n\n点击右上角「刷新房间」，或在右侧选择角色后点击「创建房间」"
-            : "没有匹配当前筛选条件的房间";
+                                         ? "暂无等待中的联机房间\n\n点击右上角「刷新房间」，或在右侧选择角色后点击「创建房间」"
+                                         : "没有匹配当前筛选条件的房间";
         auto* emptyLbl = cocos2d::Label::createWithSystemFont(emptyMsg, ui_helper::defaultFont(), 18.0f);
         emptyLbl->setColor(cocos2d::Color3B(168, 178, 198));
         emptyLbl->setDimensions(listW - 80.0f, 160.0f);
@@ -340,11 +338,11 @@ void RoomDiscoveryScene::rebuildRoomList() {
         row->setTouchEnabled(true);
 
         const cocos2d::Color4F fill = isSelected
-            ? cocos2d::Color4F(0.18f, 0.25f, 0.38f, 0.96f)
-            : cocos2d::Color4F(0.12f, 0.15f, 0.23f, 0.94f);
+                                          ? cocos2d::Color4F(0.18f, 0.25f, 0.38f, 0.96f)
+                                          : cocos2d::Color4F(0.12f, 0.15f, 0.23f, 0.94f);
         const cocos2d::Color4F border = isSelected
-            ? cocos2d::Color4F(0.95f, 0.78f, 0.32f, 1.0f)
-            : cocos2d::Color4F(0.40f, 0.46f, 0.60f, 0.85f);
+                                            ? cocos2d::Color4F(0.95f, 0.78f, 0.32f, 1.0f)
+                                            : cocos2d::Color4F(0.40f, 0.46f, 0.60f, 0.85f);
 
         row->addChild(ui_helper::createBorderedPanel(cocos2d::Size(rowW, rowH), fill, border, isSelected ? 2.5f : 1.5f), 0);
 
@@ -456,11 +454,11 @@ void RoomDiscoveryScene::rebuildRightPanel() {
         card->setTouchEnabled(!inWaitingRoom && !busy);
 
         const cocos2d::Color4F fill = isSelected
-            ? cocos2d::Color4F(0.18f, 0.25f, 0.38f, 0.96f)
-            : cocos2d::Color4F(0.12f, 0.14f, 0.22f, 0.92f);
+                                          ? cocos2d::Color4F(0.18f, 0.25f, 0.38f, 0.96f)
+                                          : cocos2d::Color4F(0.12f, 0.14f, 0.22f, 0.92f);
         const cocos2d::Color4F border = isSelected
-            ? cocos2d::Color4F(0.96f, 0.80f, 0.32f, 1.0f)
-            : cocos2d::Color4F(0.40f, 0.46f, 0.60f, 0.85f);
+                                            ? cocos2d::Color4F(0.96f, 0.80f, 0.32f, 1.0f)
+                                            : cocos2d::Color4F(0.40f, 0.46f, 0.60f, 0.85f);
         card->addChild(ui_helper::createBorderedPanel(cocos2d::Size(cardW, cardH), fill, border, isSelected ? 3.0f : 1.5f), 0);
 
         const std::string portraitPath = ui_helper::resolveAssetPath(pDef.asset);
@@ -754,8 +752,7 @@ void RoomDiscoveryScene::refresh() {
     if (!roomsLoaded) {
         refreshRooms();
     }
-    else if (notice == RoomNotice::LEFT || notice == RoomNotice::CLOSED ||
-             notice == RoomNotice::REJECTED) {
+    else if (notice == RoomNotice::LEFT || notice == RoomNotice::CLOSED || notice == RoomNotice::REJECTED) {
         refreshRooms(true);
     }
     if (remote) {

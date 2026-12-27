@@ -3,15 +3,18 @@
 #ifndef SESSION_MANAGER_H
 #define SESSION_MANAGER_H
 
-#include <httplib.h>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+
+#include <httplib.h>
+
 namespace game::server {
-class SessionManager{
+class SessionManager {
 private:
     std::unordered_map<int, httplib::ws::WebSocket*> clients;
     std::mutex mut;
+
 public:
     bool addClient(int id, httplib::ws::WebSocket* ws);
     void removeClient(int id);
@@ -19,4 +22,4 @@ public:
 };
 }
 
-#endif
+#endif // SESSION_MANAGER_H

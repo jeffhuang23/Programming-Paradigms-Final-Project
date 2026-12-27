@@ -1,13 +1,14 @@
 // LocalBattleViewModel.cpp
 
-#include "viewmodel/LocalBattleViewModel.h"
-#include "adventure/Adventure.h"
-#include "viewmodel/state/CardState.h"
-#include "viewmodel/state/EnemyState.h"
-#include "viewmodel/state/BattleState.h"
-
 #include <algorithm>
 #include <iterator>
+
+#include "adventure/Adventure.h"
+#include "viewmodel/LocalBattleViewModel.h"
+#include "viewmodel/state/BattleState.h"
+#include "viewmodel/state/CardState.h"
+#include "viewmodel/state/EnemyState.h"
+
 namespace game::client {
 LocalBattleViewModel::LocalBattleViewModel(core::Adventure& adventure) : adventure(adventure) {
 }

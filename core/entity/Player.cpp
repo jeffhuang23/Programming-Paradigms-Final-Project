@@ -1,4 +1,5 @@
 // Player.cpp
+
 // drawCards()、discardCards()、discardCard()、takeCard()、randomRelics()、upgradeRandomCards() 由 Antigravity (Gemini) 辅助生成，经人工审核及边界测试验证无误后使用（详见 docs/ai-records/009-dev-chat-transcript.md）
 
 #include <algorithm>

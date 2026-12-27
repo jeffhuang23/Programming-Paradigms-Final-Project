@@ -1,34 +1,35 @@
 // RoomManager.cpp
+
 // https://chatgpt.com/s/t_6b1973f64fbc819181ab6e122ed8e42a
 // https://chatgpt.com/s/t_6b1973d230288191addf5bb759deae9d
 // https://chatgpt.com/s/t_6b19743774148191ade82824dcb69cd6
 // json 序列化函数均为 ChatGPT 生成，经过人工核验后进行使用
 // 其中 ChatGPT 对于成员变量 revision 使用 std::uint_64 类型经人工审核认为没有必要，改为使用 int
 
-#include "room/RoomManager.h"
-#include "data/GameDatabase.h"
-#include "room/Room.h"
-#include "battle/Battle.h"
-#include "entity/Character.h"
-#include "entity/Player.h"
-#include "player/Silent.h"
-#include "player/Mage.h"
-#include "player/Watcher.h"
-#include "enemy/Enemy.h"
-#include "card/Card.h"
-
-#include <nlohmann/json.hpp>
-
+#include <algorithm>
 #include <iomanip>
 #include <mutex>
-#include <nlohmann/json_fwd.hpp>
 #include <optional>
 #include <random>
 #include <sstream>
 #include <string>
 #include <utility>
-#include <algorithm>
 #include <vector>
+
+#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
+
+#include "battle/Battle.h"
+#include "card/Card.h"
+#include "data/GameDatabase.h"
+#include "enemy/Enemy.h"
+#include "entity/Character.h"
+#include "entity/Player.h"
+#include "player/Mage.h"
+#include "player/Silent.h"
+#include "player/Watcher.h"
+#include "room/Room.h"
+#include "room/RoomManager.h"
 
 namespace game::server {
 static nlohmann::json serializeCharacter(const core::Character& character) {

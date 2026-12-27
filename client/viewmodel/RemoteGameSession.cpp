@@ -1,14 +1,15 @@
 // RemoteGameSession.cpp
+
 // 初版 handleMessage() 由 ChatGPT 生成，经人工核验后采用。
 // https://chatgpt.com/s/t_6b1a731469fc819193e05434b9a93020
 // 原拒绝计数反馈由 Antigravity (Gemini) 辅助补充，经人工审核与联机实测修正（AI-009）。
 
-#include "viewmodel/RemoteGameSession.h"
-#include "viewmodel/state/StateParser.h"
-
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+
+#include "viewmodel/RemoteGameSession.h"
+#include "viewmodel/state/StateParser.h"
 
 namespace game::client {
 namespace {
@@ -169,7 +170,8 @@ bool RemoteGameSession::isLeaving() const {
 
 bool RemoteGameSession::requestLeave(RoomOperation request) {
     const auto expected = request == RoomOperation::DECLINING_RECONNECT
-        ? RoomOperation::AWAITING_RECONNECT : RoomOperation::NONE;
+                              ? RoomOperation::AWAITING_RECONNECT
+                              : RoomOperation::NONE;
     if (roomID.empty() || operation != expected) {
         return false;
     }
@@ -216,7 +218,8 @@ bool RemoteGameSession::advance(float dt) {
     }
     notice = isLeaving() ? RoomNotice::LEAVE_UNCONFIRMED : RoomNotice::REQUEST_TIMEOUT;
     operation = operation == RoomOperation::DECLINING_RECONNECT
-        ? RoomOperation::AWAITING_RECONNECT : RoomOperation::NONE;
+                    ? RoomOperation::AWAITING_RECONNECT
+                    : RoomOperation::NONE;
     return true;
 }
 
@@ -333,7 +336,7 @@ bool RemoteGameSession::applyState(const std::string& id, const nlohmann::json& 
 
     if (roomID.empty()) {
         const bool joined = connection == ConnectionState::READY &&
-            operation == RoomOperation::JOINING && requestedRoomID == id;
+                            operation == RoomOperation::JOINING && requestedRoomID == id;
         // 认证回复与恢复广播可能分批到达。尚未发送的请求让位于原房间。
         connection = ConnectionState::READY;
         operation = joined ? RoomOperation::NONE : RoomOperation::AWAITING_RECONNECT;

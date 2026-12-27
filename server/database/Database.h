@@ -3,8 +3,9 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
-#include <SQLiteCpp/Database.h>
 #include <string>
+
+#include <SQLiteCpp/Database.h>
 
 namespace game::server {
 class Database {
@@ -17,4 +18,4 @@ public:
 };
 } // namespace game::server
 
-#endif
+#endif // DATABASE_H

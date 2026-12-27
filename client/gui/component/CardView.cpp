@@ -1,12 +1,13 @@
 // CardView.cpp
+
 // initWithCard()函数由ChatGPT生成，实现卡牌素材拼接、文字自适应缩放、费用数字描边及点击事件绑定，经人工审核无误后使用。
 // 链接：https://chatgpt.com/s/t_6b27923067308191b95b885023077b2d
 
-#include "gui/component/CardView.h"
-#include "gui/SceneFont.h"
-
 #include <new>
 #include <utility>
+
+#include "gui/component/CardView.h"
+#include "gui/SceneFont.h"
 
 namespace game::client {
 

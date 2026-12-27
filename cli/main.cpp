@@ -27,12 +27,12 @@
 #include <string>
 #include <vector>
 
-#include "player/Silent.h"
-#include "player/Mage.h"
-#include "player/Watcher.h"
 #include "adventure/Adventure.h"
 #include "data/GameDatabase.h"
 #include "entity/Character.h"
+#include "player/Mage.h"
+#include "player/Silent.h"
+#include "player/Watcher.h"
 #include "utils/Random.h"
 
 using namespace std;

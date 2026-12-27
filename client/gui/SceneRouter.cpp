@@ -1,9 +1,10 @@
 // SceneRouter.cpp
+
 // 原主线程轮询和退房等待由 Antigravity (Gemini) 辅助生成，经人工审核与联机实测（AI-009）。
 
-#include "gui/SceneRouter.h"
-#include "CCDirector.h"
-#include "CCScheduler.h"
+#include <CCDirector.h>
+#include <CCScheduler.h>
+
 #include "adventure/Adventure.h"
 #include "gui/scene/BattleScene.h"
 #include "gui/scene/CharacterSelectScene.h"
@@ -14,6 +15,7 @@
 #include "gui/scene/ResultScene.h"
 #include "gui/scene/RewardScene.h"
 #include "gui/scene/RoomDiscoveryScene.h"
+#include "gui/SceneRouter.h"
 #include "viewmodel/LocalGameSession.h"
 #include "viewmodel/RemoteGameSession.h"
 

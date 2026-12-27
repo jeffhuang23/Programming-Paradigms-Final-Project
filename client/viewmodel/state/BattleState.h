@@ -5,10 +5,10 @@
 
 #include <vector>
 
+#include "battle/Battle.h"
 #include "CardState.h"
 #include "EnemyState.h"
 #include "PlayerState.h"
-#include "battle/Battle.h"
 
 namespace game::client {
 struct BattleState {
@@ -25,4 +25,4 @@ struct BattleState {
 };
 } // namespace game::client
 
-#endif
+#endif // BATTLE_STATE_H

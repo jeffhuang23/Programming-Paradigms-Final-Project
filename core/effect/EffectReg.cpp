@@ -1,11 +1,11 @@
 // EffectReg.cpp
 
 #include <functional>
-#include <vector>
 #include <unordered_map>
+#include <vector>
 
-#include "effect/EffectReg.h"
 #include "effect/EffectFunctions.h"
+#include "effect/EffectReg.h"
 #include "effect/EffectType.h"
 
 namespace game::core::effect {

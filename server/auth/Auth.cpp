@@ -1,13 +1,15 @@
 // Auth.cpp
 
-#include <openssl/crypto.h>
-#include <openssl/evp.h>
 #include <stdexcept>
 #include <string>
+
+#include <openssl/crypto.h>
+#include <openssl/evp.h>
 #include <openssl/rand.h>
 
 #include "auth/Auth.h"
 #include "utils/Logger.h"
+
 namespace game::server::auth {
 std::string hashPassword(const std::string& password) {
     std::string salt = generateToken().substr(0, 32); // 取 token 的前 32 位作为盐
@@ -35,7 +37,7 @@ std::string hashPassword(const std::string& password) {
 }
 
 bool verifyPassword(const std::string& passwordHash, const std::string& password) {
-    if (passwordHash.size() != 96){
+    if (passwordHash.size() != 96) {
         return false;
     }
     std::string salt = passwordHash.substr(0, 32);

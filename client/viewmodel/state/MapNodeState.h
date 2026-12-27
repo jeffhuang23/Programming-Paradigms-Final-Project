@@ -3,8 +3,10 @@
 #ifndef MAP_NODE_STATE_H
 #define MAP_NODE_STATE_H
 
-#include "adventure/MapNode.h"
 #include <vector>
+
+#include "adventure/MapNode.h"
+
 namespace game::client {
 struct MapNodeState {
     int id;
@@ -27,4 +29,4 @@ struct MapNodeState {
 };
 } // namespace game::client
 
-#endif
+#endif // MAP_NODE_STATE_H

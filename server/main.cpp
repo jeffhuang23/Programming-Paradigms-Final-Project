@@ -1,11 +1,13 @@
+// main.cpp
+
+#include <string>
+
+#include <httplib.h>
+
 #include "data/GameDatabase.h"
 #include "database/Database.h"
 #include "database/UserRepository.h"
 #include "http/HttpServer.h"
-
-#include <httplib.h>
-
-#include <string>
 
 int main() {
     game::core::GameDatabase database;

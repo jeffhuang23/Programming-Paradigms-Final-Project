@@ -115,7 +115,7 @@ venv/
 .env
 .env.*
 !.env.example
-*.pem
+
 *.key
 
 /build/
@@ -125,5 +125,3 @@ venv/
 
 *.db
 dist
-
-.gradle

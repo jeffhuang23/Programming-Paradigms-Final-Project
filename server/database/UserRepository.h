@@ -3,11 +3,11 @@
 #ifndef USER_REPOSITORY_H
 #define USER_REPOSITORY_H
 
-#include <SQLiteCpp/SQLiteCpp.h>
-
 #include <mutex>
 #include <optional>
 #include <string>
+
+#include <SQLiteCpp/SQLiteCpp.h>
 
 #include "database/Database.h"
 #include "database/User.h"
@@ -31,4 +31,4 @@ public:
 };
 } // namespace game::server
 
-#endif
+#endif // USER_REPOSITORY_H

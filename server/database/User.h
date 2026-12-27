@@ -4,8 +4,9 @@
 #define USER_H
 
 #include <string>
+
 namespace game::server {
-struct User{
+struct User {
     int id;
     std::string username;
     std::string passwordHash;
@@ -13,4 +14,4 @@ struct User{
 };
 }
 
-#endif
+#endif // USER_H
