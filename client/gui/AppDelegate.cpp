@@ -24,7 +24,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
 #else
     if (!view) {
         view = cocos2d::GLViewImpl::createWithRect(
-            "GameProject",
+            "Slay the Summit",
             cocos2d::Rect(0, 0, 1280, 720),
             1.0f,
             true
@@ -46,7 +46,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
     );
 
     // 设置调试信息及目标帧率
-    director->setDisplayStats(true);
+    director->setDisplayStats(false);
     director->setAnimationInterval(1.0 / 60.0);
 
     // 启动场景路由
