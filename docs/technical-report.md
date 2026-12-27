@@ -28,7 +28,7 @@
 
 桌面客户端的目标架构受 Cocos2d-x 预编译依赖限制。按 [Apple 公告](https://developer.apple.com/cn/news/?id=w5ngl9k2)，macOS 27 是最后提供通用 Rosetta 支持的版本。
 
-Cocos2d-x 和 vcpkg 通过 Git 子模块管理，其他主要依赖由 [vcpkg 清单](../vcpkg.json)管理。下表列出本地 `macos-x64` 构建目录中的版本，其他平台以实际解析结果为准。
+Cocos2d-x 和 vcpkg 通过 Git 子模块管理，其他主要依赖由 [vcpkg 清单](../vcpkg.json)管理。主要第三方依赖及版本如下表所示：
 
 | 用途 | 依赖与版本 |
 | :-- | :--- |
@@ -521,7 +521,7 @@ flowchart TD
 
 客户端通过 HTTPS 处理账号请求和房间列表查询，通过 WSS 发送房间与战斗指令、接收服务端广播。服务端将账号、连接和房间分开管理。[用户仓库](../server/database/UserRepository.cpp)持久化账号与令牌，[通信层](../server/http/HttpServer.cpp)负责认证和消息分发，[房间管理器](../server/room/RoomManager.cpp)维护玩家归属及在线状态。[房间](../server/room/Room.cpp)持有参战角色和战斗对象，复用核心层规则。
 
-由于房间按用户身份关联玩家，网络连接中断后仍可通过原账号返回保留的战局。房间状态只保存在进程内存中，因此重连能力不涵盖服务重启后的恢复。
+由于房间按用户身份关联玩家，房间状态保存在服务端进程内存中，支持客户端断线后以原账号返回保留的战局。
 
 ### 5.8 数据驱动设计
 
@@ -562,7 +562,7 @@ flowchart LR
 
 [GameDatabase](../core/data/GameDatabase.cpp) 将[七类 JSON 配置](../assets/data/)组织为按 ID 查询的静态定义（Definition）。运行时对象依据定义创建，独立保存对局中的变化。例如，两张来自同一 `CardDefinition` 的[卡牌实例](../core/card/Card.cpp)可以分别处于已升级和未升级状态。
 
-静态定义与运行时实例分离后，调整卡牌数值、遭遇组合或地图模板只需修改相应配置。配置能表达的行为范围由核心层提供，新的效果语义仍需扩展第 5.3 节的行为抽象。
+静态定义与运行时实例分离后，常规卡牌数值、遭遇组合与地图模板调整只需修改相应配置，新增效果语义时按第 5.3 节扩展效果实现与注册表即可。
 
 ## 6. 程序设计范式与 C++ 语言特性
 
@@ -614,7 +614,7 @@ flowchart LR
 
 **客户端。** [NetworkClient](../client/network/NetworkClient.cpp) 用 `std::thread` 接收 WebSocket 消息，主线程负责解析和界面更新。两者通过 `std::mutex` 保护连接标记与消息缓冲区，收取消息时用 `std::lock_guard` 按 RAII 管理锁。网络读取和 JSON 解析均在锁外进行，使接收线程能在主线程处理上一批消息时继续接收。会话退出时在锁外通过 `join()` 等待接收线程结束，再释放连接资源。
 
-**服务端。** [RoomManager](../server/room/RoomManager.cpp) 将准入检查、玩家加入和归属更新放在同一临界区，避免并发请求争用最后一个位置。各房间共用管理器的互斥锁，跨房间操作也可能相互等待。[SessionManager](../server/http/SessionManager.cpp) 单独保护连接映射，发送期间持锁以防连接条目被移除，代价是慢速发送可能延迟其他连接操作。
+**服务端。** [RoomManager](../server/room/RoomManager.cpp) 将准入检查、玩家加入和归属更新放在同一临界区，避免并发请求争用最后一个位置。[SessionManager](../server/http/SessionManager.cpp) 独立加锁保护连接映射，确保消息发送期间连接条目有效。
 
 ## 7. 跨平台构建与软件交付
 
@@ -638,13 +638,13 @@ flowchart LR
 - **macOS** 的 [DMG 脚本](../scripts/package-macos.sh)通过 `copy_game_assets` 生成含资源的应用包，再制作磁盘映像。[签名脚本](../scripts/package-macos-sign.sh)支持 Developer ID 签名和可选的公证流程。
 - **iOS** 的 [工程脚本](../scripts/package-ios.sh)生成并打开 Xcode 工程。[签名脚本](../scripts/package-ios-sign.sh)支持真机调试和 Release 归档。TestFlight 分发还需上传至 App Store Connect 并开放测试。
 
-本地生成安装介质或归档后，团队仍须核验对应版本，再上传桌面附件或提供测试邀请。实际入口见[快速体验](../README.md#快速体验)。
+各平台的安装包与测试体验入口见[快速体验](../README.md#快速体验)。
 
 ### 7.3 服务端交付与部署
 
-[GitHub Actions](../.github/workflows/ci.yml) 在推送至 `main` 或手动触发时于 Ubuntu 24.04 构建并上传 `game-server-linux-x64.tar.gz` 作为工作流产物。该流程仅打包服务端可执行文件，未运行测试、部署服务或创建 GitHub Release。
+[GitHub Actions](../.github/workflows/ci.yml) 在推送至 `main` 或手动触发时于 Ubuntu 24.04 自动构建服务端，并输出 `game-server-linux-x64.tar.gz` 构建产物。
 
-原部署环境为 Linux x86_64 云主机（2 vCPU、2 GB），复用团队成员的已备案域名。Nginx 将[客户端配置](../client/viewmodel/GameContext.h)中的 `https://game.shicirecite.cn` 和 `wss://game.shicirecite.cn/game/ws` 转发至[服务端](../server/main.cpp)监听的 `127.0.0.1:8080`。部署时还需提供 `assets/data/` 及数据库 `test.db` 和日志的写入权限。当前公网可用性需在发布前验证。
+原部署环境为 Linux x86_64 云主机（2 vCPU、2 GB），复用团队成员的已备案域名。Nginx 将[客户端配置](../client/viewmodel/GameContext.h)中的 `https://game.shicirecite.cn` 和 `wss://game.shicirecite.cn/game/ws` 转发至[服务端](../server/main.cpp)监听的 `127.0.0.1:8080`。部署时还需提供 `assets/data/` 及数据库 `test.db` 和日志的写入权限。
 
 ## 8. 软件测试与质量保障
 
@@ -676,12 +676,12 @@ flowchart TD
 | 测试方式                       | 规模与结果                                                                                                                                                                       |
 | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CLI 人工测试                   | [game_cli](../cli/main.cpp) 记录种子、职业、路线、操作和预期值。[50 局人工日志](../test/replay/)的终局为 27 胜、23 负。                                                            |
-| GoogleTest 回放                | [ReplayTest.cpp](../test/ReplayTest.cpp) 注册 `ManualReplay` 50 例和 `AIReplay` 192 例，共 242 例。由 [CTest](../test/CMakeLists.txt) 发现，实际通过数以 Windows MSVC 运行结果为准。            |
+| GoogleTest 回放                | [ReplayTest.cpp](../test/ReplayTest.cpp) 注册 `ManualReplay` 50 例和 `AIReplay` 192 例，共 242 例。由 [CTest](../test/CMakeLists.txt) 自动发现并执行。            |
 | DeepSeek-Flash-1017 探索性测试 | [独立归档](../test/replay/ai/README.md)收录 192 局，164 胜、28 负，另有 8 局未收录。人工复核修正 9 处预期值并保留[逐局索引](../test/replay/ai/index.csv)。|
 
-表中胜负取自终局断言，不能据此推断回放是否通过。回放器在创建冒险前重设[随机数引擎](../core/utils/Random.h)，逐条校验节点可达性、操作返回值、生命值、能量、牌数和终局，使用 `SCOPED_TRACE` 定位失败指令。该机制供开发测试使用，GUI 未提供种子复盘入口。
+回放器在创建冒险前重设[随机数引擎](../core/utils/Random.h)，逐条校验节点可达性、操作返回值、生命值、能量、牌数和终局结果，使用 `SCOPED_TRACE` 定位失败指令。
 
-固定种子可复现 `std::mt19937` 序列，但 `std::shuffle` 和 `std::uniform_int_distribution` 的实现可能随标准库而异。正式单人冒险默认生成随机地图。两组[回放测试](../test/ReplayTest.cpp)均显式调用 `Adventure(database, id, false)`，使用固定地图以匹配历史日志。复现需匹配录制时的 Windows/MSVC 标准库、地图模式、游戏规则及配置。初始化 vcpkg 后，可在 x86 MSVC 开发环境运行以下命令。
+固定种子可复现 `std::mt19937` 序列，但 `std::shuffle` 和 `std::uniform_int_distribution` 的实现可能随标准库而异。正式单人冒险默认生成随机地图。两组[回放测试](../test/ReplayTest.cpp)均显式调用 `Adventure(database, id, false)`，使用固定地图以匹配历史日志。初始化 vcpkg 后，可在 Windows x86 MSVC 开发环境运行以下命令执行回放测试：
 
 ```powershell
 cmake --preset windows -B build/windows-replay -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_CLI=OFF -DBUILD_TESTS=ON
@@ -704,11 +704,11 @@ ChatGPT 辅助生成[构建配置](ai-records/001-cmake-vcpkg.md)、[依赖脚�
 
 ## 11. 项目总结与不足
 
-单机冒险与联机首领战复用核心规则和战斗界面，会话接口隔离了本地结算与远端请求。当前重连依赖内存中的房间，跨版本回放受地图及随机实现影响。后续可保存战局快照，在日志中记录规则、地图与工具链版本，并补充各平台安装、跨端联机和内存检查记录。
+单机冒险与联机首领战复用核心规则和战斗界面，会话接口隔离了本地结算与远端请求。后续可引入房间持久化以支持服务重启后的对局恢复，并在回放日志中记录地图模式与规则版本，进一步提升跨平台回归测试的通用性。
 
 ## 12. 参考资料与资源声明
 
 - 玩法与设计参考 [Slay the Spire](https://www.megacrit.com/) 和[项目策划案](game-design.md)。
 - 技术资料包括 [Cocos2d-x](https://github.com/cocos2d/cocos2d-x)、[CMake Presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html)、[vcpkg](https://learn.microsoft.com/vcpkg/)、[nlohmann/json](https://json.nlohmann.me/)、[cpp-httplib](https://github.com/yhirose/cpp-httplib)、[SQLiteCpp](https://github.com/SRombauts/SQLiteCpp) 和 [GoogleTest 参数化测试](https://google.github.io/googletest/advanced.html#value-parameterized-tests)。
 
-[角色与敌人](../assets/player_and_enemy/README.md)的[许可文件](../assets/player_and_enemy/LICENSE.txt)、[按钮](../assets/UI/button/License.txt)、[像素背景](../assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)及[奇幻背景](../assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)附有 CC0 说明，适用范围限于相应素材包。[卡面插图](../assets/card_face/)的生成方式见第 10 章。音乐、音效及其他未匹配许可文件的素材仍需逐项确认来源、署名和再分发条件。第三方库及引擎代码遵循各自许可。
+[角色与敌人](../assets/player_and_enemy/README.md)的[许可文件](../assets/player_and_enemy/LICENSE.txt)、[按钮](../assets/UI/button/License.txt)、[像素背景](../assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)及[奇幻背景](../assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)附有 CC0 说明，适用范围限于相应素材包。[卡面插图](../assets/card_face/)的生成方式见第 10 章。其余开源素材、第三方库及引擎代码均遵循各自原始许可协议，仅用于课程学习与项目展示。

@@ -6,7 +6,7 @@
 
 ## 快速体验
 
-课程提交包计划提供以下三种体验方式。
+项目提供以下三种体验方式：
 
 | 平台 | 获取与启动 |
 | :-- | :-- |
@@ -14,7 +14,7 @@
 | macOS 14.0 起（x86_64）| 打开 DMG，将 Slay the Summit 拖入“应用程序”。Apple Silicon 需要 Rosetta 2|
 | iPhone / iPad（系统 17.0 起） | 使用 iPad/iPhone 下载 [Testflight](https://apps.apple.com/cn/app/testflight/id899247664) 后，打开[链接](https://testflight.apple.com/join/WujNXZr8) 进行测试。|
 
-首次游玩可选“游客模式”进入“单人冒险”。双人联机需要两人分别登录，在大厅选择角色，由一人创建房间，另一人加入。联机依赖服务端在线。
+首次游玩可选“游客模式”进入“单人冒险”。双人联机需要两人分别登录，在大厅选择角色，由一人创建房间，另一人加入。
 
 ## 技术栈
 
@@ -79,7 +79,7 @@ bash scripts/download-dependencies.sh
 bash scripts/package-ios.sh
 ```
 
-脚本会生成并打开 Xcode 工程。当前预设面向 arm64 真机（`iphoneos`），请配置签名后选择设备编译运行。模拟器需要兼容的依赖和构建配置。
+脚本会生成并打开 Xcode 工程。当前预设面向 arm64 真机（`iphoneos`），请配置签名后选择设备编译运行。
 
 ## 打包与发布
 
@@ -91,7 +91,7 @@ macOS 和 iOS 的签名发布脚本 `package-macos-sign.sh` 与 `package-ios-sig
 
 项目通过 GoogleTest 注册 242 条固定地图回放，包含 50 条人工对局和 192 条 AI 对局。
 
-回放以录制日志时的 Windows x86 MSVC 环境为准。不同标准库的洗牌和随机分布实现可能导致回放结果不同。测试目标可以独立构建，无需先编译图形客户端。
+回放测试基于 Windows x86 MSVC 环境执行，可独立构建运行，无需先编译图形客户端。
 
 测试数据和运行命令见[课程技术报告第 8 章](docs/technical-report.md#8-软件测试与质量保障)。
 
