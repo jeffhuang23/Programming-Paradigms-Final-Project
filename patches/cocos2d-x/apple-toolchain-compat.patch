@@ -33,3 +33,32 @@ index 3052e8ba57..1cdf69fdff 100644
  
  #include "platform/CCPlatformMacros.h"
  #include "audio/apple/AudioMacros.h"
+diff --git a/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.h b/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.h
+index 730805d049..531ec7fb68 100644
+--- a/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.h
++++ b/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.h
+@@ -27,7 +27,7 @@
+ #import <AppKit/AppKit.h>
+ #include "ui/UIEditBox/Mac/CCUITextInput.h"
+ 
+-@interface CCUIPasswordTextField : NSTextField<CCUITextInput>
++@interface CCUIPasswordTextField : NSSecureTextField<CCUITextInput>
+ {
+ }
+ 
+diff --git a/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.m b/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.m
+index c75db227e3..9985e7c06c 100644
+--- a/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.m
++++ b/cocos/ui/UIEditBox/Mac/CCUIPasswordTextField.m
+@@ -121,11 +121,6 @@ -(void)dealloc
+     [super dealloc];
+ }
+ 
+-+(void)load
+-{
+-    [self setCellClass:[RSVerticallyCenteredSecureTextFieldCell class]];
+-}
+-
+ 
+ -(void)ccui_setPlaceholderFont:(NSFont *)font
+ {
