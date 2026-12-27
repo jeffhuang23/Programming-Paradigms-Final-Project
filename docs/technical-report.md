@@ -20,7 +20,7 @@
 
 | 目标与预设 | 编译器与构建工具 | vcpkg Triplet| 目标运行环境 |
 | :-- | :-- | :-- | :-- |
-| Windows · `windows` | MSVC、Ninja | `x86-windows` | 支持 x86 应用的 Windows |
+| Windows · `windows` | MSVC、Ninja | `x86-windows` | 支持 x86 应用的 Windows，GTest 回放测试 |
 | macOS · `macos-x64` | Apple Clang、Ninja | `x64-osx` | macOS 14.0 起，Apple Silicon 依赖 Rosetta 2 |
 | 核心开发与测试 · `macos` | Apple Clang、Ninja | `arm64-osx` | Apple Silicon 原生运行 |
 | iOS · `ios` | Apple Clang、Xcode | `arm64-ios` | iOS 17.0 及以上 |
