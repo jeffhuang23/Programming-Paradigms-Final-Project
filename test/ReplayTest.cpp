@@ -4,6 +4,8 @@
 // https://chatgpt.com/s/t_6b1576a137208191a117096db4a9c66f
 // 让 AI 基于先前的命令行游戏完成了这版回放测试
 
+// 通过人工编写代码的方式增加了AI回放测试
+
 #include <algorithm>
 #include <fstream>
 #include <iomanip>
@@ -40,7 +42,7 @@ void replay(const string& filename) {
 
     // 按照 CLI 的顺序初始化游戏
     GameDatabase database;
-    Adventure adventure(database, id);
+    Adventure adventure(database, id, false);
 
     // 跳过文件头末尾的换行符
     getline(file, line);
@@ -269,9 +271,26 @@ TEST_P(ReplayTest, Replay) {
     replay(filename.str());
 }
 
+class AIReplayTest : public testing::TestWithParam<int> {};
+
+TEST_P(AIReplayTest, ReplayAI) {
+    ostringstream filename;
+    filename << "test/replay/ai/test"
+             << setw(3) << setfill('0')
+             << GetParam()
+             << ".txt";
+    replay(filename.str());
+}
+
 // 注册 test001.txt ~ test050.txt
 INSTANTIATE_TEST_SUITE_P(
     ManualReplay,
     ReplayTest,
     testing::Range(1, 51)
+);
+
+INSTANTIATE_TEST_SUITE_P(
+    AIReplay, 
+    AIReplayTest, 
+    testing::Range(1,193)
 );
