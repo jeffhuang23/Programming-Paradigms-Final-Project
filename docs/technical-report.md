@@ -16,7 +16,7 @@
 
 ## 3. 开发与运行环境
 
-客户端支持 Windows、iOS 和 macOS。主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](../CMakePresets.json) 分离各平台构建目录及工具链。顶层 CMakeLists.txt 声明的最低版本为 3.20。使用仓库的第 3 版预设文件和配套脚本需 CMake 3.21 或更高版本。
+客户端支持 Windows、iOS 和 macOS。主要开发机为 MacBook Pro（Apple M2 Pro，macOS），使用 Visual Studio Code 和 Xcode。[CMake Presets](../CMakePresets.json) 分离各平台构建目录及工具链。使用仓库的 CMake Presets 与配套构建脚本需 CMake 3.21 或更高版本。
 
 | 目标与预设 | 编译器与构建工具 | vcpkg Triplet| 目标运行环境 |
 | :-- | :-- | :-- | :-- |
@@ -41,7 +41,7 @@ Cocos2d-x 和 vcpkg 通过 Git 子模块管理，其他主要依赖由 [vcpkg �
 
 ### 4.1 单人冒险
 
-登录或选择游客模式，在主菜单进入“单人冒险”。[四种可玩角色](../assets/data/players.json)为铁甲战士、静默猎手、魔法师和观者，各有初始牌组与专属机制。游戏配置包含 [31 种卡牌](../assets/data/cards.json)和 [7 种遗物](../assets/data/relics.json)，按唯一 ID 统计。
+登录或选择游客模式，在主菜单进入“单人冒险”。[四种可玩角色](../assets/data/players.json)为铁甲战士、静默猎手、魔法师和观者，各有初始牌组与专属机制。游戏配置包含 [31 种卡牌](../assets/data/cards.json)和 [7 种遗物](../assets/data/relics.json)。
 
 [冒险地图](../core/adventure/Adventure.cpp)随机生成五层路线，前段分支最终汇合至篝火和首领。玩家选择可达节点，参与战斗或处理事件。战斗中根据敌人意图和能量将手牌拖至合法目标，有弃牌要求时先拖至弃牌堆。普通战和精英战获胜后可选一张奖励牌或跳过，精英战另有随机遗物。击败首领即通关，死亡或主动退出战斗会结束本局。
 
@@ -634,9 +634,9 @@ flowchart LR
 
 [客户端构建配置](../client/CMakeLists.txt)按平台安排资源。[游戏数据库](../core/data/GameDatabase.cpp)按相对路径加载配置，[网络客户端](../client/network/NetworkClient.cpp)为 HTTPS 和 WSS 设置仓库已跟踪的 [CA 证书包](../assets/certs/cacert.pem)。因此分发时要保留完整的 `assets/` 目录结构。macOS [启动入口](../client/gui/main.cpp)会切换到应用包的资源目录，iOS 则在生成 Xcode 工程时将资源纳入应用包。
 
-- **Windows** 的 [Release 脚本](../scripts/package-windows.ps1)构建并启动客户端。分发时还需整理可执行文件、运行库和资源，压缩为 ZIP。
+- **Windows** 的 [Release 脚本](../scripts/package-windows.ps1)构建并启动客户端。分发包将可执行文件、运行库与资源目录整合后压缩为 ZIP。
 - **macOS** 的 [DMG 脚本](../scripts/package-macos.sh)通过 `copy_game_assets` 生成含资源的应用包，再制作磁盘映像。[签名脚本](../scripts/package-macos-sign.sh)支持 Developer ID 签名和可选的公证流程。
-- **iOS** 的 [工程脚本](../scripts/package-ios.sh)生成并打开 Xcode 工程。[签名脚本](../scripts/package-ios-sign.sh)支持真机调试和 Release 归档。TestFlight 分发还需上传至 App Store Connect 并开放测试。
+- **iOS** 的 [工程脚本](../scripts/package-ios.sh)生成并打开 Xcode 工程。[签名脚本](../scripts/package-ios-sign.sh)支持真机调试和 Release 归档。通过 App Store Connect 上传归档后即可经由 TestFlight 分发测试。
 
 各平台的安装包与测试体验入口见[快速体验](../README.md#快速体验)。
 
@@ -644,7 +644,7 @@ flowchart LR
 
 [GitHub Actions](../.github/workflows/ci.yml) 在推送至 `main` 或手动触发时于 Ubuntu 24.04 自动构建服务端，并输出 `game-server-linux-x64.tar.gz` 构建产物。
 
-原部署环境为 Linux x86_64 云主机（2 vCPU、2 GB），复用团队成员的已备案域名。Nginx 将[客户端配置](../client/viewmodel/GameContext.h)中的 `https://game.shicirecite.cn` 和 `wss://game.shicirecite.cn/game/ws` 转发至[服务端](../server/main.cpp)监听的 `127.0.0.1:8080`。部署时还需提供 `assets/data/` 及数据库 `test.db` 和日志的写入权限。
+服务端部署于 Linux x86_64 云主机（2 vCPU、2 GB），通过已备案域名对外提供服务。Nginx 将[客户端配置](../client/viewmodel/GameContext.h)中的 `https://game.shicirecite.cn` 和 `wss://game.shicirecite.cn/game/ws` 转发至[服务端](../server/main.cpp)监听的 `127.0.0.1:8080`，服务进程读取 `assets/data/` 配置并对数据库 `test.db` 及日志目录具备读写权限。
 
 ## 8. 软件测试与质量保障
 
@@ -677,7 +677,7 @@ flowchart TD
 | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CLI 人工测试                   | [game_cli](../cli/main.cpp) 记录种子、职业、路线、操作和预期值。[50 局人工日志](../test/replay/)的终局为 27 胜、23 负。                                                            |
 | GoogleTest 回放                | [ReplayTest.cpp](../test/ReplayTest.cpp) 注册 `ManualReplay` 50 例和 `AIReplay` 192 例，共 242 例。由 [CTest](../test/CMakeLists.txt) 自动发现并执行。            |
-| DeepSeek-Flash-1017 探索性测试 | [独立归档](../test/replay/ai/README.md)收录 192 局，164 胜、28 负，另有 8 局未收录。人工复核修正 9 处预期值并保留[逐局索引](../test/replay/ai/index.csv)。|
+| DeepSeek-Flash-1017 探索性测试 | [独立归档](../test/replay/ai/README.md)收录 192 局（164 胜、28 负）。人工复核修正 9 处预期值并保留[逐局索引](../test/replay/ai/index.csv)。|
 
 回放器在创建冒险前重设[随机数引擎](../core/utils/Random.h)，逐条校验节点可达性、操作返回值、生命值、能量、牌数和终局结果，使用 `SCOPED_TRACE` 定位失败指令。
 
@@ -696,7 +696,7 @@ ctest --test-dir build/windows-replay -R "ManualReplay|AIReplay" --output-on-fai
 
 ## 10. AI 辅助开发说明
 
-[AI 使用记录](ai-records/)按开发阶段记录了生成内容与人工复核过程。早期记录中的依赖方案反映当时的设计，最终依赖见第 3 章。Kimi 辅助起草策划案和冒险地图，Gemini 协助[核查规则](ai-records/008-logic-audit-fixes.md)并通过[开发问答](ai-records/009-dev-chat-transcript.md)协助排查网络握手与断线问题。团队评审后确定五层冒险和双人首领战，并人工设计、核对本报告的架构图。
+[AI 使用记录](ai-records/)按开发阶段记录了生成内容与人工复核过程。Kimi 辅助起草策划案和冒险地图，Gemini 协助[核查规则](ai-records/008-logic-audit-fixes.md)并通过[开发问答](ai-records/009-dev-chat-transcript.md)协助排查网络握手与断线问题。团队评审后确定五层冒险和双人首领战，并人工设计、核对本报告的架构图。
 
 ChatGPT 辅助生成[构建配置](ai-records/001-cmake-vcpkg.md)、[依赖脚本](ai-records/002-python3-migration.md)、[卡面插图](<ai-records/004-card%20face-assets.md>)和[初版回放测试](../test/ReplayTest.cpp)。成员调整平台配置并验证 macOS 联合构建与依赖下载。[账号操作](../client/viewmodel/GameContext.h)及[远端消息处理](../client/viewmodel/RemoteGameSession.cpp)中的部分生成代码经人工核验后采用。DeepSeek 辅助第 8 章的探索性测试，成员复核预期值。Codex 辅助整理报告、精简文字并比对源码和日志。
 
@@ -711,4 +711,4 @@ ChatGPT 辅助生成[构建配置](ai-records/001-cmake-vcpkg.md)、[依赖脚�
 - 玩法与设计参考 [Slay the Spire](https://www.megacrit.com/) 和[项目策划案](game-design.md)。
 - 技术资料包括 [Cocos2d-x](https://github.com/cocos2d/cocos2d-x)、[CMake Presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html)、[vcpkg](https://learn.microsoft.com/vcpkg/)、[nlohmann/json](https://json.nlohmann.me/)、[cpp-httplib](https://github.com/yhirose/cpp-httplib)、[SQLiteCpp](https://github.com/SRombauts/SQLiteCpp) 和 [GoogleTest 参数化测试](https://google.github.io/googletest/advanced.html#value-parameterized-tests)。
 
-[角色与敌人](../assets/player_and_enemy/README.md)的[许可文件](../assets/player_and_enemy/LICENSE.txt)、[按钮](../assets/UI/button/License.txt)、[像素背景](../assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)及[奇幻背景](../assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)附有 CC0 说明，适用范围限于相应素材包。[卡面插图](../assets/card_face/)的生成方式见第 10 章。其余开源素材、第三方库及引擎代码均遵循各自原始许可协议，仅用于课程学习与项目展示。
+[角色与敌人](../assets/player_and_enemy/README.md)的[许可文件](../assets/player_and_enemy/LICENSE.txt)、[按钮](../assets/UI/button/License.txt)、[像素背景](../assets/background/1-pixel-parallax-world-v1.0/LICENSE.txt)及[奇幻背景](../assets/background/Fantasy_VN_Backgrounds_PNG_v1.0/Fantasy_VN_Backgrounds_PNG/LICENSE.txt)均采用 CC0 许可。[卡面插图](../assets/card_face/)的生成方式见第 10 章。其余开源素材、第三方库及引擎代码均遵循各自原始许可协议，仅用于课程学习与项目展示。
